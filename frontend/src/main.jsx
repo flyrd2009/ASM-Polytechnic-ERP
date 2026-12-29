@@ -1,3 +1,18 @@
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    const key = "erp_chunk_reload_once";
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      window.location.reload();
+    }
+  });
+  window.addEventListener("load", () => {
+    setTimeout(() => sessionStorage.removeItem("erp_chunk_reload_once"), 10000);
+  });
+}
+
 import "./styles/print-receipt.css";
 import React from "react";
 import ReactDOM from "react-dom/client";

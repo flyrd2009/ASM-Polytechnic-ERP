@@ -13,8 +13,7 @@ export const NAV_GROUPS_BY_ROLE = {
       title: "Core",
       items: [
         { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
-        { to: "/performance", label: "Analytics", icon: "pie" },
-        { to: "/fees", label: "Fees & Accounts", icon: "wallet" },
+        { to: "/performance", label: "Analytics", icon: "pie" },        { to: "/fees", label: "Fees & Accounts", icon: "wallet" },
         { to: "/finance", label: "Finance Suite", icon: "wallet" },
         { to: "/admin/security", label: "Settings", icon: "settings" },
         { to: "/admin/audit-logs", label: "Audit Logs", icon: "shield" },
@@ -39,6 +38,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/subjects", label: "Subjects", icon: "graduation" },
         { to: "/timetable", label: "Timetable", icon: "calendar" },        { to: "https://bteup.ac.in/webapp/Institutelogin.aspx", label: "BTEUP Institute Login", icon: "external", external: true },
         { to: "/library", label: "Library", icon: "library" },
+        { to: "/results", label: "Results", icon: "award" },
       ],
     },
     {
@@ -57,8 +57,7 @@ export const NAV_GROUPS_BY_ROLE = {
       title: "Core",
       items: [
         { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
-        { to: "/performance", label: "Performance", icon: "pie" },
-        { to: "/attendance", label: "Attendance", icon: "checkSquare" },
+        { to: "/performance", label: "Performance", icon: "pie" },        { to: "/attendance", label: "Attendance", icon: "checkSquare" },
       ],
     },
     {
@@ -70,6 +69,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/subjects", label: "Subjects", icon: "graduation" },
         { to: "/timetable", label: "Timetable", icon: "calendar" },        { to: "https://bteup.ac.in/webapp/Institutelogin.aspx", label: "BTEUP Institute Login", icon: "external", external: true },
         { to: "/library", label: "Library", icon: "library" },
+        { to: "/results", label: "Results", icon: "award" },
       ],
     },
     {
@@ -150,6 +150,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/subjects", label: "Subjects", icon: "graduation" },
         { to: "/timetable", label: "Timetable", icon: "calendar" },
         { to: "/performance", label: "Performance", icon: "pie" },        { to: "/library", label: "Library", icon: "library" },
+        { to: "/results", label: "Results", icon: "award" },
       ],
     },
     {
@@ -170,8 +171,7 @@ export const NAV_GROUPS_BY_ROLE = {
       title: "Executive",
       items: [
         { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
-        { to: "/performance", label: "Analytics", icon: "pie" },
-        { to: "/students", label: "Students", icon: "graduation" },
+        { to: "/performance", label: "Analytics", icon: "pie" },        { to: "/students", label: "Students", icon: "graduation" },
         { to: "/leaves", label: "Leaves", icon: "leave" },
         { to: "/messages", label: "Messages", icon: "notice" },
       ],
@@ -187,6 +187,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/calendar", label: "Calendar", icon: "calendar" },
         { to: "/gallery", label: "Gallery", icon: "gallery" },
         { to: "/profile", label: "Profile", icon: "user" },
+        { to: "/results", label: "Results", icon: "award" },
       ],
     },
   ],
@@ -227,8 +228,7 @@ export const NAV_GROUPS_BY_ROLE = {
       items: [
         { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
         { to: "/students", label: "Placement Directory", icon: "graduation" },
-        { to: "/performance", label: "Performance", icon: "pie" },
-        { to: "/messages", label: "Messages", icon: "notice" },
+        { to: "/performance", label: "Performance", icon: "pie" },        { to: "/messages", label: "Messages", icon: "notice" },
         { to: "/notices", label: "Notices & Requests", icon: "notice" },
         { to: "/leaves", label: "My Leaves", icon: "leave" },
         { to: "/profile", label: "Profile", icon: "user" },
@@ -241,8 +241,7 @@ export const NAV_GROUPS_BY_ROLE = {
       title: "Core",
       items: [
         { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
-        { to: "/performance", label: "Performance", icon: "pie" },
-        { to: "/fees", label: "My Fees", icon: "wallet" },
+        { to: "/performance", label: "Performance", icon: "pie" },        { to: "/fees", label: "My Fees", icon: "wallet" },
       ],
     },
     {
@@ -255,6 +254,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/subjects", label: "Subjects", icon: "graduation" },
         { to: "/timetable", label: "Timetable", icon: "calendar" },        { to: "https://bteup.ac.in/Eseva/Outerpages/StudentAdminLogin.aspx", label: "BTEUP Student Login", icon: "external", external: true },
         { to: "/library", label: "Library", icon: "library" },
+        { to: "/results", label: "Results", icon: "award" },
       ],
     },
     {

@@ -205,7 +205,20 @@ if (process.env.SERVE_FRONTEND === "true") {
   const indexHtml = path.join(distDir, "index.html");
   if (require("fs").existsSync(indexHtml)) {
     // CSP disabled for LAN SPA
-    app.use(express.static(distDir, { index: false, etag: true, maxAge: "1h" }));
+    app.use(express.static(distDir, {
+      index: false,
+      etag: true,
+      maxAge: 0,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith("sw.js") || filePath.endsWith("registerSW.js") || filePath.endsWith("manifest.webmanifest")) {
+          res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        } else if (filePath.includes("\\assets\\") || filePath.includes("/assets/")) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
+    }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
       return res.sendFile(indexHtml);

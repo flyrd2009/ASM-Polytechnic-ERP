@@ -61,6 +61,7 @@ const Complaints = lazy(() => import("./pages/Complaints"));
 const Library = lazy(() => import("./pages/Library"));
 const LibraryOperations = lazy(() => import("./pages/LibraryOperations"));
 
+const Results = lazy(() => import("./pages/Results"));
 function PageLoader() {
   return (
     <div
@@ -279,7 +280,7 @@ export default function App() {
                       path="results"
                       element={
                         <ProtectedRoute allowedRoles={["admin", "faculty", "student", "parent", "director"]}>
-                          null
+                          <Results />
                         </ProtectedRoute>
                       }
                     />

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { useRoleScope } from "../hooks/useRoleScope";
+
+const BTEUP_RESULT_URL = "https://result.bteexam.com/";
 
 const EXAM_TABS = [
   { id: "ct1", label: "CT-1" },
@@ -25,6 +28,11 @@ function normalizeRow(raw, idx, fallbackExam) {
   return {
     id: r.id ?? r._id ?? `${examType}-${idx}`,
     examType,
+    studentId: String(r.studentId ?? r.student_id ?? r.userId ?? r.user_id ?? "").trim(),
+    studentName: String(r.studentName || r.student_name || r.name || "").trim(),
+    rollNo: String(r.rollNo || r.roll_no || r.enrollmentNo || "").trim(),
+    branch: String(r.branch || r.department || "").trim(),
+    semester: String(r.semester || r.sem || "").trim(),
     subjectCode: String(r.subjectCode || r.subject_code || r.code || "").trim(),
     subjectName: String(r.subjectName || r.subject || r.title || "Subject").trim(),
     obtained: Number.isFinite(obtained) ? obtained : 0,
@@ -35,65 +43,107 @@ function normalizeRow(raw, idx, fallbackExam) {
 }
 
 export default function Results() {
-  const { user, isScopedViewer, branch: scopedBranch, semester: scopedSemester } = useRoleScope();
-  const studentBranch = String(scopedBranch || user?.branch || user?.department || "").trim();
-  const studentSem = String(scopedSemester || user?.semester || user?.currentSemester || "").trim();
+  const { user: authUser } = useAuth();
+  const { user: scopedUser, branch: scopedBranch, semester: scopedSemester } = useRoleScope();
+  const user = authUser || scopedUser || {};
+
+  const role = String(user.role || "").toLowerCase();
+  const isStudent = role === "student" || role === "parent";
+  const isTeacher = role === "faculty" || role === "hod" || role === "teacher";
+  const isAdminViewOnly = role === "admin" || role === "director" || role === "principal";
+
+  const profileBranch = String(scopedBranch || user.branch || user.department || "").trim();
+  const [fallbackBranch, setFallbackBranch] = useState("");
+  const userBranch = profileBranch || fallbackBranch;
+  const userSem = String(scopedSemester || user.semester || user.currentSemester || "").trim();
+  const currentStudentId = String(user.studentId ?? user.id ?? user._id ?? "").trim();
 
   const [activeExam, setActiveExam] = useState("ct1");
+  const [branchFilter, setBranchFilter] = useState(isTeacher ? userBranch : "");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [uploadMsg, setUploadMsg] = useState("");
 
-  useEffect(() => {
-    let active = true;
+  // Upload form state (only used by faculty / HOD for their own branch)
+  const [form, setForm] = useState({
+    rollNo: "",
+    studentName: "",
+    subjectCode: "",
+    subjectName: "",
+    marksObtained: "",
+    maxMarks: "30",
+    remarks: "",
+  });
+  const [saving, setSaving] = useState(false);
+
+  const fetchResults = async (examKey) => {
     setLoading(true);
     setError("");
 
-    const params = { exam: activeExam };
-    if (studentBranch) params.branch = studentBranch;
-    if (studentSem) params.semester = studentSem;
+    const params = { exam: examKey };
+    if (isStudent) {
+      params.selfOnly = "1";
+      if (currentStudentId) params.studentId = currentStudentId;
+    } else if (isTeacher) {
+      params.branch = userBranch;
+    } else if (isAdminViewOnly && branchFilter) {
+      params.branch = branchFilter;
+    }
+    if (userSem && isStudent) params.semester = userSem;
 
-    const endpoints = ["/results/my", "/results", "/assessments/results"];
+    const endpoints = isStudent
+      ? ["/results/my", "/results"]
+      : ["/results", "/assessments/results"];
 
-    (async () => {
-      let loaded = false;
-      for (const ep of endpoints) {
-        try {
-          const res = await api.get(ep, { params });
-          if (!active) return;
-          const d = res?.data;
-          const list = Array.isArray(d)
-            ? d
-            : Array.isArray(d?.results)
-            ? d.results
-            : Array.isArray(d?.records)
-            ? d.records
-            : Array.isArray(d?.data)
-            ? d.data
-            : [];
-          if (list.length > 0 || ep === endpoints[endpoints.length - 1]) {
-            setRows(list.map((item, i) => normalizeRow(item, i, activeExam)));
-            loaded = true;
-            break;
+    let loaded = false;
+    for (const ep of endpoints) {
+      try {
+        const res = await api.get(ep, { params });
+        const d = res?.data;
+        const list = Array.isArray(d)
+          ? d
+          : Array.isArray(d?.results)
+          ? d.results
+          : Array.isArray(d?.records)
+          ? d.records
+          : Array.isArray(d?.data)
+          ? d.data
+          : [];
+        if (list.length > 0 || ep === endpoints[endpoints.length - 1]) {
+          let normalized = list.map((item, i) => normalizeRow(item, i, examKey));
+
+          // Client-side safety filters (mirroring backend rules)
+          if (isStudent && currentStudentId) {
+            normalized = normalized.filter(
+              (r) => !r.studentId || r.studentId === currentStudentId
+            );
+          } else if (isTeacher && userBranch) {
+            normalized = normalized.filter(
+              (r) => !r.branch || r.branch.toLowerCase() === userBranch.toLowerCase()
+            );
           }
-        } catch {
-          // try next endpoint
-        }
-      }
-      if (!active) return;
-      if (!loaded) {
-        setRows([]);
-        if (!isScopedViewer) {
-          setError("Could not load CT-1 / CT-2 / Pre-Boards results.");
-        }
-      }
-      setLoading(false);
-    })();
 
-    return () => {
-      active = false;
-    };
-  }, [activeExam, studentBranch, studentSem, isScopedViewer]);
+          setRows(normalized);
+          loaded = true;
+          break;
+        }
+      } catch {
+        // try next endpoint
+      }
+    }
+
+    if (!loaded) {
+      setRows([]);
+      setError("Internal results API (/api/results) is not configured on backend yet.");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchResults(activeExam);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeExam, branchFilter, role, userBranch, currentStudentId]);
 
   const examRows = useMemo(
     () => rows.filter((r) => normalizeExamType(r.examType) === activeExam),
@@ -109,18 +159,72 @@ export default function Results() {
 
   const activeLabel = EXAM_TABS.find((t) => t.id === activeExam)?.label || "CT-1";
 
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!isTeacher) return; // Strictly block non-teachers
+    setSaving(true);
+    setUploadMsg("");
+    setError("");
+
+    const payload = {
+      examType: activeExam,
+      branch: userBranch, // Locked to teacher's own branch
+      semester: userSem || undefined,
+      rollNo: form.rollNo.trim(),
+      studentName: form.studentName.trim(),
+      subjectCode: form.subjectCode.trim(),
+      subjectName: form.subjectName.trim(),
+      marksObtained: Number(form.marksObtained),
+      maxMarks: Number(form.maxMarks) || 30,
+      remarks: form.remarks.trim(),
+    };
+
+    try {
+      await api.post("/results", payload);
+      setUploadMsg(`${activeLabel} marks saved for ${payload.rollNo || payload.studentName}.`);
+      setForm({
+        rollNo: "",
+        studentName: "",
+        subjectCode: "",
+        subjectName: "",
+        marksObtained: "",
+        maxMarks: form.maxMarks,
+        remarks: "",
+      });
+      await fetchResults(activeExam);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to upload marks (check /api/results POST endpoint).");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-5 w-full max-w-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">CT-1, CT-2 &amp; Pre-Boards Results</h1>
+          <h1 className="text-xl font-semibold">Results — CT-1, CT-2 &amp; Pre-Boards</h1>
           <p className="text-sm text-slate-500">
-            Read-Only Assessment View
-            {studentBranch ? ` • ${studentBranch}` : ""}
-            {studentSem ? ` • Sem ${studentSem}` : ""}
+            {isStudent && "Viewing your own marks only"}
+            {isTeacher && `Faculty Upload Access • Branch: ${userBranch || "Not Assigned"}`}
+            {isAdminViewOnly && "Admin View-Only Mode (all branches)"}
+            {userSem && isStudent ? ` • Sem ${userSem}` : ""}
           </p>
         </div>
-        <span className="erp-badge erp-badge-secondary">View Only</span>
+
+        <div className="flex items-center gap-2">
+          {isAdminViewOnly && (
+            <span className="erp-badge erp-badge-secondary text-xs">View Only</span>
+          )}
+          <a
+            href={BTEUP_RESULT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="erp-btn erp-btn-secondary text-xs font-semibold"
+          >
+            BTEUP Official Results ↗
+          </a>
+        </div>
       </div>
 
       <div className="erp-card p-3 flex flex-wrap items-center justify-between gap-2">
@@ -147,26 +251,122 @@ export default function Results() {
           })}
         </div>
 
-        <div className="text-xs text-slate-500 px-2">
-          {activeLabel}: <strong>{summary.totalObtained}</strong> / {summary.totalMax} ({summary.pct}%)
+        <div className="flex items-center gap-3">
+          {isAdminViewOnly && (
+            <input
+              type="text"
+              value={branchFilter}
+              onChange={(e) => setBranchFilter(e.target.value)}
+              placeholder="Filter branch (e.g. CSE)"
+              className="erp-input text-xs py-1 px-2 w-40"
+            />
+          )}
+          <div className="text-xs text-slate-500 px-2">
+            {activeLabel}: <strong>{summary.totalObtained}</strong> / {summary.totalMax} ({summary.pct}%)
+          </div>
         </div>
       </div>
 
-      {error && !isScopedViewer && (
-        <div className="erp-alert erp-alert-danger">{error}</div>
+      {isTeacher && (
+        <form onSubmit={handleUpload} className="erp-card p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">
+              Upload {activeLabel} Marks — Branch: {userBranch || "Unassigned"}
+            </h2>
+            <span className="text-xs text-slate-500">Locked to your branch</span>
+            {!profileBranch && (
+              <input type="text" value={fallbackBranch} onChange={(e) => setFallbackBranch(e.target.value)} placeholder="Branch (e.g. CSE)" className="erp-input text-xs py-1 px-2 w-36" />
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
+            <input
+              type="text"
+              required
+              placeholder="Roll / Enrollment No"
+              value={form.rollNo}
+              onChange={(e) => setForm((f) => ({ ...f, rollNo: e.target.value }))}
+              className="erp-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Student Name"
+              value={form.studentName}
+              onChange={(e) => setForm((f) => ({ ...f, studentName: e.target.value }))}
+              className="erp-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Subject Code"
+              value={form.subjectCode}
+              onChange={(e) => setForm((f) => ({ ...f, subjectCode: e.target.value }))}
+              className="erp-input text-xs"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Subject Name"
+              value={form.subjectName}
+              onChange={(e) => setForm((f) => ({ ...f, subjectName: e.target.value }))}
+              className="erp-input text-xs"
+            />
+            <input
+              type="number"
+              required
+              min="0"
+              step="0.5"
+              placeholder="Marks Obtained"
+              value={form.marksObtained}
+              onChange={(e) => setForm((f) => ({ ...f, marksObtained: e.target.value }))}
+              className="erp-input text-xs"
+            />
+            <input
+              type="number"
+              required
+              min="1"
+              placeholder="Max Marks"
+              value={form.maxMarks}
+              onChange={(e) => setForm((f) => ({ ...f, maxMarks: e.target.value }))}
+              className="erp-input text-xs"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <input
+              type="text"
+              placeholder="Remarks (optional)"
+              value={form.remarks}
+              onChange={(e) => setForm((f) => ({ ...f, remarks: e.target.value }))}
+              className="erp-input text-xs flex-1 min-w-[200px]"
+            />
+            <button
+              type="submit"
+              disabled={saving || !userBranch}
+              className="erp-btn erp-btn-primary text-xs font-semibold"
+            >
+              {saving ? "Saving..." : `Save ${activeLabel} Marks`}
+            </button>
+          </div>
+          {uploadMsg && <div className="text-xs text-emerald-600 font-medium">{uploadMsg}</div>}
+        </form>
       )}
+
+      {error && <div className="erp-alert erp-alert-danger">{error}</div>}
 
       <div className="erp-card overflow-x-auto">
         {loading ? (
           <div className="p-6 text-sm text-slate-500">Loading {activeLabel} results...</div>
         ) : examRows.length === 0 ? (
           <div className="p-6 text-center text-sm text-slate-500">
-            No {activeLabel} result published yet (View-Only).
+            No {activeLabel} marks published yet. Use the BTEUP Official Results button above for board results.
           </div>
         ) : (
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-slate-200/70 text-left text-xs uppercase text-slate-500">
+                {!isStudent && <th className="py-3 px-4">Roll No</th>}
+                {!isStudent && <th className="py-3 px-4">Student</th>}
+                {isAdminViewOnly && <th className="py-3 px-4">Branch</th>}
                 <th className="py-3 px-4">Code</th>
                 <th className="py-3 px-4">Subject</th>
                 <th className="py-3 px-4">Marks</th>
@@ -177,6 +377,9 @@ export default function Results() {
             <tbody>
               {examRows.map((r) => (
                 <tr key={r.id} className="border-b border-slate-200/40 last:border-none">
+                  {!isStudent && <td className="py-3 px-4 font-mono text-xs">{r.rollNo || "-"}</td>}
+                  {!isStudent && <td className="py-3 px-4">{r.studentName || "-"}</td>}
+                  {isAdminViewOnly && <td className="py-3 px-4 text-xs">{r.branch || "-"}</td>}
                   <td className="py-3 px-4 font-mono text-xs">{r.subjectCode || "-"}</td>
                   <td className="py-3 px-4 font-medium">{r.subjectName}</td>
                   <td className="py-3 px-4">

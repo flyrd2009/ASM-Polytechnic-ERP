@@ -1,3 +1,4 @@
+import { readTabSession } from "../utils/tabSession";
 import axios from "axios";
 
 const BASE_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`;
@@ -147,7 +148,14 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         if (!refreshing) {
-          refreshing = api.post("/auth/refresh").finally(() => (refreshing = null));
+          refreshing = (() => {
+            let rt = null;
+            try {
+              const keys = Object.keys(sessionStorage).filter((k) => k.includes("tab_session") || k.includes("tabSession"));
+              if (keys.length) rt = JSON.parse(sessionStorage.getItem(keys[0]) || "null")?.refreshToken || null;
+            } catch {}
+            return api.post("/auth/refresh", rt ? { refreshToken: rt } : {}, rt ? { headers: { "x-refresh-token": rt } } : undefined);
+          })().finally(() => (refreshing = null));
         }
         const { data } = await refreshing;
         setAccessToken(data.accessToken);

@@ -244,6 +244,14 @@ async function getParentChildren(userId) {
   return [];
 }
 
+
+async function getUserBranch(reqUser) {
+  const fromToken = String(reqUser?.branch || reqUser?.department || "").trim();
+  if (fromToken) return fromToken;
+  const u = await User.findByPk(reqUser?.sub).catch(() => null);
+  return String(u?.branch || u?.department || "").trim();
+}
+
 router.use(requireAuth);
 
 // GET /api/results — Admin & Faculty see all; Student & Parent see only published own/child results
@@ -285,6 +293,13 @@ router.get("/", requireRole("admin", "faculty", "student", "parent", "director")
       return res.status(200).json({ results: [] });
     }
     where[Op.or] = orClauses;
+  } else if (role === "faculty") {
+    const facBranch = await getUserBranch(req.user);
+    if (!facBranch) return res.status(200).json({ results: [] });
+    where.branch = facBranch;
+    if (publishStatus && publishStatus !== "ALL") {
+      where.publishStatus = String(publishStatus).trim().toLowerCase();
+    }
   } else if (publishStatus && publishStatus !== "ALL") {
     where.publishStatus = String(publishStatus).trim().toLowerCase();
   }
@@ -323,11 +338,16 @@ router.get("/", requireRole("admin", "faculty", "student", "parent", "director")
 });
 
 // POST /api/results — Admin & Faculty only
-router.post("/", requireRole("admin", "faculty", "director"), handleUpload, async (req, res) => {
+router.post("/", requireRole("faculty"), handleUpload, async (req, res) => {
   const enrollmentNo = String(req.body?.enrollmentNo || "").trim();
   const rollNo = String(req.body?.rollNo || "").trim();
   const studentName = String(req.body?.studentName || "").trim();
-  const branch = String(req.body?.branch || "").trim();
+  const facBranch = await getUserBranch(req.user);
+  if (!facBranch) {
+    removeUploadedFile(req.file?.path);
+    return res.status(403).json({ error: "Your faculty account has no branch assigned." });
+  }
+  const branch = facBranch;
   const semester = Number(req.body?.semester);
   const academicSession = String(req.body?.academicSession || "2026-27").trim();
   const examMonthYear = String(req.body?.examMonthYear || "").trim();
@@ -437,10 +457,14 @@ router.post("/", requireRole("admin", "faculty", "director"), handleUpload, asyn
 });
 
 // PATCH /api/results/:id/publish — Admin & Faculty toggle published/draft
-router.patch("/:id/publish", requireRole("admin", "faculty", "director"), async (req, res) => {
+router.patch("/:id/publish", requireRole("faculty"), async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     return res.status(404).json({ error: "Result record not found." });
+  }
+  const facBranch = await getUserBranch(req.user);
+  if (!facBranch || String(record.branch || "").toLowerCase() !== facBranch.toLowerCase()) {
+    return res.status(403).json({ error: "You can only modify results for your own branch." });
   }
 
   const nextStatus = String(req.body?.publishStatus || "").toLowerCase();
@@ -457,11 +481,16 @@ router.patch("/:id/publish", requireRole("admin", "faculty", "director"), async 
 });
 
 // PATCH /api/results/:id — Admin & Faculty only
-router.patch("/:id", requireRole("admin", "faculty", "director"), handleUpload, async (req, res) => {
+router.patch("/:id", requireRole("faculty"), handleUpload, async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     removeUploadedFile(req.file?.path);
     return res.status(404).json({ error: "Result record not found." });
+  }
+  const facBranch = await getUserBranch(req.user);
+  if (!facBranch || String(record.branch || "").toLowerCase() !== facBranch.toLowerCase()) {
+    removeUploadedFile(req.file?.path);
+    return res.status(403).json({ error: "You can only modify results for your own branch." });
   }
 
   const enrollmentNo =
@@ -600,10 +629,14 @@ router.patch("/:id", requireRole("admin", "faculty", "director"), handleUpload, 
 });
 
 // DELETE /api/results/:id — Admin & Faculty only
-router.delete("/:id", requireRole("admin", "faculty", "director"), async (req, res) => {
+router.delete("/:id", requireRole("faculty"), async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     return res.status(404).json({ error: "Result record not found." });
+  }
+  const facBranch = await getUserBranch(req.user);
+  if (!facBranch || String(record.branch || "").toLowerCase() !== facBranch.toLowerCase()) {
+    return res.status(403).json({ error: "You can only modify results for your own branch." });
   }
 
   const oldUrl = record.marksheetUrl;

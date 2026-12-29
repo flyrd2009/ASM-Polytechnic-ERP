@@ -37,7 +37,8 @@ async function requireSessionCookieOrAuth(req, res, next) {
     }
   }
 
-  const cookieToken = req.cookies && req.cookies.refreshToken;
+  const hasBearer = Boolean(req.headers.authorization && req.headers.authorization.startsWith("Bearer "));
+  const cookieToken = hasBearer ? null : (req.cookies && req.cookies.refreshToken);
   if (!cookieToken) {
     return res.status(401).json({ error: "Authentication required." });
   }

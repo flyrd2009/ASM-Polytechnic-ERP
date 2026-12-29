@@ -423,6 +423,7 @@ const sessionRecord = await Session.create({
   });
   return res.status(200).json({
     accessToken,
+    refreshToken,
     user: {
       id: user.id,
       fullName: user.fullName,
@@ -439,7 +440,7 @@ const sessionRecord = await Session.create({
 }
 
 async function refresh(req, res) {
-  const token = req.cookies[REFRESH_COOKIE];
+  const token = req.body?.refreshToken || req.headers["x-refresh-token"] || req.cookies?.[REFRESH_COOKIE];
   if (!token) return res.status(401).json({ error: "No refresh token." });
 
   let payload;
@@ -504,6 +505,7 @@ async function refresh(req, res) {
   });
   return res.status(200).json({
     accessToken,
+    refreshToken: newRefreshToken,
     user: {
       id: user.id,
       fullName: user.fullName,

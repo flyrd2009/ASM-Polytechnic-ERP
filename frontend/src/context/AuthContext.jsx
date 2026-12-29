@@ -1,3 +1,4 @@
+import { readTabSession, writeTabSession } from "../utils/tabSession";
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import api, {
   setAccessToken,
@@ -38,11 +39,15 @@ function writeLastActivity(ts) {
     sessionStorage.setItem(LAST_ACTIVITY_KEY, String(ts));
   } catch {
     // ignore storage errors
+        const fallback = readTabSession();
+        if (fallback?.user) {
+          setUser(fallback.user);
+        }
   }
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => readTabSession()?.user || null);
   const [loading, setLoading] = useState(true);
   const [showTimeoutWarning, setShowTimeoutWarning] = useState(false);
 
@@ -53,6 +58,7 @@ export function AuthProvider({ children }) {
   const isInitialRefresh = useRef(true);
   const initialCheckDone = useRef(false);
   const isLoggingOut = useRef(false);
+  const lastLoginAtRef = useRef(0);
   const userRef = useRef(null);
 
   useEffect(() => {
@@ -77,6 +83,8 @@ export function AuthProvider({ children }) {
       setAccessToken(null);
       clearCache();
       setUser(null);
+      writeTabSession(null);
+    writeTabSession(null);
       userRef.current = null;
       setShowTimeoutWarning(false);
 
@@ -87,6 +95,11 @@ export function AuthProvider({ children }) {
         if (!fromRemote && userRef.current?.loginId) localStorage.setItem(LOGOUT_BROADCAST_KEY, JSON.stringify({ loginId: userRef.current.loginId, ts: Date.now() }));
       } catch {
         // ignore storage errors
+        const sess = readTabSession();
+        if (sess?.user) {
+          setUser(sess.user);
+          if (sess.accessToken) setAccessToken(sess.accessToken);
+        }
       }
 
       if (!skipRedirect && window.location.pathname !== "/login") {
@@ -133,7 +146,10 @@ export function AuthProvider({ children }) {
   }, [scheduleTimers]);
 
   useEffect(() => {
-    registerSessionExpiredHandler(() => forceLogout("Session expired. Please log in again."));
+    registerSessionExpiredHandler(() => {
+      if (Date.now() - lastLoginAtRef.current < 4000) return;
+      forceLogout("Session expired. Please log in again.");
+    });
   }, [forceLogout]);
 
   // Cross-tab logout sync + bfcache check without logging out active sessions
@@ -166,6 +182,11 @@ export function AuthProvider({ children }) {
       sessionStorage.setItem(ACTIVE_SESSION_KEY, "1");
     } catch {
       // ignore storage errors
+        const fallback = readTabSession();
+        if (fallback?.user) {
+          setUser(fallback.user);
+          if (fallback.accessToken) setAccessToken(fallback.accessToken);
+        }
     }
 
     const handleActivity = (evt) => {
@@ -207,6 +228,7 @@ export function AuthProvider({ children }) {
           setAccessToken(null);
           clearCache();
           setUser(null);
+    writeTabSession(null);
           return;
         }
 
@@ -218,7 +240,15 @@ export function AuthProvider({ children }) {
           return;
         }
 
-        const { data } = await api.post("/auth/refresh");
+        const tabSess = readTabSession();
+                if (!tabSess?.refreshToken && !tabSess?.user) {
+                  setAccessToken(null);
+                  setUser(null);
+                  isInitialRefresh.current = false;
+                  return;
+                }
+                const bodyPayload = tabSess?.refreshToken ? { refreshToken: tabSess.refreshToken } : {};
+                const { data } = await api.post("/auth/refresh", bodyPayload);
         try {
           sessionStorage.setItem(ACTIVE_SESSION_KEY, "1");
         } catch {}
@@ -235,9 +265,12 @@ export function AuthProvider({ children }) {
         lastActivity.current = effectiveTs;
         writeLastActivity(effectiveTs);
 
-        setAccessToken(data.accessToken);
+        lastLoginAtRef.current = Date.now();
+    setAccessToken(data.accessToken);
         setSessionTimeoutMinutes(data.sessionTimeoutMinutes);
         setUser(data.user || null);
+        if (data?.user) writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
+
       } catch {
         // No active session; user will sign in
       } finally {
@@ -259,9 +292,12 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore storage errors
     }
+    lastLoginAtRef.current = Date.now();
     setAccessToken(data.accessToken);
     setSessionTimeoutMinutes(data.sessionTimeoutMinutes);
     setUser(data.user);
+        writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
+    writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
     return data;
   }
 
@@ -280,9 +316,12 @@ export function AuthProvider({ children }) {
       try {
         sessionStorage.setItem(ACTIVE_SESSION_KEY, "1");
       } catch {}
-      setAccessToken(data.accessToken);
+      lastLoginAtRef.current = Date.now();
+    setAccessToken(data.accessToken);
       setSessionTimeoutMinutes(data.sessionTimeoutMinutes);
       setUser(data.user);
+        writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
+    writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
     }
     return data;
   }
@@ -299,9 +338,12 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore storage errors
     }
+    lastLoginAtRef.current = Date.now();
     setAccessToken(data.accessToken);
     setSessionTimeoutMinutes(data.sessionTimeoutMinutes);
     setUser(data.user);
+        writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
+    writeTabSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken ?? readTabSession()?.refreshToken ?? null });
     return data;
   }
 
