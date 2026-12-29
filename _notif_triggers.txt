@@ -1,0 +1,1516 @@
+
+====== backend\src\controllers\noticeController.js ======
+  1: const { Announcement, User } = require("../models");
+  2: const { Op } = require("sequelize");
+  3: 
+  4: async function createNotice(req, res) {
+  5:   try {
+  6:     const { title, body, category, targetRole } = req.body;
+  7: 
+  8:     if (!title || !body) {
+  9:       return res.status(400).json({ error: "Title and body are required." });
+ 10:     }
+ 11: 
+ 12:     const notice = await Announcement.create({
+ 13:       title,
+ 14:       body,
+ 15:       category: category || "general",
+ 16:       targetRole: targetRole || "all",
+ 17:       postedByUserId: req.user.sub, // From auth middleware
+ 18:     });
+ 19: 
+ 20:     return res.status(201).json({
+ 21:       message: "Notice posted successfully.",
+ 22:       notice,
+ 23:     });
+ 24:   } catch (err) {
+ 25:     console.error("Error creating notice:", err);
+ 26:     return res.status(500).json({ error: "Internal server error while creating notice." });
+ 27:   }
+ 28: }
+ 29: 
+ 30: async function getNotices(req, res) {
+ 31:   try {
+ 32:     const userRole = req.user.role; // From auth middleware
+ 33: 
+ 34:     // Users see notices targeted at "all" OR their specific role
+ 35:     const notices = await Announcement.findAll({
+ 36:       where: {
+ 37:         targetRole: {
+ 38:           [Op.or]: ["all", userRole],
+ 39:         },
+ 40:       },
+ 41:       include: [{
+ 42:         model: User,
+ 43:         as: "postedBy",
+ 44:         attributes: ["fullName", "role"],
+ 45:       }],
+ 46:       order: [["createdAt", "DESC"]],
+ 47:     });
+ 48: 
+ 49:     return res.status(200).json({ notices });
+ 50:   } catch (err) {
+ 51:     console.error("Error fetching notices:", err);
+ 52:     return res.status(500).json({ error: "Internal server error while fetching notices." });
+ 53:   }
+ 54: }
+ 55: 
+ 56: async function deleteNotice(req, res) {
+ 57:   try {
+ 58:     const { id } = req.params;
+ 59:     const notice = await Announcement.findByPk(id);
+ 60: 
+ 61:     if (!notice) {
+ 62:       return res.status(404).json({ error: "Notice not found." });
+ 63:     }
+ 64: 
+ 65:     // Only admins or the original creator can delete
+ 66:     if (req.user.role !== "admin" && notice.postedByUserId !== req.user.sub) {
+ 67:       return res.status(403).json({ error: "You do not have permission to delete this notice." });
+ 68:     }
+ 69: 
+ 70:     await notice.destroy();
+ 71:     return res.status(200).json({ message: "Notice deleted successfully." });
+ 72:   } catch (err) {
+ 73:     console.error("Error deleting notice:", err);
+ 74:     return res.status(500).json({ error: "Internal server error while deleting notice." });
+ 75:   }
+ 76: }
+ 77: 
+ 78: module.exports = {
+ 79:   createNotice,
+ 80:   getNotices,
+ 81:   deleteNotice,
+ 82: };
+
+====== backend\src\routes\homeworkRoutes.js ======
+  1: const express = require("express");
+  2: const fs = require("fs");
+  3: const path = require("path");
+  4: const multer = require("multer");
+  5: const router = express.Router();
+  6: 
+  7: const { Homework, User } = require("../models");
+  8: const { requireAuth } = require("../middleware/auth");
+  9: const { requireRole } = require("../middleware/rbac");
+ 10: const { broadcastUpdate } = require("../utils/realtime");
+ 11: 
+ 12: const uploadDir = path.resolve(__dirname, "..", "..", "uploads", "homework");
+ 13: if (!fs.existsSync(uploadDir)) {
+ 14:   fs.mkdirSync(uploadDir, { recursive: true });
+ 15: }
+ 16: 
+ 17: const storage = multer.diskStorage({
+ 18:   destination: (req, file, cb) => cb(null, uploadDir),
+ 19:   filename: (req, file, cb) => {
+ 20:     const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
+ 21:     cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}-${safeName}`);
+ 22:   },
+ 23: });
+ 24: 
+ 25: const upload = multer({
+ 26:   storage,
+ 27:   limits: { fileSize: 15 * 1024 * 1024, files: 10 }, // Up to 10 files, 15MB each
+ 28: });
+ 29: 
+ 30: router.use(requireAuth);
+ 31: 
+ 32: // GET /api/homework — All authenticated roles can read
+ 33: router.get("/", async (req, res) => {
+ 34:   const { branch, semester } = req.query;
+ 35:   const where = {};
+ 36:   if (branch && branch !== "ALL") where.branch = branch;
+ 37:   if (semester && semester !== "ALL") {
+ 38:     const semNum = Number(semester);
+ 39:     if (semNum >= 1 && semNum <= 6) where.semester = semNum;
+ 40:   }
+ 41: 
+ 42:   const list = await Homework.findAll({
+ 43:     where,
+ 44:     order: [["createdAt", "DESC"]],
+ 45:   });
+ 46: 
+ 47:   return res.status(200).json({ homework: list });
+ 48: });
+ 49: 
+ 50: // POST /api/homework — Only Admin & Faculty can upload homework + multiple files
+ 51: router.post(
+ 52:   "/",
+ 53:   requireRole("faculty"),
+ 54:   upload.array("files", 10),
+ 55:   async (req, res) => {
+ 56:     const { title, subject, description, branch, semester, dueDate } = req.body;
+ 57:     const semNum = Number(semester);
+ 58: 
+ 59:     if (!title || !branch || !semNum || semNum < 1 || semNum > 6) {
+ 60:       return res.status(400).json({
+ 61:         error: "Title, valid 7 BTE Branch, and Semester (1 to 6) are required.",
+ 62:       });
+ 63:     }
+ 64: 
+ 65:     const creator = await User.findByPk(req.user.sub);
+ 66:     const attachments = (req.files || []).map((f) => ({
+ 67:       name: f.originalname,
+ 68:       url: `/uploads/homework/${f.filename}`,
+ 69:       size: f.size,
+ 70:       mimeType: f.mimetype,
+ 71:     }));
+ 72: 
+ 73:     const item = await Homework.create({
+ 74:       title: String(title).trim(),
+ 75:       subject: String(subject || "").trim() || "General",
+ 76:       description: String(description || "").trim(),
+ 77:       branch: String(branch).trim(),
+ 78:       semester: semNum,
+ 79:       dueDate: dueDate || null,
+ 80:       attachments,
+ 81:       createdBy: req.user.sub,
+ 82:       createdByName: creator?.fullName || req.user.role,
+ 83:     });
+ 84: 
+ 85:     broadcastUpdate("Homework", { action: "created", id: item.id });
+ 86:     return res.status(201).json({ message: "Homework published.", homework: item });
+ 87:   }
+ 88: );
+ 89: 
+ 90: // DELETE /api/homework/:id — Only Admin & Faculty
+ 91: router.delete("/:id", requireRole("faculty"), async (req, res) => {
+ 92:   const item = await Homework.findByPk(req.params.id);
+ 93:   if (!item) return res.status(404).json({ error: "Homework not found." });
+ 94: 
+ 95:   await item.destroy();
+ 96:   broadcastUpdate("Homework", { action: "deleted", id: req.params.id });
+ 97:   return res.status(200).json({ message: "Homework deleted." });
+ 98: });
+ 99: 
+100: module.exports = router;
+
+====== backend\src\controllers\homeworkController.js ======
+  1: const { Homework, User } = require("../models");
+  2: const { Op } = require("sequelize");
+  3: 
+  4: async function createHomework(req, res) {
+  5:   try {
+  6:     const { title, description, dueDate, branch, semester, subject, attachmentUrl } = req.body;
+  7: 
+  8:     if (!title || !description || !dueDate || !branch || !semester || !subject) {
+  9:       return res.status(400).json({ error: "All required fields (title, description, dueDate, branch, semester, subject) must be provided." });
+ 10:     }
+ 11: 
+ 12:     const homework = await Homework.create({
+ 13:       title,
+ 14:       description,
+ 15:       dueDate: new Date(dueDate),
+ 16:       branch,
+ 17:       semester: parseInt(semester),
+ 18:       subject,
+ 19:       attachmentUrl,
+ 20:       postedByUserId: req.user.sub,
+ 21:     });
+ 22: 
+ 23:     return res.status(201).json({
+ 24:       message: "Homework assigned successfully.",
+ 25:       homework,
+ 26:     });
+ 27:   } catch (err) {
+ 28:     console.error("Error creating homework:", err);
+ 29:     return res.status(500).json({ error: "Internal server error while assigning homework." });
+ 30:   }
+ 31: }
+ 32: 
+ 33: async function getHomework(req, res) {
+ 34:   try {
+ 35:     // If student, filter by their branch and semester
+ 36:     if (req.user.role === "student") {
+ 37:       const { Student } = require("../models");
+ 38:       const student = await Student.findOne({ where: { userId: req.user.sub } });
+ 39:       if (!student) return res.status(404).json({ error: "Student profile not found." });
+ 40: 
+ 41:       const homeworks = await Homework.findAll({
+ 42:         where: {
+ 43:           branch: student.branch,
+ 44:           semester: student.currentSemester,
+ 45:         },
+ 46:         include: [{
+ 47:           model: User,
+ 48:           as: "postedBy",
+ 49:           attributes: ["fullName", "role"],
+ 50:         }],
+ 51:         order: [["dueDate", "ASC"]],
+ 52:       });
+ 53:       return res.status(200).json({ homeworks });
+ 54:     }
+ 55: 
+ 56:     // For Admin/Faculty, return all
+ 57:     const homeworks = await Homework.findAll({
+ 58:       include: [{
+ 59:         model: User,
+ 60:         as: "postedBy",
+ 61:         attributes: ["fullName", "role"],
+ 62:       }],
+ 63:       order: [["dueDate", "ASC"]],
+ 64:     });
+ 65:     return res.status(200).json({ homeworks });
+ 66:   } catch (err) {
+ 67:     console.error("Error fetching homework:", err);
+ 68:     return res.status(500).json({ error: "Internal server error while fetching homework." });
+ 69:   }
+ 70: }
+ 71: 
+ 72: async function deleteHomework(req, res) {
+ 73:   try {
+ 74:     const { id } = req.params;
+ 75:     const homework = await Homework.findByPk(id);
+ 76: 
+ 77:     if (!homework) {
+ 78:       return res.status(404).json({ error: "Homework not found." });
+ 79:     }
+ 80: 
+ 81:     if (req.user.role !== "admin" && homework.postedByUserId !== req.user.sub) {
+ 82:       return res.status(403).json({ error: "You do not have permission to delete this assignment." });
+ 83:     }
+ 84: 
+ 85:     await homework.destroy();
+ 86:     return res.status(200).json({ message: "Homework deleted successfully." });
+ 87:   } catch (err) {
+ 88:     console.error("Error deleting homework:", err);
+ 89:     return res.status(500).json({ error: "Internal server error while deleting homework." });
+ 90:   }
+ 91: }
+ 92: 
+ 93: module.exports = {
+ 94:   createHomework,
+ 95:   getHomework,
+ 96:   deleteHomework,
+ 97: };
+
+====== backend\src\routes\leaveRoutes.js ======
+  1: const express = require("express");
+  2: const router = express.Router();
+  3: 
+  4: const { LeaveApplication, User, Student, Parent } = require("../models");
+  5: const { requireAuth } = require("../middleware/auth");
+  6: const { requireRole } = require("../middleware/rbac");
+  7: const { broadcastUpdate } = require("../utils/realtime");
+  8: const { logAudit, auditMiddleware } = require("../utils/audit");
+  9: 
+ 10: router.use(requireAuth);
+ 11: 
+ 12: function normalizeLeave(row) {
+ 13:   const p = typeof row?.toJSON === "function" ? row.toJSON() : { ...row };
+ 14:   const start = p.startDate || p.fromDate || null;
+ 15:   const end = p.endDate || p.toDate || null;
+ 16:   const remark = p.adminRemarks ?? p.reviewRemark ?? null;
+ 17:   return {
+ 18:     ...p,
+ 19:     startDate: start,
+ 20:     endDate: end,
+ 21:     fromDate: start,
+ 22:     toDate: end,
+ 23:     adminRemarks: remark,
+ 24:     reviewRemark: remark,
+ 25:   };
+ 26: }
+ 27: 
+ 28: function isDateStr(v) {
+ 29:   return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "").trim());
+ 30: }
+ 31: 
+ 32: // GET /api/leaves — Admin sees all requests; Parent sees child requests; others see their own
+ 33: router.get("/", async (req, res) => {
+ 34:   const role = String(req.user.role || "").toLowerCase();
+ 35:   let where = {};
+ 36: 
+ 37:   if (role === "admin") {
+ 38:     where = {};
+ 39:   } else if (role === "parent") {
+ 40:     const parent = await Parent.findOne({ where: { userId: req.user.sub } });
+ 41:     const children = parent ? await Student.findAll({ where: { parentId: parent.id } }) : [];
+ 42:     const childUserIds = children.map((c) => c.userId).filter(Boolean);
+ 43:     where = childUserIds.length > 0 ? { userId: childUserIds } : { userId: req.user.sub };
+ 44:   } else {
+ 45:     where = { userId: req.user.sub };
+ 46:   }
+ 47: 
+ 48:   const leaves = await LeaveApplication.findAll({
+ 49:     where,
+ 50:     include: [{ model: User, as: "user", attributes: ["id", "fullName", "loginId", "role"], required: false }],
+ 51:     order: [["createdAt", "DESC"]],
+ 52:   });
+ 53: 
+ 54:   return res.status(200).json({ leaves: leaves.map(normalizeLeave) });
+ 55: });
+ 56: 
+ 57: // POST /api/leaves — Non-admin roles only (Admin does NOT apply for leave)
+ 58: router.post("/", async (req, res) => {
+ 59:   if (String(req.user.role || "").toLowerCase() === "admin") {
+ 60:     return res.status(403).json({ error: "Admin accounts do not apply for leave." });
+ 61:   }
+ 62: 
+ 63:   const rawStart = String(req.body?.fromDate || req.body?.startDate || "").trim();
+ 64:   const rawEnd = String(req.body?.toDate || req.body?.endDate || "").trim();
+ 65:   const rawType = String(req.body?.leaveType || "").trim();
+ 66:   const rawReason = String(req.body?.reason || "").trim();
+ 67: 
+ 68:   if (!rawStart || !rawEnd || !rawReason) {
+ 69:     return res.status(400).json({ error: "From date, to date, and reason are required." });
+ 70:   }
+ 71:   if (!isDateStr(rawStart) || !isDateStr(rawEnd)) {
+ 72:     return res.status(400).json({ error: "Dates must use YYYY-MM-DD format." });
+ 73:   }
+ 74:   if (rawStart > rawEnd) {
+ 75:     return res.status(400).json({ error: "End date cannot be earlier than start date." });
+ 76:   }
+ 77: 
+ 78:   const attrs = LeaveApplication.rawAttributes || {};
+ 79:   const payload = { userId: req.user.sub, status: "pending" };
+ 80:   if (attrs.startDate) payload.startDate = rawStart;
+ 81:   else payload.fromDate = rawStart;
+ 82:   if (attrs.endDate) payload.endDate = rawEnd;
+ 83:   else payload.toDate = rawEnd;
+ 84:   if (attrs.leaveType) {
+ 85:     payload.leaveType = rawType || "Casual / Medical Leave";
+ 86:     payload.reason = rawReason;
+ 87:   } else {
+ 88:     payload.reason = rawType && !rawReason.startsWith("[") ? "[" + rawType + "] " + rawReason : rawReason;
+ 89:   }
+ 90: 
+ 91:   const leave = await LeaveApplication.create(payload);
+ 92:   await logAudit(req, { action: "leave.applied", resource: "LeaveApplication", resourceId: leave.id, details: { startDate: rawStart, endDate: rawEnd, leaveType: rawType || null } });
+ 93:   broadcastUpdate("LeaveApplication", { action: "created", id: leave.id });
+ 94:   return res.status(201).json({ message: "Leave request submitted.", leave: normalizeLeave(leave) });
+ 95: });
+ 96: 
+ 97: // PATCH /api/leaves/:id/status — Admin Approve / Reject in real time
+ 98: router.patch("/:id/status", requireRole("admin"), auditMiddleware("leave.decision", "LeaveApplication"), async (req, res) => {
+ 99:   const status = String(req.body?.status || "").toLowerCase();
+100:   const remark = String(req.body?.remark || req.body?.adminRemarks || "").trim() || null;
+101: 
+102:   if (!["approved", "rejected"].includes(status)) {
+103:     return res.status(400).json({ error: "Status must be 'approved' or 'rejected'." });
+104:   }
+105: 
+106:   const leave = await LeaveApplication.findByPk(req.params.id);
+107:   if (!leave) return res.status(404).json({ error: "Leave request not found." });
+108: 
+109:   const attrs = LeaveApplication.rawAttributes || {};
+110:   leave.status = status;
+111:   if (attrs.processedById) leave.processedById = req.user.sub;
+112:   if (attrs.adminRemarks) leave.adminRemarks = remark;
+113:   if (attrs.reviewedBy) leave.reviewedBy = req.user.sub;
+114:   if (attrs.reviewRemark) leave.reviewRemark = remark;
+115:   if (attrs.reviewedAt) leave.reviewedAt = new Date();
+116:   await leave.save();
+117: 
+118:   broadcastUpdate("LeaveApplication", { action: "updated", id: leave.id, status });
+119:   return res.status(200).json({
+120:     message: "Leave request " + status + ".",
+121:     leave: normalizeLeave(leave),
+122:   });
+123: });
+124: 
+125: // DELETE /api/leaves/:id — Applicant can withdraw ONLY their own pending leave
+126: router.delete("/:id", async (req, res) => {
+127:   const leave = await LeaveApplication.findByPk(req.params.id);
+128:   if (!leave) return res.status(404).json({ error: "Leave request not found." });
+129:   if (String(leave.userId) !== String(req.user.sub)) {
+130:     return res.status(403).json({ error: "You can only withdraw your own leave application." });
+131:   }
+132:   if (String(leave.status || "").toLowerCase() !== "pending") {
+133:     return res.status(403).json({ error: "Processed leave applications cannot be deleted." });
+134:   }
+135:   await leave.destroy();
+136:   await logAudit(req, { action: "leave.withdrawn", resource: "LeaveApplication", resourceId: req.params.id });
+137:   broadcastUpdate("LeaveApplication", { action: "deleted", id: req.params.id });
+138:   return res.status(200).json({ message: "Pending leave application withdrawn." });
+139: });
+140: 
+141: module.exports = router;
+
+====== backend\src\controllers\leaveController.js ======
+  1: const { LeaveApplication, User } = require("../models");
+  2: const { Op } = require("sequelize");
+  3: 
+  4: async function requestLeave(req, res) {
+  5:   try {
+  6:     const { startDate, endDate, reason } = req.body;
+  7: 
+  8:     if (!startDate || !endDate || !reason) {
+  9:       return res.status(400).json({ error: "Start date, end date, and reason are required." });
+ 10:     }
+ 11: 
+ 12:     if (new Date(startDate) > new Date(endDate)) {
+ 13:       return res.status(400).json({ error: "Start date cannot be after end date." });
+ 14:     }
+ 15: 
+ 16:     const leave = await LeaveApplication.create({
+ 17:       userId: req.user.sub,
+ 18:       startDate,
+ 19:       endDate,
+ 20:       reason,
+ 21:       status: "pending",
+ 22:     });
+ 23: 
+ 24:     return res.status(201).json({
+ 25:       message: "Leave application submitted successfully.",
+ 26:       leave,
+ 27:     });
+ 28:   } catch (err) {
+ 29:     console.error("Error requesting leave:", err);
+ 30:     return res.status(500).json({ error: "Internal server error while submitting leave request." });
+ 31:   }
+ 32: }
+ 33: 
+ 34: async function getMyLeaves(req, res) {
+ 35:   try {
+ 36:     const leaves = await LeaveApplication.findAll({
+ 37:       where: { userId: req.user.sub },
+ 38:       order: [["createdAt", "DESC"]],
+ 39:     });
+ 40:     return res.status(200).json({ leaves });
+ 41:   } catch (err) {
+ 42:     console.error("Error fetching my leaves:", err);
+ 43:     return res.status(500).json({ error: "Internal server error while fetching leave history." });
+ 44:   }
+ 45: }
+ 46: 
+ 47: async function getPendingLeaves(req, res) {
+ 48:   try {
+ 49:     const leaves = await LeaveApplication.findAll({
+ 50:       where: { status: "pending" },
+ 51:       include: [{
+ 52:         model: User,
+ 53:         as: "user", // Ensure relationship is defined in index.js
+ 54:         attributes: ["fullName", "role"],
+ 55:       }],
+ 56:       order: [["createdAt", "ASC"]],
+ 57:     });
+ 58:     return res.status(200).json({ leaves });
+ 59:   } catch (err) {
+ 60:     console.error("Error fetching pending leaves:", err);
+ 61:     return res.status(500).json({ error: "Internal server error while fetching pending requests." });
+ 62:   }
+ 63: }
+ 64: 
+ 65: async function processLeave(req, res) {
+ 66:   try {
+ 67:     const { id } = req.params;
+ 68:     const { status, adminRemarks } = req.body;
+ 69: 
+ 70:     if (!["approved", "rejected"].includes(status)) {
+ 71:       return res.status(400).json({ error: "Status must be either 'approved' or 'rejected'." });
+ 72:     }
+ 73: 
+ 74:     const leave = await LeaveApplication.findByPk(id);
+ 75:     if (!leave) {
+ 76:       return res.status(404).json({ error: "Leave application not found." });
+ 77:     }
+ 78: 
+ 79:     await leave.update({
+ 80:       status,
+ 81:       adminRemarks,
+ 82:       processedById: req.user.sub,
+ 83:     });
+ 84: 
+ 85:     return res.status(200).json({
+ 86:       message: `Leave application ${status} successfully.`,
+ 87:       leave,
+ 88:     });
+ 89:   } catch (err) {
+ 90:     console.error("Error processing leave:", err);
+ 91:     return res.status(500).json({ error: "Internal server error while processing leave request." });
+ 92:   }
+ 93: }
+ 94: 
+ 95: module.exports = {
+ 96:   requestLeave,
+ 97:   getMyLeaves,
+ 98:   getPendingLeaves,
+ 99:   processLeave,
+100: };
+
+====== backend\src\routes\complaintRoutes.js ======
+  1: const express = require("express");
+  2: const path = require("path");
+  3: const fs = require("fs");
+  4: const crypto = require("crypto");
+  5: const multer = require("multer");
+  6: const router = express.Router();
+  7: 
+  8: const models = require("../models");
+  9: const {
+ 10:   Complaint,
+ 11:   COMPLAINT_CATEGORIES,
+ 12:   COMPLAINT_PRIORITIES,
+ 13:   COMPLAINT_STATUSES,
+ 14:   User,
+ 15:   Student,
+ 16: } = models;
+ 17: const { requireAuth } = require("../middleware/auth");
+ 18: const { requireRole } = require("../middleware/rbac");
+ 19: const { logAudit } = require("../utils/audit");
+ 20: const { broadcastUpdate } = require("../utils/realtime");
+ 21: const { getParentChildren, safeRemoveFile } = require("../utils/erpHelpers");
+ 22: 
+ 23: const UPLOAD_DIR = path.join(__dirname, "..", "..", "uploads", "complaints");
+ 24: if (!fs.existsSync(UPLOAD_DIR)) {
+ 25:   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+ 26: }
+ 27: 
+ 28: const ALLOWED_EXTS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
+ 29: const ADMIN_ALLOWED_STATUSES = new Set(["open", "in_progress", "resolved", "rejected", "closed"]);
+ 30: const CATEGORY_SET = new Set(COMPLAINT_CATEGORIES);
+ 31: const PRIORITY_SET = new Set(COMPLAINT_PRIORITIES);
+ 32: 
+ 33: const storage = multer.diskStorage({
+ 34:   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
+ 35:   filename: (req, file, cb) => {
+ 36:     const ext = path.extname(String(file.originalname || "")).toLowerCase();
+ 37:     const safeExt = ALLOWED_EXTS.has(ext) ? ext : ".pdf";
+ 38:     cb(null, "cmp-" + crypto.randomUUID() + safeExt);
+ 39:   },
+ 40: });
+ 41: 
+ 42: const upload = multer({
+ 43:   storage,
+ 44:   limits: { fileSize: 5 * 1024 * 1024 },
+ 45:   fileFilter: (req, file, cb) => {
+ 46:     const ext = path.extname(String(file.originalname || "")).toLowerCase();
+ 47:     if (!ALLOWED_EXTS.has(ext)) {
+ 48:       return cb(new Error("Only PDF, PNG, JPG, or WEBP attachments are allowed (max 5 MB)."));
+ 49:     }
+ 50:     return cb(null, true);
+ 51:   },
+ 52: });
+ 53: 
+ 54: function handleComplaintUpload(req, res, next) {
+ 55:   upload.single("file")(req, res, (err) => {
+ 56:     if (err) {
+ 57:       const msg = err.code === "LIMIT_FILE_SIZE"
+ 58:         ? "Attachment must be 5 MB or smaller."
+ 59:         : (err.message || "Invalid attachment upload.");
+ 60:       return res.status(400).json({ error: msg });
+ 61:     }
+ 62:     return next();
+ 63:   });
+ 64: }
+ 65: 
+ 66: async function generateTicketNo() {
+ 67:   const year = new Date().getFullYear();
+ 68:   for (let i = 0; i < 8; i += 1) {
+ 69:     const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+ 70:     const candidate = "CMP-" + year + "-" + suffix;
+ 71:     const existing = await Complaint.findOne({ where: { ticketNo: candidate }, attributes: ["id"] });
+ 72:     if (!existing) return candidate;
+ 73:   }
+ 74:   return "CMP-" + year + "-" + Date.now().toString().slice(-6);
+ 75: }
+ 76: 
+ 77: function summarize(rows) {
+ 78:   const counts = { total: rows.length, open: 0, in_progress: 0, resolved: 0, rejected: 0, closed: 0, withdrawn: 0 };
+ 79:   for (const r of rows) {
+ 80:     const s = String(r.status || "").toLowerCase();
+ 81:     if (Object.prototype.hasOwnProperty.call(counts, s)) counts[s] += 1;
+ 82:   }
+ 83:   return counts;
+ 84: }
+ 85: 
+ 86: function formatChildOption(c) {
+ 87:   return {
+ 88:     id: c.id,
+ 89:     enrollmentNo: c.enrollmentNo || "",
+ 90:     branch: c.branch || "",
+ 91:     currentSemester: c.currentSemester || null,
+ 92:     name: c.User?.fullName || c.enrollmentNo || "Linked Student",
+ 93:   };
+ 94: }
+ 95: 
+ 96: router.use(requireAuth);
+ 97: 
+ 98: // GET /api/complaints/meta — Dropdown options + linked children for parents
+ 99: router.get("/meta", requireRole("admin", "student", "parent"), async (req, res) => {
+100:   const role = String(req.user.role || "").toLowerCase();
+101:   let linkedChildren = [];
+102:   if (role === "parent") {
+103:     const raw = await getParentChildren(models, req.user.sub);
+104:     linkedChildren = raw.map(formatChildOption);
+105:   }
+106:   return res.status(200).json({
+107:     categories: COMPLAINT_CATEGORIES,
+108:     priorities: COMPLAINT_PRIORITIES,
+109:     statuses: COMPLAINT_STATUSES,
+110:     linkedChildren,
+111:   });
+112: });
+113: 
+114: // GET /api/complaints — Admin sees all; Student/Parent see strictly own complaints
+115: router.get("/", requireRole("admin", "student", "parent"), async (req, res) => {
+116:   const role = String(req.user.role || "").toLowerCase();
+117:   const baseWhere = role === "admin" ? {} : { submittedById: req.user.sub };
+118: 
+119:   const allScoped = await Complaint.findAll({
+120:     where: baseWhere,
+121:     order: [["createdAt", "DESC"]],
+122:     limit: 500,
+123:   });
+124:   const counts = summarize(allScoped);
+125: 
+126:   const statusFilter = String(req.query?.status || "").trim().toLowerCase();
+127:   const categoryFilter = String(req.query?.category || "").trim();
+128:   const priorityFilter = String(req.query?.priority || "").trim().toLowerCase();
+129:   const roleFilter = String(req.query?.submittedByRole || "").trim().toLowerCase();
+130:   const search = String(req.query?.search || "").trim().toLowerCase();
+131: 
+132:   let filtered = allScoped;
+133:   if (statusFilter && COMPLAINT_STATUSES.includes(statusFilter)) {
+134:     filtered = filtered.filter((c) => c.status === statusFilter);
+135:   }
+136:   if (categoryFilter && categoryFilter !== "ALL") {
+137:     filtered = filtered.filter((c) => String(c.category || "").toLowerCase() === categoryFilter.toLowerCase());
+138:   }
+139:   if (priorityFilter && PRIORITY_SET.has(priorityFilter)) {
+140:     filtered = filtered.filter((c) => c.priority === priorityFilter);
+141:   }
+142:   if (role === "admin" && (roleFilter === "student" || roleFilter === "parent")) {
+143:     filtered = filtered.filter((c) => String(c.submittedByRole || "").toLowerCase() === roleFilter);
+144:   }
+145:   if (search) {
+146:     filtered = filtered.filter((c) => {
+147:       const hay = [
+148:         c.ticketNo,
+149:         c.subject,
+150:         c.description,
+151:         c.category,
+152:         c.submittedByLoginId,
+153:         c.submittedByName,
+154:         c.studentEnrollmentNo,
+155:         c.adminRemarks,
+156:         c.assignedTo,
+157:       ]
+158:         .filter(Boolean)
+159:         .join(" ")
+160:         .toLowerCase();
+161:       return hay.includes(search);
+162:     });
+163:   }
+164: 
+165:   let linkedChildren = [];
+166:   if (role === "parent") {
+167:     const raw = await getParentChildren(models, req.user.sub);
+168:     linkedChildren = raw.map(formatChildOption);
+169:   }
+170: 
+171:   return res.status(200).json({
+172:     complaints: filtered,
+173:     counts,
+174:     categories: COMPLAINT_CATEGORIES,
+175:     priorities: COMPLAINT_PRIORITIES,
+176:     linkedChildren,
+177:   });
+178: });
+179: 
+180: // POST /api/complaints — Student & Parent submit own complaint
+181: router.post("/", requireRole("student", "parent"), handleComplaintUpload, async (req, res) => {
+182:   const role = String(req.user.role || "").toLowerCase();
+183:   const category = String(req.body?.category || "").trim();
+184:   const priorityRaw = String(req.body?.priority || "medium").trim().toLowerCase();
+185:   const priority = PRIORITY_SET.has(priorityRaw) ? priorityRaw : "medium";
+186:   const subject = String(req.body?.subject || "").trim();
+187:   const description = String(req.body?.description || "").trim();
+188:   const requestedStudentId = String(req.body?.studentId || "").trim() || null;
+189: 
+190:   if (!CATEGORY_SET.has(category)) {
+191:     if (req.file) safeRemoveFile(UPLOAD_DIR, req.file.filename);
+192:     return res.status(400).json({ error: "Please select a valid complaint category." });
+193:   }
+194:   if (subject.length < 4 || subject.length > 180) {
+195:     if (req.file) safeRemoveFile(UPLOAD_DIR, req.file.filename);
+196:     return res.status(400).json({ error: "Subject must be between 4 and 180 characters." });
+197:   }
+198:   if (description.length < 10) {
+199:     if (req.file) safeRemoveFile(UPLOAD_DIR, req.file.filename);
+200:     return res.status(400).json({ error: "Description must be at least 10 characters." });
+201:   }
+202: 
+203:   let studentId = null;
+204:   let studentEnrollmentNo = null;
+205: 
+206:   if (role === "student") {
+207:     const st = Student ? await Student.findOne({ where: { userId: req.user.sub } }) : null;
+208:     if (st) {
+209:       studentId = st.id;
+210:       studentEnrollmentNo = st.enrollmentNo || null;
+211:     }
+212:   } else if (role === "parent" && requestedStudentId) {
+213:     const children = await getParentChildren(models, req.user.sub);
+214:     const matched = children.find((c) => String(c.id) === requestedStudentId);
+215:     if (!matched) {
+216:       if (req.file) safeRemoveFile(UPLOAD_DIR, req.file.filename);
+217:       return res.status(403).json({ error: "Selected student is not linked to your parent account." });
+218:     }
+219:     studentId = matched.id;
+220:     studentEnrollmentNo = matched.enrollmentNo || null;
+221:   }
+222: 
+223:   const dbUser = User
+224:     ? await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "loginId"] })
+225:     : null;
+226:   const ticketNo = await generateTicketNo();
+227: 
+228:   const record = await Complaint.create({
+229:     ticketNo,
+230:     submittedById: req.user.sub,
+231:     submittedByLoginId: dbUser?.loginId || req.user.loginId || null,
+232:     submittedByName: dbUser?.fullName || null,
+233:     submittedByRole: role,
+234:     studentId,
+235:     studentEnrollmentNo,
+236:     category,
+237:     priority,
+238:     subject,
+239:     description,
+240:     attachmentUrl: req.file ? "/uploads/complaints/" + req.file.filename : null,
+... (181 more lines)
+
+====== backend\src\controllers\feeController.js ======
+  1: const models = require("../models");
+  2: const { FeeRecord, Student, User } = models;
+  3: const { Op } = require("sequelize");
+  4: const { getParentChildren, getTodayStr } = require("../utils/erpHelpers");
+  5: const { broadcastUpdate } = require("../utils/realtime");
+  6: 
+  7: function formatFeeRow(row) {
+  8:   const plain = typeof row.toJSON === "function" ? row.toJSON() : { ...row };
+  9:   return {
+ 10:     ...plain,
+ 11:     amountPaid: plain.status === "paid" ? Number(plain.amount || 0) : 0,
+ 12:     receiptNo: plain.transactionId || null,
+ 13:     paymentMode: plain.feeType || null,
+ 14:   };
+ 15: }
+ 16: 
+ 17: async function getMyFees(req, res) {
+ 18:   try {
+ 19:     const role = String(req.user?.role || "").toLowerCase();
+ 20:     if (role === "parent") {
+ 21:       const children = await getParentChildren(models, req.user.sub);
+ 22:       if (children.length === 0) return res.status(200).json({ fees: [] });
+ 23:       const childIds = children.map((c) => c.id).filter(Boolean);
+ 24:       const fees = await FeeRecord.findAll({
+ 25:         where: { studentId: { [Op.in]: childIds } },
+ 26:         include: [{
+ 27:           model: Student,
+ 28:           as: "student",
+ 29:           attributes: ["id", "userId", "enrollmentNo", "branch", "currentSemester"],
+ 30:           include: [{ model: User, attributes: ["id", "fullName", "loginId"] }],
+ 31:         }],
+ 32:         order: [["dueDate", "ASC"]],
+ 33:       });
+ 34:       return res.status(200).json({ fees: fees.map(formatFeeRow) });
+ 35:     }
+ 36: 
+ 37:     const student = await Student.findOne({ where: { userId: req.user.sub } });
+ 38:     if (!student) {
+ 39:       return res.status(200).json({ fees: [] });
+ 40:     }
+ 41: 
+ 42:     const fees = await FeeRecord.findAll({
+ 43:       where: { studentId: student.id },
+ 44:       include: [{
+ 45:         model: Student,
+ 46:         as: "student",
+ 47:         attributes: ["id", "userId", "enrollmentNo", "branch", "currentSemester"],
+ 48:         include: [{ model: User, attributes: ["id", "fullName", "loginId"] }],
+ 49:       }],
+ 50:       order: [["dueDate", "ASC"]],
+ 51:     });
+ 52: 
+ 53:     return res.status(200).json({ fees: fees.map(formatFeeRow) });
+ 54:   } catch (err) {
+ 55:     console.error("Error fetching my fees:", err);
+ 56:     return res.status(500).json({ error: "Internal server error while fetching fees." });
+ 57:   }
+ 58: }
+ 59: 
+ 60: async function createFee(req, res) {
+ 61:   try {
+ 62:     const body = req.body || {};
+ 63:     const studentId = String(body.studentId || "").trim();
+ 64:     const feeType = String(body.feeType || body.paymentMode || "Tuition / General").trim();
+ 65:     const rawAmount = body.amount !== undefined ? body.amount : body.amountPaid;
+ 66:     const amount = Number(rawAmount);
+ 67:     const dueDate = String(body.dueDate || getTodayStr()).trim();
+ 68:     const status = ["pending", "paid", "partial"].includes(String(body.status || "").toLowerCase())
+ 69:       ? String(body.status).toLowerCase()
+ 70:       : (body.amountPaid !== undefined ? "paid" : "pending");
+ 71:     const transactionId = String(body.transactionId || body.receiptNo || "").trim() ||
+ 72:       (status === "paid" ? "ASM-" + Date.now().toString().slice(-6) : null);
+ 73:     const paymentDate = status === "paid" ? (body.paymentDate || getTodayStr()) : (body.paymentDate || null);
+ 74: 
+ 75:     if (!studentId || !Number.isFinite(amount) || amount <= 0) {
+ 76:       return res.status(400).json({ error: "Valid studentId and positive amount are required." });
+ 77:     }
+ 78: 
+ 79:     const student = await Student.findByPk(studentId);
+ 80:     if (!student) {
+ 81:       return res.status(404).json({ error: "Selected student not found." });
+ 82:     }
+ 83: 
+ 84:     const fee = await FeeRecord.create({
+ 85:       studentId: student.id,
+ 86:       feeType,
+ 87:       amount: Number(amount.toFixed(2)),
+ 88:       dueDate,
+ 89:       paymentDate,
+ 90:       status,
+ 91:       transactionId,
+ 92:     });
+ 93: 
+ 94:     broadcastUpdate("FeeRecord", { action: "created", id: fee.id });
+ 95:     return res.status(201).json({
+ 96:       message: "Fee record created successfully.",
+ 97:       fee: formatFeeRow(fee),
+ 98:     });
+ 99:   } catch (err) {
+100:     console.error("Error creating fee record:", err);
+101:     return res.status(500).json({ error: "Internal server error while creating fee record." });
+102:   }
+103: }
+104: 
+105: async function markFeeAsPaid(req, res) {
+106:   try {
+107:     const { id } = req.params;
+108:     const { transactionId, paymentDate } = req.body || {};
+109: 
+110:     const fee = await FeeRecord.findByPk(id);
+111:     if (!fee) {
+112:       return res.status(404).json({ error: "Fee record not found." });
+113:     }
+114: 
+115:     await fee.update({
+116:       status: "paid",
+117:       transactionId: transactionId || fee.transactionId || "TID-" + Math.random().toString(36).slice(2, 11).toUpperCase(),
+118:       paymentDate: paymentDate || getTodayStr(),
+119:     });
+120: 
+121:     broadcastUpdate("FeeRecord", { action: "updated", id: fee.id });
+122:     return res.status(200).json({
+123:       message: "Fee marked as paid successfully.",
+124:       fee: formatFeeRow(fee),
+125:     });
+126:   } catch (err) {
+127:     console.error("Error marking fee as paid:", err);
+128:     return res.status(500).json({ error: "Internal server error while updating payment status." });
+129:   }
+130: }
+131: 
+132: async function getAllFees(req, res) {
+133:   try {
+134:     const search = String(req.query.search || "").trim().toLowerCase();
+135:     const status = String(req.query.status || "").trim().toLowerCase();
+136:     const pageNum = Math.max(1, Number(req.query.page) || 1);
+137:     const hasLimit = req.query.limit !== undefined;
+138:     const limitNum = hasLimit ? Math.min(200, Math.max(1, Number(req.query.limit) || 50)) : null;
+139: 
+140:     const where = {};
+141:     if (status && ["pending", "paid", "partial"].includes(status)) {
+142:       where.status = status;
+143:     }
+144: 
+145:     const rows = await FeeRecord.findAll({
+146:       where,
+147:       include: [{
+148:         model: Student,
+149:         as: "student",
+150:         attributes: ["id", "userId", "enrollmentNo", "branch", "currentSemester"],
+151:         include: [{ model: User, attributes: ["id", "fullName", "loginId"] }],
+152:       }],
+153:       order: [["dueDate", "DESC"], ["createdAt", "DESC"]],
+154:     });
+155: 
+156:     let fees = rows.map(formatFeeRow);
+157:     if (search) {
+158:       fees = fees.filter((f) => {
+159:         const hay = [
+160:           f.studentId,
+161:           f.feeType,
+162:           f.transactionId,
+163:           f.student?.enrollmentNo,
+164:           f.student?.branch,
+165:           f.student?.User?.fullName,
+166:           f.student?.User?.loginId,
+167:         ].filter(Boolean).join(" ").toLowerCase();
+168:         return hay.includes(search);
+169:       });
+170:     }
+171: 
+172:     const total = fees.length;
+173:     if (limitNum) {
+174:       const start = (pageNum - 1) * limitNum;
+175:       fees = fees.slice(start, start + limitNum);
+176:       res.setHeader("X-Total-Count", String(total));
+177:       res.setHeader("X-Page-Count", String(Math.max(1, Math.ceil(total / limitNum))));
+178:     }
+179: 
+180:     return res.status(200).json({
+181:       fees,
+182:       total,
+183:       page: pageNum,
+184:       totalPages: limitNum ? Math.max(1, Math.ceil(total / limitNum)) : 1,
+185:     });
+186:   } catch (err) {
+187:     console.error("Error fetching all fees:", err);
+188:     return res.status(500).json({ error: "Internal server error while fetching all fee records." });
+189:   }
+190: }
+191: 
+192: module.exports = { getMyFees, createFee, markFeeAsPaid, getAllFees };
+
+====== backend\src\routes\feeRoutes.js ======
+  1: const express = require("express");
+  2: const router = express.Router();
+  3: const { Op } = require("sequelize");
+  4: const feeController = require("../controllers/feeController");
+  5: const { FeeRecord, ApprovalRequest } = require("../models");
+  6: const { requireAuth } = require("../middleware/auth");
+  7: const { requireRole } = require("../middleware/rbac");
+  8: const { validators, validateRequest } = require("../middleware/validators");
+  9: const { logAudit, auditMiddleware } = require("../utils/audit");
+ 10: 
+ 11: // Student / Parent - view own / linked child fees
+ 12: router.get("/my", requireAuth, feeController.getMyFees);
+ 13: 
+ 14: // Library / Accounts / Admin - clearance-only view (NO amounts or receipts exposed to library)
+ 15: router.get("/clearance/:studentId", requireAuth, requireRole("admin", "accounts", "library"), async (req, res) => {
+ 16:   const pendingCount = await FeeRecord.count({
+ 17:     where: {
+ 18:       studentId: req.params.studentId,
+ 19:       status: { [Op.in]: ["pending", "partial"] },
+ 20:     },
+ 21:   });
+ 22:   return res.status(200).json({
+ 23:     studentId: req.params.studentId,
+ 24:     clearanceStatus: pendingCount === 0 ? "Cleared" : "Pending",
+ 25:     hasPendingDues: pendingCount > 0,
+ 26:     pendingCount,
+ 27:   });
+ 28: });
+ 29: 
+ 30: // Admin / Accounts - manage fees (audited)
+ 31: router.get("/", requireAuth, requireRole("admin", "accounts"), feeController.getAllFees);
+ 32: router.post(
+ 33:   "/",
+ 34:   requireAuth,
+ 35:   requireRole("admin", "accounts"),
+ 36:   validators.fee,
+ 37:   validateRequest,
+ 38:   auditMiddleware("fee.create", "FeeRecord"),
+ 39:   feeController.createFee
+ 40: );
+ 41: router.patch(
+ 42:   "/:id/pay",
+ 43:   requireAuth,
+ 44:   requireRole("admin", "accounts"),
+ 45:   auditMiddleware("fee.mark_paid", "FeeRecord"),
+ 46:   feeController.markFeeAsPaid
+ 47: );
+ 48: 
+ 49: // Block direct financial deletion — reversal entry workflow is mandatory
+ 50: router.delete("/:id", requireAuth, requireRole("admin", "accounts"), async (req, res) => {
+ 51:   await logAudit(req, {
+ 52:     action: "fee.delete_blocked",
+ 53:     resource: "FeeRecord",
+ 54:     resourceId: req.params.id,
+ 55:   });
+ 56:   return res.status(403).json({
+ 57:     error: "Direct deletion of financial transactions is prohibited. Use POST /api/fees/:id/request-reversal instead.",
+ 58:   });
+ 59: });
+ 60: 
+ 61: // Request reversal entry (goes into Maker-Checker approval workflow)
+ 62: router.post("/:id/request-reversal", requireAuth, requireRole("admin", "accounts"), async (req, res) => {
+ 63:   const reason = String(req.body?.reason || "").trim();
+ 64:   if (reason.length < 5) {
+ 65:     return res.status(400).json({ error: "Please provide a clear reason (at least 5 characters) for reversal." });
+ 66:   }
+ 67:   const fee = await FeeRecord.findByPk(req.params.id);
+ 68:   if (!fee) return res.status(404).json({ error: "Fee record not found." });
+ 69: 
+ 70:   const request = await ApprovalRequest.create({
+ 71:     type: "transaction_reversal",
+ 72:     resource: "FeeRecord",
+ 73:     resourceId: fee.id,
+ 74:     requesterId: req.user.sub,
+ 75:     requesterLoginId: req.user.loginId || null,
+ 76:     requesterRole: String(req.user.role || "").toLowerCase(),
+ 77:     payloadJson: JSON.stringify({ feeId: fee.id, amount: fee.amount, status: fee.status, transactionId: fee.transactionId }),
+ 78:     reason,
+ 79:     status: "pending",
+ 80:   });
+ 81: 
+ 82:   await logAudit(req, {
+ 83:     action: "fee.reversal_requested",
+ 84:     resource: "FeeRecord",
+ 85:     resourceId: fee.id,
+ 86:     details: { approvalId: request.id, reason },
+ 87:   });
+ 88: 
+ 89:   return res.status(201).json({
+ 90:     message: "Reversal request submitted for maker-checker approval.",
+ 91:     approvalRequest: request,
+ 92:   });
+ 93: });
+ 94: 
+ 95: module.exports = router;
+
+====== backend\src\routes\messageRoutes.js ======
+  1: const express = require("express");
+  2: const { Op } = require("sequelize");
+  3: const router = express.Router();
+  4: 
+  5: const models = require("../models");
+  6: const { MessageThread, DirectMessage, User, Student, Parent } = models;
+  7: const { requireAuth } = require("../middleware/auth");
+  8: const { requireRole } = require("../middleware/rbac");
+  9: const { logAudit } = require("../utils/audit");
+ 10: const { broadcastUpdate } = require("../utils/realtime");
+ 11: const { getParentChildren } = require("../utils/erpHelpers");
+ 12: const { extractBranchShortCode } = require("../utils/loginId");
+ 13: const { getFacultyScope } = require("../utils/facultyScope");
+ 14: 
+ 15: router.use(requireAuth, requireRole("admin", "faculty", "parent"));
+ 16: 
+ 17: async function getThreadAccess(req, thread) {
+ 18:   const role = String(req.user.role || "").toLowerCase();
+ 19:   if (role === "admin") return true;
+ 20:   if (role === "parent") return String(thread.parentUserId) === String(req.user.sub);
+ 21:   if (role === "faculty") return String(thread.facultyUserId) === String(req.user.sub);
+ 22:   return false;
+ 23: }
+ 24: 
+ 25: // GET /api/messages/meta — Recipients list scoped strictly by role
+ 26: router.get("/meta", async (req, res) => {
+ 27:   const role = String(req.user.role || "").toLowerCase();
+ 28:   let linkedChildren = [];
+ 29:   let facultyOptions = [];
+ 30:   let parentOptions = [];
+ 31: 
+ 32:   if (role === "parent") {
+ 33:     const raw = await getParentChildren(models, req.user.sub);
+ 34:     linkedChildren = raw.map((c) => ({
+ 35:       id: c.id,
+ 36:       enrollmentNo: c.enrollmentNo,
+ 37:       branch: c.branch,
+ 38:       branchCode: extractBranchShortCode(c.branch),
+ 39:       currentSemester: Number(c.currentSemester),
+ 40:       name: c.User?.fullName || c.enrollmentNo || "Linked Student",
+ 41:     }));
+ 42:     facultyOptions = await User.findAll({
+ 43:       where: { role: { [Op.in]: ["faculty", "admin"] }, status: "active" },
+ 44:       attributes: ["id", "fullName", "loginId", "role", "department", "designation"],
+ 45:       order: [["role", "ASC"], ["fullName", "ASC"]],
+ 46:     });
+ 47:   } else if (role === "faculty" || role === "admin") {
+ 48:     const allStudents = await Student.findAll({
+ 49:       include: User ? [{ model: User, attributes: ["fullName", "loginId"], required: false }] : [],
+ 50:     });
+ 51:     const scope = role === "faculty" ? await getFacultyScope(req.user.sub) : null;
+ 52: 
+ 53:     const scopedStudents = role === "admin"
+ 54:       ? allStudents
+ 55:       : allStudents.filter((s) => {
+ 56:           const bCode = extractBranchShortCode(s.branch);
+ 57:           const sem = Number(s.currentSemester);
+ 58:           if (scope.isHod && (!scope.hodBranchCode || scope.hodBranchCode === bCode)) return true;
+ 59:           if (scope.classKeys.length === 0) return false;
+ 60:           return scope.classKeys.includes(`${bCode}:${sem}`);
+ 61:         });
+ 62: 
+ 63:     const parentIds = Array.from(new Set(scopedStudents.map((s) => s.parentId).filter(Boolean)));
+ 64:     const parents = parentIds.length && Parent
+ 65:       ? await Parent.findAll({ where: { id: { [Op.in]: parentIds } } })
+ 66:       : [];
+ 67:     const parentById = new Map(parents.map((p) => [String(p.id), p]));
+ 68: 
+ 69:     parentOptions = scopedStudents
+ 70:       .filter((s) => s.parentId && parentById.has(String(s.parentId)))
+ 71:       .map((s) => {
+ 72:         const p = parentById.get(String(s.parentId));
+ 73:         return {
+ 74:           studentId: s.id,
+ 75:           studentName: s.User?.fullName || s.enrollmentNo,
+ 76:           enrollmentNo: s.enrollmentNo,
+ 77:           branchCode: extractBranchShortCode(s.branch),
+ 78:           semester: Number(s.currentSemester),
+ 79:           parentUserId: p.userId,
+ 80:           parentName: p.fullName || "Parent",
+ 81:         };
+ 82:       });
+ 83:   }
+ 84: 
+ 85:   return res.status(200).json({ linkedChildren, facultyOptions, parentOptions });
+ 86: });
+ 87: 
+ 88: // GET /api/messages/threads — Strictly scoped thread list
+ 89: router.get("/threads", async (req, res) => {
+ 90:   const role = String(req.user.role || "").toLowerCase();
+ 91:   const where = {};
+ 92:   if (role === "parent") where.parentUserId = req.user.sub;
+ 93:   else if (role === "faculty") where.facultyUserId = req.user.sub;
+ 94: 
+ 95:   const threads = await MessageThread.findAll({
+ 96:     where,
+ 97:     order: [["lastMessageAt", "DESC"]],
+ 98:     limit: 200,
+ 99:   });
+100: 
+101:   return res.status(200).json({ threads });
+102: });
+103: 
+104: // GET /api/messages/threads/:id — Single thread + messages
+105: router.get("/threads/:id", async (req, res) => {
+106:   const thread = await MessageThread.findByPk(req.params.id);
+107:   if (!thread) return res.status(404).json({ error: "Thread not found." });
+108:   const allowed = await getThreadAccess(req, thread);
+109:   if (!allowed) return res.status(403).json({ error: "Access denied to this conversation." });
+110: 
+111:   const messages = await DirectMessage.findAll({
+112:     where: { threadId: thread.id },
+113:     order: [["createdAt", "ASC"]],
+114:   });
+115: 
+116:   // Mark incoming messages as read
+117:   await DirectMessage.update(
+118:     { isRead: true },
+119:     { where: { threadId: thread.id, senderId: { [Op.ne]: req.user.sub }, isRead: false } }
+120:   ).catch(() => {});
+121: 
+122:   return res.status(200).json({ thread, messages });
+123: });
+124: 
+125: // POST /api/messages/threads — Start new thread (Parent->Faculty/Admin or Faculty/Admin->Parent)
+126: router.post("/threads", async (req, res) => {
+127:   const role = String(req.user.role || "").toLowerCase();
+128:   const subject = String(req.body?.subject || "").trim().slice(0, 175);
+129:   const body = String(req.body?.body || "").trim();
+130:   const studentId = String(req.body?.studentId || "").trim();
+131: 
+132:   if (subject.length < 3 || body.length < 2 || !studentId) {
+133:     return res.status(400).json({ error: "Subject (min 3 chars), message body, and linked student are required." });
+134:   }
+135: 
+136:   const student = await Student.findByPk(studentId, {
+137:     include: User ? [{ model: User, attributes: ["fullName"], required: false }] : [],
+138:   });
+139:   if (!student) return res.status(404).json({ error: "Student not found." });
+140: 
+141:   let parentUserId = null;
+142:   let parentName = "Parent";
+143:   let facultyUserId = null;
+144:   let facultyName = "Faculty";
+145:   let facultyRole = "faculty";
+146: 
+147:   const senderUser = await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "loginId", "role"] });
+148: 
+149:   if (role === "parent") {
+150:     const children = await getParentChildren(models, req.user.sub);
+151:     if (!children.some((c) => String(c.id) === String(student.id))) {
+152:       return res.status(403).json({ error: "You can only message regarding your own linked child." });
+153:     }
+154:     const targetFacultyId = String(req.body?.facultyUserId || "").trim();
+155:     const fac = await User.findByPk(targetFacultyId, { attributes: ["id", "fullName", "role", "status"] });
+156:     if (!fac || !["faculty", "admin"].includes(String(fac.role).toLowerCase()) || fac.status !== "active") {
+157:       return res.status(400).json({ error: "Please select a valid active Faculty or Admin recipient." });
+158:     }
+159:     parentUserId = req.user.sub;
+160:     parentName = senderUser?.fullName || "Parent";
+161:     facultyUserId = fac.id;
+162:     facultyName = fac.fullName;
+163:     facultyRole = String(fac.role).toLowerCase();
+164:   } else {
+165:     if (!student.parentId || !Parent) {
+166:       return res.status(400).json({ error: "This student does not have a linked parent account yet." });
+167:     }
+168:     const parentProfile = await Parent.findByPk(student.parentId);
+169:     if (!parentProfile?.userId) {
+170:       return res.status(400).json({ error: "Linked parent portal account not found." });
+171:     }
+172:     if (role === "faculty") {
+173:       const scope = await getFacultyScope(req.user.sub);
+174:       const bCode = extractBranchShortCode(student.branch);
+175:       const sem = Number(student.currentSemester);
+176:       const ok = (scope.isHod && (!scope.hodBranchCode || scope.hodBranchCode === bCode)) ||
+177:         scope.classKeys.includes(`${bCode}:${sem}`);
+178:       if (!ok) {
+179:         return res.status(403).json({ error: "You can only message parents of students in your assigned classes." });
+180:       }
+181:     }
+182:     parentUserId = parentProfile.userId;
+183:     parentName = parentProfile.fullName || "Parent";
+184:     facultyUserId = req.user.sub;
+185:     facultyName = senderUser?.fullName || req.user.role;
+186:     facultyRole = role;
+187:   }
+188: 
+189:   const now = new Date();
+190:   const thread = await MessageThread.create({
+191:     subject,
+192:     studentId: student.id,
+193:     studentName: student.User?.fullName || student.enrollmentNo,
+194:     studentEnrollmentNo: student.enrollmentNo,
+195:     branchCode: extractBranchShortCode(student.branch),
+196:     semester: Number(student.currentSemester),
+197:     parentUserId,
+198:     parentName,
+199:     facultyUserId,
+200:     facultyName,
+201:     facultyRole,
+202:     lastMessageAt: now,
+203:     lastMessagePreview: body.slice(0, 220),
+204:     status: "open",
+205:   });
+206: 
+207:   const msg = await DirectMessage.create({
+208:     threadId: thread.id,
+209:     senderId: req.user.sub,
+210:     senderLoginId: senderUser?.loginId || req.user.loginId || null,
+211:     senderName: senderUser?.fullName || req.user.role,
+212:     senderRole: role,
+213:     body,
+214:     isRead: false,
+215:   });
+216: 
+217:   await logAudit(req, {
+218:     action: "message.thread_created",
+219:     resource: "MessageThread",
+220:     resourceId: thread.id,
+221:     details: { studentEnrollmentNo: student.enrollmentNo, facultyUserId, parentUserId },
+222:   });
+223:   broadcastUpdate("MessageThread", { action: "created", id: thread.id });
+224:   return res.status(201).json({ message: "Message sent.", thread, firstMessage: msg });
+225: });
+226: 
+227: // POST /api/messages/threads/:id/reply
+228: router.post("/threads/:id/reply", async (req, res) => {
+229:   const body = String(req.body?.body || "").trim();
+230:   if (body.length < 1) return res.status(400).json({ error: "Message cannot be empty." });
+231: 
+232:   const thread = await MessageThread.findByPk(req.params.id);
+233:   if (!thread) return res.status(404).json({ error: "Thread not found." });
+234:   const allowed = await getThreadAccess(req, thread);
+235:   if (!allowed) return res.status(403).json({ error: "Access denied to this conversation." });
+236:   if (thread.status === "closed") return res.status(409).json({ error: "This conversation is closed." });
+237: 
+238:   const senderUser = await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "loginId", "role"] });
+239:   const msg = await DirectMessage.create({
+240:     threadId: thread.id,
+... (29 more lines)
+
+====== backend\src\routes\approvalRoutes.js ======
+  1: const express = require("express");
+  2: const router = express.Router();
+  3: const { ApprovalRequest, APPROVAL_TYPES, LibraryFineRecord, LibraryLostBook, LibraryCategory } = require("../models");
+  4: const { ExpenseRecord, FeeAdjustment, FeeRecord: FinFeeRecord } = require("../models");
+  5: const { requireAuth } = require("../middleware/auth");
+  6: const { requireRole } = require("../middleware/rbac");
+  7: const { logAudit } = require("../utils/audit");
+  8: 
+  9: 
+ 10: async function applyLibraryApprovalSideEffect(item, status) {
+ 11:   try {
+ 12:     if (item.type === "fine_waiver" && LibraryFineRecord) {
+ 13:       const fine = (item.resourceId ? await LibraryFineRecord.findByPk(item.resourceId) : null) ||
+ 14:         (await LibraryFineRecord.findOne({ where: { waiverApprovalId: item.id } }));
+ 15:       if (!fine) return;
+ 16:       if (status === "approved") {
+ 17:         const waived = Number(fine.calculatedAmount || fine.netAmount || 0);
+ 18:         await fine.update({ waivedAmount: waived, netAmount: 0, status: "waived" });
+ 19:       } else if (status === "rejected" && fine.status === "waiver_pending") {
+ 20:         await fine.update({ status: "unpaid" });
+ 21:       }
+ 22:     } else if (item.type === "lost_book_fine" && LibraryLostBook) {
+ 23:       const lost = (item.resourceId ? await LibraryLostBook.findByPk(item.resourceId) : null) ||
+ 24:         (await LibraryLostBook.findOne({ where: { approvalRequestId: item.id } }));
+ 25:       if (!lost) return;
+ 26:       const fine = lost.fineRecordId && LibraryFineRecord ? await LibraryFineRecord.findByPk(lost.fineRecordId) : null;
+ 27:       if (status === "approved") {
+ 28:         await lost.update({ status: "confirmed_lost" });
+ 29:         if (fine) await fine.update({ status: "unpaid" });
+ 30:       } else if (status === "rejected") {
+ 31:         await lost.update({ status: "reported" });
+ 32:         if (fine) await fine.update({ status: "waived", waivedAmount: Number(fine.calculatedAmount || 0), netAmount: 0 });
+ 33:       }
+ 34:     } else if (item.type === "book_category_delete" && LibraryCategory && status === "approved") {
+ 35:       const cat = item.resourceId ? await LibraryCategory.findByPk(item.resourceId) : null;
+ 36:       if (cat) await cat.update({ isActive: false, deletedAt: new Date(), deleteApprovalId: item.id });
+ 37:     }
+ 38:   } catch (e) {
+ 39:     console.error("Library approval side-effect error:", e.message || e);
+ 40:   }
+ 41: }
+ 42: 
+ 43: async function applyFinanceApprovalSideEffect(item, status, req) {
+ 44:   try {
+ 45:     if (item.type === "expense_approval" && ExpenseRecord) {
+ 46:       const exp = (item.resourceId ? await ExpenseRecord.findByPk(item.resourceId) : null) ||
+ 47:         (await ExpenseRecord.findOne({ where: { approvalRequestId: item.id } }));
+ 48:       if (exp && exp.status === "pending_approval") {
+ 49:         await exp.update({
+ 50:           status,
+ 51:           approvedById: req?.user?.sub || null,
+ 52:           approvedByLoginId: req?.user?.loginId || "admin",
+ 53:           decisionRemark: item.decisionRemark || null,
+ 54:           approvedAt: new Date(),
+ 55:         });
+ 56:       }
+ 57:     } else if (["transaction_reversal", "fee_refund", "fee_concession"].includes(item.type) && FeeAdjustment) {
+ 58:       const typeMap = {
+ 59:         transaction_reversal: "reversal",
+ 60:         fee_refund: "refund",
+ 61:         fee_concession: "concession",
+ 62:       };
+ 63:       let adj = (item.resourceId && item.resource === 'FeeAdjustment' ? await FeeAdjustment.findByPk(item.resourceId) : null) ||
+ 64:         (await FeeAdjustment.findOne({ where: { approvalRequestId: item.id } }));
+ 65:       if (adj) {
+ 66:         await adj.update({
+ 67:           status,
+ 68:           approvedById: req?.user?.sub || null,
+ 69:           approvedByLoginId: req?.user?.loginId || "admin",
+ 70:           decisionRemark: item.decisionRemark || null,
+ 71:           decidedAt: new Date(),
+ 72:         });
+ 73:       } else if (status === "approved" && item.resource === "FeeRecord" && item.resourceId && FinFeeRecord) {
+ 74:         const fee = await FinFeeRecord.findByPk(item.resourceId);
+ 75:         if (fee) {
+ 76:           const ref = "ADJ-" + new Date().getFullYear() + "-" + require("crypto").randomBytes(3).toString("hex").toUpperCase();
+ 77:           await FeeAdjustment.create({
+ 78:             adjustmentRef: ref,
+ 79:             adjustmentType: typeMap[item.type],
+ 80:             feeId: fee.id,
+ 81:             studentId: fee.studentId,
+ 82:             originalTransactionId: fee.transactionId || null,
+ 83:             amount: Number(fee.amount || 0),
+ 84:             entryDirection: "debit_adjustment",
+ 85:             reason: item.reason,
+ 86:             status: "approved",
+ 87:             approvalRequestId: item.id,
+ 88:             requestedById: item.requesterId,
+ 89:             requestedByLoginId: item.requesterLoginId || null,
+ 90:             approvedById: req?.user?.sub || null,
+ 91:             approvedByLoginId: req?.user?.loginId || "admin",
+ 92:             decisionRemark: item.decisionRemark || null,
+ 93:             decidedAt: new Date(),
+ 94:           });
+ 95:         }
+ 96:       }
+ 97:     }
+ 98:   } catch (e) {
+ 99:     console.error("Finance approval side-effect error:", e.message || e);
+100:   }
+101: }
+102: router.use(requireAuth);
+103: 
+104: // GET /api/approvals/my — Requester sees own submitted approval requests
+105: router.get("/my", async (req, res) => {
+106:   const requests = await ApprovalRequest.findAll({
+107:     where: { requesterId: req.user.sub },
+108:     order: [["createdAt", "DESC"]],
+109:   });
+110:   return res.status(200).json({ requests });
+111: });
+112: 
+113: // POST /api/approvals — Submit approval request (fine waiver, fee concession, profile change, marks unlock, etc.)
+114: router.post("/", async (req, res) => {
+115:   const type = String(req.body?.type || "").trim().toLowerCase();
+116:   const resource = String(req.body?.resource || "").trim();
+117:   const resourceId = req.body?.resourceId ? String(req.body.resourceId).trim() : null;
+118:   const reason = String(req.body?.reason || "").trim();
+119: 
+120:   if (!APPROVAL_TYPES.includes(type)) {
+121:     return res.status(400).json({ error: "Invalid approval type. Allowed: " + APPROVAL_TYPES.join(", ") });
+122:   }
+123:   if (!resource || reason.length < 5) {
+124:     return res.status(400).json({ error: "resource and reason (at least 5 characters) are required." });
+125:   }
+126: 
+127:   let payloadJson = null;
+128:   if (req.body?.payload && typeof req.body.payload === "object") {
+129:     try { payloadJson = JSON.stringify(req.body.payload).slice(0, 4000); } catch {}
+130:   }
+131: 
+132:   const request = await ApprovalRequest.create({
+133:     type,
+134:     resource,
+135:     resourceId,
+136:     requesterId: req.user.sub,
+137:     requesterLoginId: req.user.loginId || null,
+138:     requesterRole: String(req.user.role || "").toLowerCase(),
+139:     payloadJson,
+140:     reason,
+141:     status: "pending",
+142:   });
+143: 
+144:   await logAudit(req, {
+145:     action: "approval.created",
+146:     resource: "ApprovalRequest",
+147:     resourceId: request.id,
+148:     details: { type, targetResource: resource, targetId: resourceId },
+149:   });
+150: 
+151:   return res.status(201).json({ message: "Approval request submitted.", request });
+152: });
+153: 
+154: // GET /api/approvals — Admin-only queue
+155: router.get("/", requireRole("admin"), async (req, res) => {
+156:   const where = {};
+157:   if (req.query.status) where.status = String(req.query.status).trim().toLowerCase();
+158:   if (req.query.type) where.type = String(req.query.type).trim().toLowerCase();
+159:   const requests = await ApprovalRequest.findAll({
+160:     where,
+161:     order: [["createdAt", "DESC"]],
+162:     limit: 200,
+163:   });
+164:   return res.status(200).json({ requests });
+165: });
+166: 
+167: // PATCH /api/approvals/:id/decision — Admin-only with Maker-Checker (no self-approval)
+168: router.patch("/:id/decision", requireRole("admin"), async (req, res) => {
+169:   const status = String(req.body?.status || "").trim().toLowerCase();
+170:   const remark = String(req.body?.remark || "").trim() || null;
+171: 
+172:   if (!["approved", "rejected"].includes(status)) {
+173:     return res.status(400).json({ error: "Status must be 'approved' or 'rejected'." });
+174:   }
+175: 
+176:   const item = await ApprovalRequest.findByPk(req.params.id);
+177:   if (!item) return res.status(404).json({ error: "Approval request not found." });
+178:   if (item.status !== "pending") {
+179:     return res.status(409).json({ error: "Request is already " + item.status + "." });
+180:   }
+181:   if (String(item.requesterId) === String(req.user.sub)) {
+182:     return res.status(403).json({ error: "Maker-checker rule: you cannot approve or reject your own request." });
+183:   }
+184: 
+185:   await item.update({
+186:     status,
+187:     approverId: req.user.sub,
+188:     approverLoginId: req.user.loginId || null,
+189:     decisionRemark: remark,
+190:     decidedAt: new Date(),
+191:   });
+192: 
+193:   await applyLibraryApprovalSideEffect(item, status);
+194: 
+195:   await applyFinanceApprovalSideEffect(item, status, req);
+196: 
+197:   await logAudit(req, {
+198:     action: "approval." + status,
+199:     resource: "ApprovalRequest",
+200:     resourceId: item.id,
+201:     details: { type: item.type, targetResource: item.resource, targetId: item.resourceId, remark },
+202:   });
+203: 
+204:   return res.status(200).json({ message: "Approval request " + status + ".", request: item });
+205: });
+206: 
+207: module.exports = router;

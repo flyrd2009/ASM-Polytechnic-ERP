@@ -1,0 +1,9 @@
+{
+  "appId": "in.ac.asmp.erp",
+  "appName": "ASM Polytechnic ERP",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

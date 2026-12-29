@@ -1,0 +1,533 @@
+/* ASM Polytechnic ERP - Frosted Pastel Glassmorphism Design System */
+
+:root {
+  --glass-primary: #ff9f7a;
+  --glass-primary-rgb: 255, 159, 122;
+  --glass-secondary: #8bc6ff;
+  --glass-secondary-rgb: 139, 198, 255;
+  --glass-tertiary: #f7b8d0;
+  --glass-tertiary-rgb: 247, 184, 208;
+  --glass-accent: #ffe09e;
+  --glass-accent-rgb: 255, 224, 158;
+  --glass-canvas: #faf3ec;
+  --glass-surface-rgb: 255, 255, 255;
+  --glass-opacity: 0.62;
+  --glass-opacity-strong: 0.78;
+  --glass-blur: 22px;
+  --glass-radius: 22px;
+  --glass-border-rgb: 255, 255, 255;
+  --glass-border-alpha: 0.80;
+  --glass-shadow: 0 12px 36px rgba(145, 122, 102, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --glass-shadow-sm: 0 6px 20px rgba(145, 122, 102, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+
+  /* Bridge to existing ERP CSS variables so all 15+ modules inherit live theme */
+  --bg-primary: var(--glass-canvas);
+  --bg-secondary: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.08));
+  --card-bg: rgba(var(--glass-surface-rgb), var(--glass-opacity));
+  --glass-surface-bg: rgba(var(--glass-surface-rgb), var(--glass-opacity));
+  --glass-surface-border: rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  --brand-primary: var(--glass-primary);
+  --brand-secondary: var(--glass-secondary);
+  --text-primary: #1e242b;
+  --text-secondary: #525d69;
+  --text-muted: #7f8a96;
+  --success-text: #15803d;
+  --warning-text: #b45309;
+  --danger-text: #b91c1c;
+}
+
+html[data-glass-mode="dark"] {
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --glass-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --success-text: #4ade80;
+  --warning-text: #fbbf24;
+  --danger-text: #f87171;
+}
+
+body {
+  background: var(--glass-canvas) !important;
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full viewport ambient canvas with dreamy blurred pastel glow orbs */
+.glass-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  background: var(--glass-canvas);
+  overflow-x: hidden;
+}
+
+.glass-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.glass-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(78px);
+  opacity: 0.62;
+  will-change: transform;
+}
+
+html[data-glass-mode="dark"] .glass-orb {
+  opacity: 0.28;
+  filter: blur(95px);
+}
+
+.glass-orb-1 {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(var(--glass-primary-rgb), 0.72), transparent 70%);
+}
+
+.glass-orb-2 {
+  width: 480px;
+  height: 480px;
+  top: -60px;
+  left: 34%;
+  background: radial-gradient(circle, rgba(var(--glass-secondary-rgb), 0.58), transparent 72%);
+}
+
+.glass-orb-3 {
+  width: 420px;
+  height: 420px;
+  bottom: -120px;
+  left: 16%;
+  background: radial-gradient(circle, rgba(var(--glass-secondary-rgb), 0.42), transparent 70%);
+}
+
+.glass-orb-4 {
+  width: 460px;
+  height: 460px;
+  top: 28%;
+  right: -120px;
+  background: radial-gradient(circle, rgba(var(--glass-tertiary-rgb), 0.55), transparent 72%);
+}
+
+.glass-orb-5 {
+  width: 360px;
+  height: 360px;
+  bottom: -80px;
+  right: 18%;
+  background: radial-gradient(circle, rgba(var(--glass-accent-rgb), 0.52), transparent 70%);
+}
+
+/* Detached floating glass sidebar rail */
+.erp-sidebar.glass-rail {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  z-index: 40;
+  width: 74px;
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--glass-radius) + 4px);
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.06));
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  box-shadow: var(--glass-shadow);
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s ease;
+  overflow: hidden;
+}
+
+.erp-sidebar.glass-rail.expanded {
+  width: 244px;
+}
+
+.glass-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 15px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.erp-sidebar.glass-rail.expanded .glass-rail-item {
+  justify-content: flex-start;
+  padding: 0 12px;
+}
+
+.glass-rail-item:hover {
+  background: rgba(var(--glass-primary-rgb), 0.12);
+  color: var(--text-primary);
+}
+
+.glass-rail-item.active {
+  color: var(--glass-primary);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-primary-rgb), 0.24),
+    rgba(var(--glass-accent-rgb), 0.22)
+  );
+  box-shadow: 0 8px 22px rgba(var(--glass-primary-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.glass-rail-item.active::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 9px;
+  bottom: 9px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--glass-primary), var(--glass-accent));
+  box-shadow: 0 0 12px rgba(var(--glass-primary-rgb), 0.75);
+}
+
+.erp-sidebar.glass-rail.expanded .glass-rail-item.active::before {
+  left: -6px;
+}
+
+/* Main content shift beside detached rail */
+.glass-main-wrap {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 106px;
+  padding: 16px 20px 28px 0;
+  transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-main-wrap.sidebar-expanded {
+  margin-left: 276px;
+}
+
+@media (max-width: 1023px) {
+  .erp-sidebar.glass-rail {
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: 248px;
+    transform: translateX(-115%);
+  }
+  .erp-sidebar.glass-rail.open {
+    transform: translateX(0);
+  }
+  .glass-main-wrap,
+  .glass-main-wrap.sidebar-expanded {
+    margin-left: 0;
+    padding: 12px 14px 24px;
+  }
+}
+
+/* Topbar with bold title, frosted pill search, bell, palette, avatar */
+.glass-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 6px 18px;
+  flex-wrap: wrap;
+}
+
+.glass-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.04));
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  box-shadow: var(--glass-shadow-sm);
+}
+
+.glass-search-pill input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.glass-search-pill input::placeholder {
+  color: var(--text-muted);
+}
+
+.glass-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.02));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-secondary);
+  box-shadow: var(--glass-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.glass-icon-btn:hover {
+  transform: translateY(-1px);
+  color: var(--glass-primary);
+  background: rgba(var(--glass-surface-rgb), var(--glass-opacity-strong));
+}
+
+/* Signature frosted panel & card overrides across entire ERP */
+.glass-panel,
+.erp-card {
+  background: rgba(var(--glass-surface-rgb), var(--glass-opacity)) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha)) !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+.glass-popover {
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.28));
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  border-radius: 20px;
+  box-shadow: 0 22px 48px rgba(30, 36, 43, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-glass-mode="dark"] .glass-popover {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* 4 Pastel frosted KPI cards matching screenshot */
+.glass-kpi-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--glass-radius);
+  padding: 20px 22px;
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+.glass-kpi-1 {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.16)) 0%,
+    rgba(var(--glass-primary-rgb), 0.18) 100%
+  );
+}
+
+.glass-kpi-2 {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.10)) 0%,
+    rgba(var(--glass-secondary-rgb), 0.34) 100%
+  );
+}
+
+.glass-kpi-3 {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.10)) 0%,
+    rgba(var(--glass-primary-rgb), 0.32) 62%,
+    rgba(var(--glass-accent-rgb), 0.26) 100%
+  );
+}
+
+.glass-kpi-4 {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-accent-rgb), 0.22) 0%,
+    rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.08)) 48%,
+    rgba(var(--glass-tertiary-rgb), 0.30) 100%
+  );
+}
+
+html[data-glass-mode="dark"] .glass-kpi-1,
+html[data-glass-mode="dark"] .glass-kpi-2,
+html[data-glass-mode="dark"] .glass-kpi-3,
+html[data-glass-mode="dark"] .glass-kpi-4 {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.05)) 0%,
+    rgba(var(--glass-primary-rgb), 0.16) 100%
+  );
+}
+
+html[data-glass-mode="dark"] .glass-kpi-2 {
+  background: linear-gradient(135deg, rgba(var(--glass-surface-rgb), 0.72), rgba(var(--glass-secondary-rgb), 0.22));
+}
+html[data-glass-mode="dark"] .glass-kpi-4 {
+  background: linear-gradient(135deg, rgba(var(--glass-surface-rgb), 0.72), rgba(var(--glass-tertiary-rgb), 0.22));
+}
+
+/* Quick Actions frosted pill buttons */
+.glass-qa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha));
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.08));
+  box-shadow: var(--glass-shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.glass-qa-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(var(--glass-surface-rgb), var(--glass-opacity-strong));
+}
+
+.glass-qa-btn.primary {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-primary-rgb), 0.34),
+    rgba(var(--glass-accent-rgb), 0.30)
+  );
+  border-color: rgba(var(--glass-primary-rgb), 0.45);
+  box-shadow: 0 10px 24px rgba(var(--glass-primary-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Smooth glass inputs, buttons, modals & tables across existing modules */
+.glass-input {
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.08)) !important;
+  border: 1px solid rgba(var(--glass-border-rgb), calc(var(--glass-border-alpha) - 0.12)) !important;
+  border-radius: 14px !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-glass-mode="dark"] .glass-input {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.erp-btn {
+  border-radius: 14px !important;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+
+.erp-btn-primary {
+  background: linear-gradient(
+    135deg,
+    var(--glass-primary),
+    rgba(var(--glass-primary-rgb), 0.85)
+  ) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(var(--glass-primary-rgb), 0.30) !important;
+}
+
+.erp-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.erp-btn-secondary {
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.10)) !important;
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha)) !important;
+  color: var(--text-primary) !important;
+}
+
+.erp-modal {
+  background: rgba(var(--glass-surface-rgb), calc(var(--glass-opacity) + 0.30)) !important;
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(var(--glass-border-rgb), var(--glass-border-alpha)) !important;
+  border-radius: calc(var(--glass-radius) + 2px) !important;
+}
+
+html[data-glass-mode="dark"] .erp-modal {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.erp-tab {
+  border-radius: 12px !important;
+}
+
+.erp-tab.active {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-primary-rgb), 0.28),
+    rgba(var(--glass-secondary-rgb), 0.20)
+  ) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Scrollbar polish inside glass rail */
+.erp-sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+.erp-sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(var(--glass-primary-rgb), 0.28);
+  border-radius: 999px;
+}
+
+/* Interactive chart tooltip */
+.glass-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  background: rgba(var(--glass-surface-rgb), 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(var(--glass-border-rgb), 0.9);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+html[data-glass-mode="dark"] .glass-chart-tooltip {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-sidebar.glass-rail,
+  .glass-main-wrap,
+  .glass-kpi-card,
+  .glass-qa-btn,
+  .glass-icon-btn {
+    transition: none !important;
+  }
+}
