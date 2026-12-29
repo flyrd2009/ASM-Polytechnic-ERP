@@ -1,0 +1,6 @@
+@media print {
+  body * { visibility: hidden; }
+  .asm-fee-receipt-print, .asm-fee-receipt-print * { visibility: visible; color: #000 !important; background: #fff !important; }
+  .asm-fee-receipt-print { position: fixed; inset: 0; width: 100%; padding: 16mm; box-shadow: none !important; border: none !important; }
+  .no-print { display: none !important; }
+}

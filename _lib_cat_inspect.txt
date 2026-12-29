@@ -1,0 +1,125 @@
+=== 1. Frontend & Backend Category References ===
+  frontend\src\constants\branches.js:L1: export const ASM_BRANCHES = [
+  frontend\src\constants\branches.js:L39: export const ASM_BRANCH_NAMES = ASM_BRANCHES.map((b) => b.name);
+  frontend\src\constants\branches.js:L42: const matched = ASM_BRANCHES.find(
+  frontend\src\pages\Library.jsx:L6: import { ASM_BRANCHES } from "../constants/branches";
+  frontend\src\pages\Library.jsx:L242: const [semester, setSemester] = useState("ALL");
+  frontend\src\pages\Library.jsx:L427: setSemester("ALL");
+  frontend\src\pages\Library.jsx:L478: setSemester(book.semester ? String(book.semester) : "ALL");
+  frontend\src\pages\Library.jsx:L509: semester: semester === "ALL" ? "" : Number(semester),
+  frontend\src\pages\Library.jsx:L655: Semester: b.semester || "All",
+  frontend\src\pages\Library.jsx:L1058: <div>{b.branch || "All Branches"}{b.semester ? ` (Sem ${b.semester})` : ""}</div>
+  frontend\src\pages\Library.jsx:L1320: {ASM_BRANCHES.map((b) => (
+  frontend\src\pages\Library.jsx:L1326: <label className="erp-label">Semester (Optional)</label>
+  frontend\src\pages\Library.jsx:L1327: <select value={semester} onChange={(e) => setSemester(e.target.value)} className="glass-input">
+  frontend\src\pages\Library.jsx:L1330: <option key={sem} value={sem}>Semester {sem}</option>
+  frontend\src\pages\LibraryOperations.jsx:L38: const [tab, setTab] = useState("issues"); // issues | fines | lost | categories | eligibility | reports | policy
+  frontend\src\pages\LibraryOperations.jsx:L48: const [categories, setCategories] = useState([]);
+  frontend\src\pages\LibraryOperations.jsx:L56: // Category create/edit form
+  frontend\src\pages\LibraryOperations.jsx:L66: // Action modal (waiver / lost / renew request / category delete request / pay)
+  frontend\src\pages\LibraryOperations.jsx:L81: api.get("/library-ops/categories", { params: isStaffView ? { includeInactive: "true" } : {} }),
+  frontend\src\pages\LibraryOperations.jsx:L92: setCategories(Array.isArray(res[3].data?.categories) ? res[3].data.categories : []);
+  frontend\src\pages\LibraryOperations.jsx:L154: async function handleSaveCategory(e) {
+  frontend\src\pages\LibraryOperations.jsx:L159: setError("Category name is required.");
+  frontend\src\pages\LibraryOperations.jsx:L165: const { data } = await api.patch("/library-ops/categories/" + editingCatId, {
+  frontend\src\pages\LibraryOperations.jsx:L170: setInfo(data?.message || "Category updated.");
+  frontend\src\pages\LibraryOperations.jsx:L172: const { data } = await api.post("/library-ops/categories", {
+  frontend\src\pages\LibraryOperations.jsx:L177: setInfo(data?.message || "Category created.");
+  frontend\src\pages\LibraryOperations.jsx:L185: setError(getErrorMessage(err, "Could not save category."));
+  frontend\src\pages\LibraryOperations.jsx:L272: const { data } = await api.post("/library-ops/categories/" + modal.target.id + "/request-delete", {
+  frontend\src\pages\LibraryOperations.jsx:L275: setInfo(data?.message || "Category delete request sent for Admin approval.");
+  frontend\src\pages\LibraryOperations.jsx:L317: { id: "categories", label: "Categories" },
+  frontend\src\pages\LibraryOperations.jsx:L613: {/* TAB 4: CATEGORIES */}
+  frontend\src\pages\LibraryOperations.jsx:L614: {tab === "categories" && (
+  frontend\src\pages\LibraryOperations.jsx:L617: <form onSubmit={handleSaveCategory} className="rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end" style={{ background: "var(--glass-bg-strong)", border: "1px solid var(--glass-border)" }}>
+  frontend\src\pages\LibraryOperations.jsx:L619: <label className="block text-[11px] font-semibold mb-1" style={{ color: "var(--text-secondary)" }}>Category Name *</label>
+  frontend\src\pages\LibraryOperations.jsx:L632: {editingCatId ? "Update" : "+ Add Category"}
+  frontend\src\pages\LibraryOperations.jsx:L656: {categories.map((c) => (
+  frontend\src\pages\LibraryOperations.jsx:L723: { label: "Active Categories", val: report.totalCategories },
+  frontend\src\pages\LibraryOperations.jsx:L803: {modal.type === "cat_delete" && "Request Category Deletion"}
+  backend\src\constants\branches.js:L1: const ASM_BRANCHES = [
+  backend\src\constants\branches.js:L11: const ASM_BRANCH_NAMES = ASM_BRANCHES.map((b) => b.name);
+  backend\src\constants\branches.js:L37: const SEMESTERS = [1, 2, 3, 4, 5, 6];
+  backend\src\constants\branches.js:L44: const exact = ASM_BRANCHES.find(
+  backend\src\constants\branches.js:L57: const strippedMatch = ASM_BRANCHES.find(
+  backend\src\constants\branches.js:L64: ASM_BRANCHES,
+  backend\src\constants\branches.js:L68: SEMESTERS,
+  backend\src\models\LibraryBook.js:L51: semester: {
+  backend\src\models\LibraryOps.js:L128: const LibraryCategory = sequelize.define(
+  backend\src\models\LibraryOps.js:L129: "LibraryCategory",
+  backend\src\models\LibraryOps.js:L172: tableName: "library_categories",
+  backend\src\models\LibraryOps.js:L554: LibraryCategory,
+  backend\src\routes\libraryOpsRoutes.js:L11: LibraryCategory,
+  backend\src\routes\libraryOpsRoutes.js:L26: const DEFAULT_CATEGORIES = [
+  backend\src\routes\libraryOpsRoutes.js:L160: async function ensureDefaultCategories() {
+  backend\src\routes\libraryOpsRoutes.js:L161: const count = await LibraryCategory.count();
+  backend\src\routes\libraryOpsRoutes.js:L163: for (const cat of DEFAULT_CATEGORIES) {
+  backend\src\routes\libraryOpsRoutes.js:L164: await LibraryCategory.findOrCreate({
+  backend\src\routes\libraryOpsRoutes.js:L889: // CATEGORIES (Full Create/Edit for Library; Delete requires Admin Approval)
+  backend\src\routes\libraryOpsRoutes.js:L891: router.get("/categories", requireRole("admin", "library", "faculty", "student", "parent"), async (req, res) => {
+  backend\src\routes\libraryOpsRoutes.js:L892: await ensureDefaultCategories();
+  backend\src\routes\libraryOpsRoutes.js:L895: const categories = await LibraryCategory.findAll({ where, order: [["name", "ASC"]] });
+  backend\src\routes\libraryOpsRoutes.js:L896: return res.status(200).json({ categories });
+  backend\src\routes\libraryOpsRoutes.js:L899: router.post("/categories", requireRole("library"), async (req, res) => {
+  backend\src\routes\libraryOpsRoutes.js:L903: if (name.length < 2) return res.status(400).json({ error: "Category name is required." });
+  backend\src\routes\libraryOpsRoutes.js:L905: const all = await LibraryCategory.findAll();
+  backend\src\routes\libraryOpsRoutes.js:L907: if (dup) return res.status(409).json({ error: `Category '${name}' already exists.` });
+  backend\src\routes\libraryOpsRoutes.js:L909: const category = await LibraryCategory.create({
+  backend\src\routes\libraryOpsRoutes.js:L916: await logAudit(req, { action: "library.category.create", resource: "LibraryCategory", resourceId: category.id, details: { name, code } });
+  backend\src\routes\libraryOpsRoutes.js:L917: broadcastUpdate("LibraryCategory", { action: "created", id: category.id });
+  backend\src\routes\libraryOpsRoutes.js:L918: return res.status(201).json({ message: "Category created.", category });
+  backend\src\routes\libraryOpsRoutes.js:L921: router.patch("/categories/:id", requireRole("library"), async (req, res) => {
+  backend\src\routes\libraryOpsRoutes.js:L922: const cat = await LibraryCategory.findByPk(req.params.id);
+  backend\src\routes\libraryOpsRoutes.js:L923: if (!cat) return res.status(404).json({ error: "Category not found." });
+  backend\src\routes\libraryOpsRoutes.js:L926: if (n.length < 2) return res.status(400).json({ error: "Category name must be at least 2 characters." });
+  backend\src\routes\libraryOpsRoutes.js:L936: await logAudit(req, { action: "library.category.update", resource: "LibraryCategory", resourceId: cat.id, details: { name: cat.name } });
+  backend\src\routes\libraryOpsRoutes.js:L937: broadcastUpdate("LibraryCategory", { action: "updated", id: cat.id });
+  backend\src\routes\libraryOpsRoutes.js:L938: return res.status(200).json({ message: "Category updated.", category: cat });
+  backend\src\routes\libraryOpsRoutes.js:L941: router.post("/categories/:id/request-delete", requireRole("library"), async (req, res) => {
+  backend\src\routes\libraryOpsRoutes.js:L943: if (reason.length < 5) return res.status(400).json({ error: "Provide a reason (min 5 chars) to request category deletion." });
+  backend\src\routes\libraryOpsRoutes.js:L944: const cat = await LibraryCategory.findByPk(req.params.id);
+  backend\src\routes\libraryOpsRoutes.js:L945: if (!cat) return res.status(404).json({ error: "Category not found." });
+  backend\src\routes\libraryOpsRoutes.js:L948: type: "book_category_delete",
+  backend\src\routes\libraryOpsRoutes.js:L949: resource: "LibraryCategory",
+  backend\src\routes\libraryOpsRoutes.js:L954: payloadJson: JSON.stringify({ categoryId: cat.id, name: cat.name, code: cat.code }),
+  backend\src\routes\libraryOpsRoutes.js:L959: await logAudit(req, { action: "library.category.delete_requested", resource: "LibraryCategory", resourceId: cat.id, details: { approvalId: approval.id, name: cat.name } });
+  backend\src\routes\libraryOpsRoutes.js:L960: return res.status(201).json({ message: "Category deletion sent for Admin approval.", approval });
+  backend\src\routes\libraryOpsRoutes.js:L963: router.delete("/categories/:id", requireRole("admin", "library"), async (req, res) => {
+  backend\src\routes\libraryOpsRoutes.js:L964: await logAudit(req, { action: "library.category.delete_blocked", resource: "LibraryCategory", resourceId: req.params.id });
+  backend\src\routes\libraryOpsRoutes.js:L965: return res.status(403).json({ error: "Direct category deletion is prohibited. Submit an Admin approval request instead." });
+  backend\src\routes\libraryOpsRoutes.js:L1063: await ensureDefaultCategories();
+  backend\src\routes\libraryOpsRoutes.js:L1066: const [rawIssues, fines, lostBooks, renewals, categories] = await Promise.all([
+  backend\src\routes\libraryOpsRoutes.js:L1071: LibraryCategory.findAll({ where: { isActive: true } }),
+  backend\src\routes\libraryOpsRoutes.js:L1080: totalCategories: categories.length,
+  backend\src\routes\libraryRoutes.js:L164: attributes: ["id", "userId", "enrollmentNo", "branch", "currentSemester"],
+  backend\src\routes\libraryRoutes.js:L183: meta: `${s.enrollmentNo || linkedUser?.loginId || "No Enr"}${s.currentSemester ? ` - Sem ${s.currentSemester}` : ""}`,
+  backend\src\routes\libraryRoutes.js:L209: const { bookType, subject, keywords, branch, semester, availability } = req.query;
+  backend\src\routes\libraryRoutes.js:L233: if (semester && String(semester).trim() && String(semester).trim().toUpperCase() !== "ALL") {
+  backend\src\routes\libraryRoutes.js:L234: const semNum = Number(semester);
+  backend\src\routes\libraryRoutes.js:L236: books = books.filter((b) => Number(b.semester) === semNum);
+  backend\src\routes\libraryRoutes.js:L268: const semesterRaw = String(req.body?.semester || "").trim();
+  backend\src\routes\libraryRoutes.js:L283: let semester = null;
+  backend\src\routes\libraryRoutes.js:L284: if (semesterRaw && semesterRaw !== "ALL") {
+  backend\src\routes\libraryRoutes.js:L285: const semNum = Number(semesterRaw);
+  backend\src\routes\libraryRoutes.js:L287: return res.status(400).json({ error: "Semester must be between 1 and 6." });
+  backend\src\routes\libraryRoutes.js:L289: semester = semNum;
+  backend\src\routes\libraryRoutes.js:L310: semester,
+  backend\src\routes\libraryRoutes.js:L371: let semester = book.semester;
+  backend\src\routes\libraryRoutes.js:L372: if (req.body?.semester !== undefined) {
+  backend\src\routes\libraryRoutes.js:L373: const semesterRaw = String(req.body.semester || "").trim();
+  backend\src\routes\libraryRoutes.js:L374: if (!semesterRaw || semesterRaw === "ALL") {
+  backend\src\routes\libraryRoutes.js:L375: semester = null;
+  backend\src\routes\libraryRoutes.js:L377: const semNum = Number(semesterRaw);
+  backend\src\routes\libraryRoutes.js:L379: return res.status(400).json({ error: "Semester must be between 1 and 6." });
+  backend\src\routes\libraryRoutes.js:L381: semester = semNum;
+  backend\src\routes\libraryRoutes.js:L405: semester,
+  backend\src\routes\libraryRoutes.js:L425: return res.status(403).json({ error: "Direct book deletion is restricted. Submit a book_category_delete or archive approval request." });
+
+=== 2. Safe Temp-Copy Library Tables Schema & Distinct Categories ===
+Library tables: library_books, library_issues, library_policies, library_categories, library_renewal_logs, library_fine_records, library_lost_books
+  library_books cols: id, accession_no, title, author, book_type, subject, publisher, isbn, edition, branch, semester, rack_location, total_copies, available_copies, description, added_by, added_by_name, created_at, updated_at
+  library_books sample (0): []
+  library_categories cols: id, name, code, description, is_active, delete_approval_id, created_by_login_id, deleted_at, created_at, updated_at
+  library_categories sample (12): [{"id":"9030f797-9dc1-4fa5-9058-30bdcf6ef3f9","name":"FICTION","code":"FIC","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.457 +00:00","updated_at":"2026-12-18 10:49:25.457 +00:00"},{"id":"fbe2dd14-71af-4449-9a38-bd827945a338","name":"REFERENCE","code":"REF","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.460 +00:00","updated_at":"2026-12-18 10:49:25.460 +00:00"},{"id":"eb346379-2c65-4efc-beed-8b38e676eeaa","name":"SAMPLE PAPER","code":"SMP","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.462 +00:00","updated_at":"2026-12-18 10:49:25.462 +00:00"},{"id":"00ea7014-d93f-4c27-ac64-6aa049a35c18","name":"TEXT BOOK","code":"TXT","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.464 +00:00","updated_at":"2026-12-18 10:49:25.464 +00:00"},{"id":"0e53994b-45c0-4864-a551-78a8d72420c5","name":"NOVEL","code":"NVL","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.465 +00:00","updated_at":"2026-12-18 10:49:25.465 +00:00"},{"id":"59cbe72d-1ff3-460c-9ce7-b548adb393f2","name":"QUESTION BANK","code":"QBK","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.467 +00:00","updated_at":"2026-12-18 10:49:25.467 +00:00"},{"id":"2ed8dccb-ada1-4cf8-ad91-b24df00181b3","name":"ENGLISH LANGUAGE","code":"ENG","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.469 +00:00","updated_at":"2026-12-18 10:49:25.469 +00:00"},{"id":"0c3536cd-796f-40ef-aa31-ae6d534f021b","name":"COMPETITIVE EXAM","code":"CMP","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.471 +00:00","updated_at":"2026-12-18 10:49:25.471 +00:00"},{"id":"704a0d32-2fbb-40c2-93e7-5e2f59565d6a","name":"LAB MANUAL","code":"LAB","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.473 +00:00","updated_at":"2026-12-18 10:49:25.473 +00:00"},{"id":"1e56b39a-a49b-4165-a82e-65d0e166eba2","name":"PROJECT REPORT","code":"PRJ","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.474 +00:00","updated_at":"2026-12-18 10:49:25.474 +00:00"},{"id":"806ada7c-0c9e-4898-a3b9-1177c87f0f8c","name":"JOURNAL / MAGAZINE","code":"JRN","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.476 +00:00","updated_at":"2026-12-18 10:49:25.476 +00:00"},{"id":"e7161be2-213b-471e-8a96-c0fc409b2dd5","name":"OTHER","code":"OTH","description":null,"is_active":1,"delete_approval_id":null,"created_by_login_id":"system","deleted_at":null,"created_at":"2026-12-18 10:49:25.477 +00:00","updated_at":"2026-12-18 10:49:25.477 +00:00"}]
+  library_lost_books cols: id, issue_id, book_id, book_title, borrower_role, borrower_user_id, student_id, borrower_name, borrower_login_id, reported_date, replacement_cost, fine_amount, status, approval_request_id, fine_record_id, reported_by_id, reported_by_login_id, remarks, resolved_at, created_at, updated_at
+  library_lost_books sample (0): []

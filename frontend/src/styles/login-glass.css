@@ -1,0 +1,304 @@
+/* ASM Polytechnic ERP - Frosted Campus Glassmorphism Login Theme */
+/* Pure CSS layer: preserves every existing field, label, logo, and link detail */
+
+.asm-login-shell {
+  position: relative !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  width: 100% !important;
+  background-color: #d6e4f2 !important;
+  background-image:
+    radial-gradient(620px circle at 12% 10%, rgba(255, 166, 122, 0.34), transparent 62%),
+    radial-gradient(640px circle at 90% 16%, rgba(139, 198, 255, 0.32), transparent 64%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 248, 253, 0.12) 55%, rgba(235, 242, 250, 0.28) 100%),
+    url("/background-asm.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+  overflow-x: hidden;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell,
+html[data-theme="dark"] .asm-login-shell {
+  background-color: #0b1120 !important;
+  background-image:
+    radial-gradient(580px circle at 12% 12%, rgba(255, 159, 122, 0.16), transparent 62%),
+    radial-gradient(640px circle at 88% 18%, rgba(56, 189, 248, 0.18), transparent 64%),
+    linear-gradient(180deg, rgba(11, 17, 32, 0.54) 0%, rgba(11, 17, 32, 0.62) 58%, rgba(11, 17, 32, 0.76) 100%),
+    url("/background-asm.jpg") !important;
+}
+
+/* Remove solid background from AuthLayout's decorative fixed layer so the campus photo shows through */
+.asm-login-backdrop-fix {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Compact vertical stage (no unnecessary py-10 scroll) */
+.asm-login-stage {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  padding: 16px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Widen outer wrapper beyond Tailwind max-w-md (448px) -> 560px */
+.asm-login-card-wrap {
+  width: 100% !important;
+  max-width: 560px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Frosted glass card */
+.asm-login-shell .asm-login-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 22px 32px 20px !important;
+  border-radius: 26px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(248, 251, 255, 0.56) 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 24px 56px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+  color: #1e242b !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card,
+html[data-theme="dark"] .asm-login-shell .asm-login-card {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 28, 48, 0.74) 0%,
+    rgba(15, 23, 42, 0.64) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+}
+
+/* Tighten AuthLayout's inner margins so the full login card fits cleanly without scrolling */
+.asm-login-card .mb-7 {
+  margin-bottom: 14px !important;
+}
+.asm-login-card .mb-4 {
+  margin-bottom: 8px !important;
+}
+.asm-login-card .mt-8.pt-6 {
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top-color: rgba(15, 23, 42, 0.10) !important;
+}
+html[data-glass-mode="dark"] .asm-login-card .mt-8.pt-6,
+html[data-theme="dark"] .asm-login-card .mt-8.pt-6 {
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.asm-login-card img[src*="asm-logo"],
+.asm-login-card img[src*="logo.png"] {
+  max-height: 56px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+.asm-login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px !important;
+}
+
+.asm-login-card h1,
+.asm-login-card h2 {
+  color: #1e242b !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card h1,
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card h2,
+html[data-theme="dark"] .asm-login-shell .asm-login-card h1,
+html[data-theme="dark"] .asm-login-shell .asm-login-card h2 {
+  color: #f8fafc !important;
+}
+
+.asm-login-card label {
+  color: #1f2937 !important;
+  font-weight: 600 !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card label,
+html[data-theme="dark"] .asm-login-shell .asm-login-card label {
+  color: #e2e8f0 !important;
+}
+
+/* Frosted pill inputs (keeps left/right icons inside untouched) */
+.asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="range"]) {
+  height: 42px !important;
+  min-height: 42px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.07),
+    0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+.asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #ff8a5b !important;
+  box-shadow: 0 0 0 3px rgba(255, 138, 91, 0.24) !important;
+  outline: none !important;
+}
+
+.asm-login-card input::placeholder {
+  color: #64748b !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="range"]),
+html[data-theme="dark"] .asm-login-shell .asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="range"]) {
+  background: rgba(15, 23, 42, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card input::placeholder,
+html[data-theme="dark"] .asm-login-shell .asm-login-card input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.asm-login-card input[type="checkbox"] {
+  accent-color: #2563eb;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Vibrant coral-peach pill submit button */
+.asm-login-card button[type="submit"] {
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  background: linear-gradient(90deg, #ff9966 0%, #ff6e3a 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  box-shadow:
+    0 10px 24px rgba(255, 110, 58, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease !important;
+}
+
+.asm-login-card button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+/* Translucent frosted footer pill directly under the card (zero overlap, no scroll) */
+.asm-login-card-wrap > p {
+  margin-top: 10px !important;
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.58) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  color: #1e293b !important;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+html[data-glass-mode="dark"] .asm-login-card-wrap > p,
+html[data-theme="dark"] .asm-login-card-wrap > p {
+  background: rgba(11, 17, 32, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Compact laptop height (1366x768, 1280x720) — guaranteed comfortable fit */
+@media (max-height: 760px) {
+  .asm-login-stage {
+    padding: 10px 14px !important;
+  }
+  .asm-login-shell .asm-login-card {
+    padding: 16px 26px 16px !important;
+    border-radius: 22px !important;
+  }
+  .asm-login-card .mb-7 {
+    margin-bottom: 10px !important;
+  }
+  .asm-login-card .mt-8.pt-6 {
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+  .asm-login-card img[src*="asm-logo"],
+  .asm-login-card img[src*="logo.png"] {
+    max-height: 46px !important;
+  }
+  .asm-login-card form {
+    gap: 8px !important;
+  }
+  .asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  .asm-login-card button[type="submit"] {
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .asm-login-shell {
+    background-attachment: scroll !important;
+  }
+  .asm-login-stage {
+    padding: 12px !important;
+  }
+  .asm-login-shell .asm-login-card {
+    padding: 18px 18px 16px !important;
+    border-radius: 20px !important;
+  }
+}
+
+/* ASM-DARK-LOGIN-FIX */
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card,
+html[data-glass-mode="dark"] .asm-login-shell .asm-login-card,
+html[data-theme="dark"] .asm-login-shell .asm-login-card {
+  background: rgba(15, 23, 42, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card h1,
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card h2,
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card label {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card p,
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card a {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]):not([type="range"]) {
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+html[data-theme-mode="dark"] .asm-login-shell .asm-login-card input::placeholder {
+  color: #94a3b8 !important;
+}

@@ -1,0 +1,426 @@
+/* ASM Polytechnic ERP - High-Contrast Dark & Light Glass Safeguards */
+/* Loaded AFTER glassmorphism.css so inline ThemeContext defaults never hide text or borders */
+
+html[data-glass-mode="light"] {
+  --text-primary: #1e242b !important;
+  --text-secondary: #475569 !important;
+  --text-muted: #64748b !important;
+  --glass-surface-border: rgba(255, 255, 255, 0.84) !important;
+  color-scheme: light;
+}
+
+html[data-glass-mode="dark"] {
+  --text-primary: #f8fafc !important;
+  --text-secondary: #cbd5e1 !important;
+  --text-muted: #94a3b8 !important;
+  --text-inverse: #0f172a !important;
+  --bg-primary: var(--glass-canvas) !important;
+  --bg-secondary: rgba(18, 28, 48, 0.80) !important;
+  --card-bg: rgba(18, 28, 48, 0.72) !important;
+  --glass-surface-bg: rgba(18, 28, 48, 0.72) !important;
+  --glass-surface-border: rgba(255, 255, 255, 0.18) !important;
+  --border-color: rgba(255, 255, 255, 0.16) !important;
+  --border-subtle: rgba(255, 255, 255, 0.10) !important;
+  --success-text: #4ade80 !important;
+  --warning-text: #fbbf24 !important;
+  --danger-text: #f87171 !important;
+  color-scheme: dark;
+}
+
+/* Base body & typography contrast in dark mode */
+html[data-glass-mode="dark"] body,
+html[data-glass-mode="dark"] .glass-shell,
+html[data-glass-mode="dark"] main {
+  color: #f1f5f9 !important;
+}
+
+html[data-glass-mode="dark"] h1,
+html[data-glass-mode="dark"] h2,
+html[data-glass-mode="dark"] h3,
+html[data-glass-mode="dark"] h4,
+html[data-glass-mode="dark"] h5,
+html[data-glass-mode="dark"] h6,
+html[data-glass-mode="dark"] .glass-topbar h1 {
+  color: #f8fafc !important;
+}
+
+html[data-glass-mode="dark"] p,
+html[data-glass-mode="dark"] label,
+html[data-glass-mode="dark"] .erp-label {
+  color: #cbd5e1 !important;
+}
+
+/* Floating glass sidebar rail: crisp brand, links, icons & dividers */
+html[data-glass-mode="dark"] .erp-sidebar.glass-rail {
+  background: rgba(14, 22, 38, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-glass-mode="dark"] .erp-sidebar.glass-rail .h-px {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-glass-mode="dark"] .erp-sidebar.glass-rail .border-t {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-glass-mode="dark"] .glass-rail-item {
+  color: #cbd5e1 !important;
+}
+
+html[data-glass-mode="dark"] .glass-rail-item svg {
+  color: inherit !important;
+  opacity: 0.92 !important;
+}
+
+html[data-glass-mode="dark"] .glass-rail-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-mode="dark"] .glass-rail-item.active {
+  color: #ffffff !important;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-primary-rgb), 0.30),
+    rgba(var(--glass-secondary-rgb), 0.16)
+  ) !important;
+  border: 1px solid rgba(var(--glass-primary-rgb), 0.42) !important;
+  box-shadow: 0 8px 24px rgba(var(--glass-primary-rgb), 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-glass-mode="dark"] .glass-rail-item.active svg {
+  color: var(--glass-primary) !important;
+  opacity: 1 !important;
+}
+
+/* Topbar search pill & icon buttons */
+html[data-glass-mode="dark"] .glass-search-pill {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-glass-mode="dark"] .glass-search-pill svg {
+  color: #cbd5e1 !important;
+  opacity: 0.92 !important;
+}
+
+html[data-glass-mode="dark"] .glass-icon-btn {
+  background: rgba(30, 41, 59, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-glass-mode="dark"] .glass-icon-btn:hover {
+  background: rgba(51, 65, 85, 0.80) !important;
+  border-color: var(--glass-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Cards, panels, modals, horizontal dividers */
+html[data-glass-mode="dark"] .erp-card,
+html[data-glass-mode="dark"] .glass-panel {
+  background: rgba(18, 28, 48, 0.70) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-glass-mode="dark"] hr {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-glass-mode="dark"] .glass-qa-btn {
+  background: rgba(30, 41, 59, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-glass-mode="dark"] .glass-qa-btn:hover {
+  background: rgba(51, 65, 85, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
+}
+
+html[data-glass-mode="dark"] .glass-qa-btn.primary {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--glass-primary-rgb), 0.38),
+    rgba(var(--glass-secondary-rgb), 0.24)
+  ) !important;
+  border-color: rgba(var(--glass-primary-rgb), 0.52) !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-mode="dark"] .erp-btn-secondary {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-glass-mode="dark"] .erp-btn-secondary:hover {
+  background: rgba(51, 65, 85, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+}
+
+/* Tables: eliminate muddy gray slab, crisp borders & readable text */
+html[data-glass-mode="dark"] .erp-table-container {
+  background: rgba(15, 23, 42, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+  overflow-x: auto;
+}
+
+html[data-glass-mode="dark"] .erp-table,
+html[data-glass-mode="dark"] table {
+  background: transparent !important;
+  color: #f1f5f9 !important;
+  border-collapse: collapse;
+}
+
+html[data-glass-mode="dark"] .erp-table thead,
+html[data-glass-mode="dark"] .erp-table thead tr,
+html[data-glass-mode="dark"] table thead,
+html[data-glass-mode="dark"] table thead tr {
+  background: rgba(30, 41, 59, 0.88) !important;
+}
+
+html[data-glass-mode="dark"] .erp-table thead th,
+html[data-glass-mode="dark"] table thead th {
+  background: transparent !important;
+  color: #e2e8f0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.20) !important;
+  font-weight: 600 !important;
+}
+
+html[data-glass-mode="dark"] .erp-table tbody,
+html[data-glass-mode="dark"] table tbody {
+  background: transparent !important;
+}
+
+html[data-glass-mode="dark"] .erp-table tbody tr,
+html[data-glass-mode="dark"] table tbody tr {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+html[data-glass-mode="dark"] .erp-table tbody tr:nth-child(even),
+html[data-glass-mode="dark"] table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-glass-mode="dark"] .erp-table tbody tr:hover,
+html[data-glass-mode="dark"] table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-glass-mode="dark"] .erp-table tbody td,
+html[data-glass-mode="dark"] table tbody td {
+  background: transparent !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+html[data-glass-mode="dark"] .erp-table-empty {
+  color: #94a3b8 !important;
+}
+
+/* Inputs, Selects, Textareas & Checkboxes */
+html[data-glass-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html[data-glass-mode="dark"] select,
+html[data-glass-mode="dark"] textarea,
+html[data-glass-mode="dark"] .glass-input {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color-scheme: dark;
+}
+
+html[data-glass-mode="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):focus,
+html[data-glass-mode="dark"] select:focus,
+html[data-glass-mode="dark"] textarea:focus,
+html[data-glass-mode="dark"] .glass-input:focus {
+  border-color: var(--glass-primary) !important;
+  box-shadow: 0 0 0 3px rgba(var(--glass-primary-rgb), 0.22) !important;
+  outline: none !important;
+}
+
+html[data-glass-mode="dark"] input::placeholder,
+html[data-glass-mode="dark"] textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+html[data-glass-mode="dark"] select option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+/* Keep inner Search pill input borderless so there is no double box */
+html[data-glass-mode="dark"] .glass-search-pill input,
+html[data-glass-mode="dark"] .glass-search-pill input:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #f8fafc !important;
+}
+
+html[data-glass-mode="dark"] input[type="checkbox"],
+html[data-glass-mode="dark"] input[type="radio"] {
+  accent-color: var(--glass-primary);
+  color-scheme: dark;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+/* Alerts & Badges readable tints on dark canvas */
+html[data-glass-mode="dark"] .erp-alert-info {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: #bae6fd !important;
+}
+
+html[data-glass-mode="dark"] .erp-alert-danger {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border: 1px solid rgba(239, 68, 68, 0.38) !important;
+  color: #fecaca !important;
+}
+
+/* Neutral Tailwind light-mode class safeguards in dark mode */
+html[data-glass-mode="dark"] div.bg-white,
+html[data-glass-mode="dark"] section.bg-white,
+html[data-glass-mode="dark"] form.bg-white,
+html[data-glass-mode="dark"] div.bg-slate-50,
+html[data-glass-mode="dark"] div.bg-gray-50,
+html[data-glass-mode="dark"] div.bg-slate-100,
+html[data-glass-mode="dark"] div.bg-gray-100,
+html[data-glass-mode="dark"] tr.bg-white,
+html[data-glass-mode="dark"] tr.bg-slate-50,
+html[data-glass-mode="dark"] tr.bg-gray-50 {
+  background-color: rgba(18, 28, 48, 0.65) !important;
+}
+
+html[data-glass-mode="dark"] .text-black,
+html[data-glass-mode="dark"] .text-slate-900,
+html[data-glass-mode="dark"] .text-slate-800,
+html[data-glass-mode="dark"] .text-gray-900,
+html[data-glass-mode="dark"] .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+html[data-glass-mode="dark"] .text-slate-700,
+html[data-glass-mode="dark"] .text-gray-700,
+html[data-glass-mode="dark"] .text-slate-600,
+html[data-glass-mode="dark"] .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-glass-mode="dark"] .text-slate-500,
+html[data-glass-mode="dark"] .text-gray-500 {
+  color: #94a3b8 !important;
+}
+
+html[data-glass-mode="dark"] .border-gray-100,
+html[data-glass-mode="dark"] .border-gray-200,
+html[data-glass-mode="dark"] .border-gray-300,
+html[data-glass-mode="dark"] .border-slate-100,
+html[data-glass-mode="dark"] .border-slate-200,
+html[data-glass-mode="dark"] .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-glass-mode="dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html[data-glass-mode="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Sleek dark scrollbars so tracks don't flash pale white */
+html[data-glass-mode="dark"] * {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+html[data-glass-mode="dark"] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+html[data-glass-mode="dark"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-glass-mode="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
+}
+
+html[data-glass-mode="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.52);
+}
+
+/* Also ensure crisp borders & dark text in glass light mode tables */
+html[data-glass-mode="light"] .erp-table-container {
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 16px;
+}
+
+html[data-glass-mode="light"] .erp-table thead th {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+}
+
+html[data-glass-mode="light"] .erp-table tbody tr {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+/* Official ASM Polytechnic Logo: instant zero-flash light/dark switching */
+.asm-logo-dark {
+  display: none;
+}
+.asm-logo-light {
+  display: block;
+}
+html[data-glass-mode="dark"] .asm-logo-light,
+html[data-theme="dark"] .asm-logo-light {
+  display: none;
+}
+html[data-glass-mode="dark"] .asm-logo-dark,
+html[data-theme="dark"] .asm-logo-dark {
+  display: block;
+}
+
+/* ASM_PERMANENT_DUAL_THEME_V7 */
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  --page-bg: #0f172a !important;
+  --bg-primary: #0f172a !important;
+  --brand-page-bg: #0f172a !important;
+  --text-primary: #f8fafc !important;
+  --text-secondary: #cbd5e1 !important;
+  --text-muted: #94a3b8 !important;
+  --card-bg: rgba(18, 28, 48, 0.78) !important;
+  --glass-surface-bg: rgba(18, 28, 48, 0.78) !important;
+  --glass-surface-border: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] #root {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  --page-bg: #f1f5f9 !important;
+  --bg-primary: #f1f5f9 !important;
+  --brand-page-bg: #f1f5f9 !important;
+  --text-primary: #0f172a !important;
+  --text-secondary: #334155 !important;
+  --text-muted: #475569 !important;
+  --card-bg: rgba(255, 255, 255, 0.85) !important;
+  --glass-surface-bg: rgba(255, 255, 255, 0.85) !important;
+  --glass-surface-border: rgba(15, 23, 42, 0.12) !important;
+}

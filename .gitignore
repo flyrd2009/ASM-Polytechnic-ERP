@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.bak
+backend/uploads/
+backend/logs/
+backend/whatsapp_auth/
+.DS_Store
+Thumbs.db
+_backups/
+backups/
+backend/.env
+frontend/.env
+
+# Baileys WhatsApp session credentials
+backend/.wa-auth/
+*.bak-*

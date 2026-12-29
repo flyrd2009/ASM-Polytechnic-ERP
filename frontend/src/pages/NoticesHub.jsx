@@ -1,0 +1,125 @@
+import { lazy, Suspense, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+const Notices = lazy(() => import("./Notices"));
+const Messages = lazy(() => import("./Messages"));
+const Complaints = lazy(() => import("./Complaints"));
+const MyApprovals = lazy(() => import("./MyApprovals"));
+const AdminApprovals = lazy(() => import("./admin/AdminApprovals"));
+
+const TABS_BY_ROLE = {
+  admin: [
+    { id: "notices", label: "Notices" },
+    { id: "messages", label: "Messages" },
+    { id: "complaints", label: "Complaints" },
+    { id: "requests", label: "Requests & Approvals" },
+  ],
+  faculty: [
+    { id: "notices", label: "Notices" },
+    { id: "messages", label: "Messages" },
+    { id: "requests", label: "Requests" },
+  ],
+  accounts: [
+    { id: "notices", label: "Notices" },
+    { id: "requests", label: "Requests" },
+  ],
+  library: [
+    { id: "notices", label: "Notices" },
+    { id: "requests", label: "Requests" },
+  ],
+  parent: [
+    { id: "notices", label: "Notices" },
+    { id: "messages", label: "Messages" },
+    { id: "complaints", label: "Complaints" },
+    { id: "requests", label: "Requests" },
+  ],
+  student: [
+    { id: "notices", label: "Notices" },
+    { id: "complaints", label: "Complaints" },
+    { id: "requests", label: "Requests" },
+  ],
+};
+
+function TabLoader() {
+  return (
+    <div className="p-6 text-sm" style={{ color: "var(--text-muted)" }}>
+      Loading...
+    </div>
+  );
+}
+
+export default function NoticesHub() {
+  const { user } = useAuth() || {};
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const role = String(user?.role || "student").toLowerCase();
+  const tabs = useMemo(() => TABS_BY_ROLE[role] || TABS_BY_ROLE.student, [role]);
+
+  const requestedTab = String(searchParams.get("tab") || "notices").toLowerCase();
+  const activeTab = tabs.some((t) => t.id === requestedTab) ? requestedTab : "notices";
+
+  useEffect(() => {
+    if (searchParams.get("tab") && activeTab !== requestedTab) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [activeTab, requestedTab, searchParams, setSearchParams]);
+
+  function handleTabChange(tabId) {
+    if (tabId === "notices") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: tabId }, { replace: true });
+    }
+  }
+
+  function renderActivePanel() {
+    switch (activeTab) {
+      case "messages":
+        return <Messages />;
+      case "complaints":
+        return <Complaints />;
+      case "requests":
+        return role === "admin" ? <AdminApprovals /> : <MyApprovals />;
+      case "notices":
+      default:
+        return <Notices />;
+    }
+  }
+
+  return (
+    <div className="w-full">
+      <div className="px-4 sm:px-6 pt-4 pb-1">
+        <div
+          className="erp-tabs inline-flex flex-wrap gap-1 p-1 rounded-xl"
+          role="tablist"
+          aria-label="Notices, messages, complaints, and requests"
+          style={{
+            background: "var(--glass-bg)",
+            border: "1px solid var(--glass-border)",
+          }}
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleTabChange(tab.id)}
+                className={`erp-tab ${isActive ? "active" : ""}`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <Suspense fallback={<TabLoader />}>
+        {renderActivePanel()}
+      </Suspense>
+    </div>
+  );
+}
