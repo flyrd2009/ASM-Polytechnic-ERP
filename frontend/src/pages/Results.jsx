@@ -5,14 +5,14 @@ import { useRoleScope } from "../hooks/useRoleScope";
 const EXAM_TABS = [
   { id: "ct1", label: "CT-1" },
   { id: "ct2", label: "CT-2" },
-  { id: "preboard", label: "Pre-Board" },
+  { id: "preboard", label: "Pre-Boards" },
 ];
 
 function normalizeExamType(val) {
   const s = String(val || "").toLowerCase().replace(/[\s_-]+/g, "");
   if (s.includes("ct1") || s.includes("classtest1") || s === "1") return "ct1";
   if (s.includes("ct2") || s.includes("classtest2") || s === "2") return "ct2";
-  if (s.includes("preboard") || s.includes("pre")) return "preboard";
+  if (s.includes("preboard") || s.includes("preboards") || s.includes("pre")) return "preboard";
   return "ct1";
 }
 
@@ -84,7 +84,7 @@ export default function Results() {
       if (!loaded) {
         setRows([]);
         if (!isScopedViewer) {
-          setError("Could not load CT-1 / CT-2 / Pre-Board results.");
+          setError("Could not load CT-1 / CT-2 / Pre-Boards results.");
         }
       }
       setLoading(false);
@@ -113,9 +113,9 @@ export default function Results() {
     <div className="space-y-5 w-full max-w-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Internal &amp; Pre-Board Results</h1>
+          <h1 className="text-xl font-semibold">CT-1, CT-2 &amp; Pre-Boards Results</h1>
           <p className="text-sm text-slate-500">
-            Read-Only Student View
+            Read-Only Assessment View
             {studentBranch ? ` • ${studentBranch}` : ""}
             {studentSem ? ` • Sem ${studentSem}` : ""}
           </p>

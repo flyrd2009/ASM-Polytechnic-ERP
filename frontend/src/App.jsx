@@ -53,9 +53,7 @@ const NoticesHub = lazy(() => import("./pages/NoticesHub"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const ImageGallery = lazy(() => import("./pages/ImageGallery"));
-const Performance = lazy(() => import("./pages/Performance"));
-const Results = lazy(() => import("./pages/ResultsRedirect"));
-const Syllabus = lazy(() => import("./pages/Syllabus"));
+const Performance = lazy(() => import("./pages/Performance"));const Syllabus = lazy(() => import("./pages/Syllabus"));
 const Subjects = lazy(() => import("./pages/Subjects"));
 const HodRoster = lazy(() => import("./pages/HodRoster"));
 const Timetable = lazy(() => import("./pages/Timetable"));
@@ -281,7 +279,7 @@ export default function App() {
                       path="results"
                       element={
                         <ProtectedRoute allowedRoles={["admin", "faculty", "student", "parent", "director"]}>
-                          <Results />
+                          null
                         </ProtectedRoute>
                       }
                     />

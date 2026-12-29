@@ -372,9 +372,7 @@ export default function Dashboard() {
     if (role === "faculty") {
       return [
         { label: "Attendance", icon: "checkSquare", to: "/attendance", primary: true },
-        { label: "Homework", icon: "book", to: "/homework" },
-        { label: "Results", icon: "award", to: "/results" },
-        { label: "Export Report", icon: "download", onClick: handleExportCsv },
+        { label: "Homework", icon: "book", to: "/homework" },        { label: "Export Report", icon: "download", onClick: handleExportCsv },
       ];
     }
     if (role === "parent") {
