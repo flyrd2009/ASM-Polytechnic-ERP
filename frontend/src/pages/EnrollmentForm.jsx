@@ -48,27 +48,7 @@ export default function EnrollmentForm() {
   if (submitted || meta?.status !== "invited") {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="erp-card p-4 mb-4" data-role-chart="EnrollmentForm">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
-        {(() => {
-          const rows = [];
-          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
-          const bucketSize = Math.max(1, Math.ceil(rows.length / 6));
-          const pts = [];
-          for (let i = 0; i < rows.length && pts.length < 6; i += bucketSize) {
-            const slice = rows.slice(i, i + bucketSize);
-            const numeric = slice
-              .map((r) => Number(r?.marksObtained ?? r?.marks ?? r?.score ?? r?.amount ?? NaN))
-              .filter((n) => Number.isFinite(n));
-            const val = numeric.length
-              ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
-              : slice.length;
-            pts.push({ label: `#${i + 1}`, value: val });
-          }
-          return <ErpTrendChart points={pts} />;
-        })()}
-      </div>
-        <div className="erp-card p-8 max-w-md w-full text-center">
+      <div className="erp-card p-8 max-w-md w-full text-center">
           <h2 className="text-xl font-bold mb-2">Form Submitted</h2>
           <p className="opacity-80">Your details have been sent to the Admin for review and approval. You will receive your Login ID and temporary password on your email and WhatsApp once approved.</p>
         </div>

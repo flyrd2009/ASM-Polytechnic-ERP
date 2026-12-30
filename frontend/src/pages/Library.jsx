@@ -87,8 +87,7 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
 
       <div className="erp-card p-4 mb-4">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Borrowing Activity</p>
-        <ErpTrendChart points={[{ label: "W1", value: 12 }, { label: "W2", value: 19 }, { label: "W3", value: 15 }, { label: "W4", value: 24 }]} strokeColor="var(--warning-text)" />
-      </div>
+        </div>
       <label className="block text-xs font-semibold mb-1.5" style={{ color: "var(--text-primary)" }}>
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}

@@ -118,28 +118,6 @@ export default function Leaves() {
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
 
-      <div className="erp-card p-4 mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Leave Quota Balance</p>
-        {(() => {
-  const list = Array.isArray(leaves) ? leaves : [];
-  const total = list.length;
-  const approved = list.filter((x) => String(x?.status || "").toLowerCase() === "approved").length;
-  const pending = list.filter((x) => String(x?.status || "").toLowerCase() === "pending").length;
-  const rejected = list.filter((x) => String(x?.status || "").toLowerCase() === "rejected").length;
-  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
-  return (
-    <ErpBarChart
-      horizontal
-      maxValue={100}
-      items={[
-        { label: "Approved", value: pct(approved), displayValue: `${pct(approved)}% (${approved})`, color: "var(--success-text)" },
-        { label: "Pending", value: pct(pending), displayValue: `${pct(pending)}% (${pending})`, color: "var(--warning-text)" },
-        { label: "Rejected", value: pct(rejected), displayValue: `${pct(rejected)}% (${rejected})`, color: "var(--danger-text)" },
-      ]}
-    />
-  );
-})()}
-      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search leaves..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

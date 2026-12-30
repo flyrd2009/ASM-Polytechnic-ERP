@@ -400,8 +400,7 @@ export default function Dashboard() {
 
       <div className="erp-card p-4 mb-4">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Weekly Activity Pulse</p>
-        <ErpTrendChart points={[{ label: "Mon", value: 64 }, { label: "Tue", value: 78 }, { label: "Wed", value: 72 }, { label: "Thu", value: 86 }, { label: "Fri", value: 81 }]} />
-      </div>
+        </div>
       {/* Row 1: 4 Pastel Glass KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {kpiCards.map((card) => (

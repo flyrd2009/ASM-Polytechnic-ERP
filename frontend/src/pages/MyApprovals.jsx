@@ -109,31 +109,6 @@ export default function MyApprovals() {
 
   return (
     <div className="space-y-4">
-      <div className="erp-card p-4 mb-4" data-role-chart="MyApprovals">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Workflow Turnaround</p>
-        {(() => {
-          const rows = Array.isArray(requests) ? requests : [];
-          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
-          const byStatus = rows.reduce((acc, r) => {
-            const k = String(r?.status || r?.state || "active").toLowerCase();
-            acc[k] = (acc[k] || 0) + 1;
-            return acc;
-          }, {});
-          const palette = ["var(--success-text)", "var(--warning-text)", "var(--danger-text)", "var(--text-secondary)"];
-          return (
-            <ErpBarChart
-              horizontal
-              maxValue={Math.max(1, rows.length)}
-              items={Object.entries(byStatus).slice(0, 5).map(([k, v], i) => ({
-                label: k,
-                value: v,
-                displayValue: `${v} / ${rows.length}`,
-                color: palette[i % palette.length],
-              }))}
-            />
-          );
-        })()}
-      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search myapprovals..." className="mb-3" />
       <div>
         <h1 className="text-xl sm:text-2xl font-bold" style={{ color: "var(--text-primary)" }}>

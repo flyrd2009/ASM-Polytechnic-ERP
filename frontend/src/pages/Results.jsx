@@ -226,8 +226,7 @@ export default function Results() {
 
       <div className="erp-card p-4 mb-4">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Result Trend</p>
-        <ErpTrendChart points={[{ label: "Sem 1", value: 72 }, { label: "Sem 2", value: 76 }, { label: "Sem 3", value: 80 }]} threshold={40} />
-      </div>
+        </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search results..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
