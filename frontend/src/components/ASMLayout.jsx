@@ -250,7 +250,7 @@ export default function ASMLayout() {
                 <div className="glass-popover absolute right-0 mt-2 w-52 p-2 z-40 space-y-0.5">
                   <div className="px-3 py-2 border-b mb-1" style={{ borderColor: "var(--glass-surface-border)" }}>
                     <div className="text-xs font-bold truncate" style={{ color: "var(--text-primary)" }}>{user?.fullName || user?.loginId}</div>
-                    <div className="text-[10px] capitalize" style={{ color: "var(--text-muted)" }}>{role} \u2022 {user?.loginId}</div>
+                    <div className="text-[10px] capitalize" style={{ color: "var(--text-muted)" }}>{role} · {user?.loginId}</div>
                   </div>
                   <Link to="/sessions" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-slate-500/10 no-underline" style={{ color: "var(--text-primary)" }}>
                           Active Sessions
