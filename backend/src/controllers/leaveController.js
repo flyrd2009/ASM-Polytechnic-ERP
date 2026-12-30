@@ -75,6 +75,13 @@ async function processLeave(req, res) {
     if (!leave) {
       return res.status(404).json({ error: "Leave application not found." });
     }
+    const currentStatus = String(leave.status || "").toLowerCase();
+    if (currentStatus !== "pending") {
+      return res.status(409).json({
+        error: `Leave application is already ${currentStatus} and locked.`,
+        leave,
+      });
+    }
 
     await leave.update({
       status,
