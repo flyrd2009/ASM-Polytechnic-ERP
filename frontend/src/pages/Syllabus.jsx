@@ -1,3 +1,5 @@
+import { filterBranchesForUser, getLockedFacultyBranch } from "../utils/branchScope";
+import { useAuth } from "../context/AuthContext";
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { ASM_BRANCHES } from "../constants/branches";
@@ -18,8 +20,12 @@ function normalizeSyllabus(raw, idx) {
 }
 
 export default function Syllabus() {
-  const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
-  const permanentBranch = String(
+  const { user } = useAuth();
+const { user, effectiveScoped, branch: scopedBranch } = useRoleScope();
+  const lockedFacultyBranch = getLockedFacultyBranch(user);
+  const isFacultyLocked = Boolean(lockedFacultyBranch);
+  const effectiveScoped = Boolean(effectiveScoped || isFacultyLocked);
+  const permanentBranch = String(lockedFacultyBranch || 
     scopedBranch || user?.branch || user?.department || user?.student?.branch || ""
   ).trim();
 
@@ -37,7 +43,7 @@ export default function Syllabus() {
     setError("");
 
     const params = {};
-    if (isScopedViewer) {
+    if (effectiveScoped) {
       if (permanentBranch) params.branch = permanentBranch;
     } else if (filterBranch && filterBranch !== "ALL") {
       params.branch = filterBranch;
@@ -65,7 +71,7 @@ export default function Syllabus() {
       .catch((err) => {
         if (!active) return;
         setItems([]);
-        if (!isScopedViewer) {
+        if (!effectiveScoped) {
           setError(err?.response?.data?.error || err?.message || "Could not load syllabus.");
         }
       })
@@ -76,16 +82,16 @@ export default function Syllabus() {
     return () => {
       active = false;
     };
-  }, [isScopedViewer, permanentBranch, filterBranch, filterSem]);
+  }, [effectiveScoped, permanentBranch, filterBranch, filterSem]);
 
   const filteredItems = useMemo(() => {
-    const activeBranch = String(isScopedViewer ? permanentBranch : filterBranch || "")
+    const activeBranch = String(effectiveScoped ? permanentBranch : filterBranch || "")
       .trim()
       .toLowerCase();
     const q = search.trim().toLowerCase();
 
     return items.filter((s) => {
-      if (isScopedViewer) {
+      if (effectiveScoped) {
         if (activeBranch && s.branch && s.branch.toLowerCase() !== activeBranch) return false;
       } else if (activeBranch && activeBranch !== "all") {
         if (s.branch.toLowerCase() !== activeBranch) return false;
@@ -101,15 +107,15 @@ export default function Syllabus() {
       }
       return true;
     });
-  }, [items, isScopedViewer, permanentBranch, filterBranch, filterSem, search]);
+  }, [items, effectiveScoped, permanentBranch, filterBranch, filterSem, search]);
 
   return (
     <div className="space-y-5 w-full max-w-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Branch-Wise Syllabus</h1>
+          <h1 className="text-xl font-semibold">Syllabus</h1>
           <p className="text-sm text-slate-500">
-            Download official branch-wise syllabus PDFs and lab schemes (Read-Only, Real-Time)
+            Download official Syllabus PDFs and lab schemes (Read-Only, Real-Time)
           </p>
         </div>
 
@@ -128,7 +134,7 @@ export default function Syllabus() {
         />
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isScopedViewer ? (
+          {effectiveScoped ? (
             <div
               className="glass-input w-auto flex items-center gap-2 font-medium"
               aria-label="Permanent Branch"
@@ -168,7 +174,7 @@ export default function Syllabus() {
         </div>
       </div>
 
-      {error && !isScopedViewer && (
+      {error && !effectiveScoped && (
         <div className="erp-alert erp-alert-danger">{error}</div>
       )}
 

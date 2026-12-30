@@ -86,9 +86,26 @@ router.use(requireAuth);
 // GET /api/syllabus — Admin, Faculty, Student & Parent can view/download branch-wise syllabus
 router.get("/", requireRole("admin", "faculty", "student", "parent", "director"), async (req, res) => {
   const { branch, semester, syllabusType, academicYear, search } = req.query;
+  const role = String(req.user?.role || "").toLowerCase();
+  let lockedBranchForFaculty = "";
+  if (role === "faculty") {
+    const scope = await getFacultyScope(req.user.sub);
+    const dbUser = await User.findByPk(req.user.sub, { attributes: ["branch", "department"] });
+    lockedBranchForFaculty = String(scope?.hodBranchCode || dbUser?.branch || dbUser?.department || "").trim();
+  }
   const where = {};
 
-  if (branch && branch !== "ALL") where.branch = String(branch).trim();
+  if (role === "faculty") {
+    const requestedCode = extractBranchShortCode(branch);
+    const lockedCode = extractBranchShortCode(lockedBranchForFaculty);
+    if (lockedCode) {
+      where.branch = lockedBranchForFaculty;
+    } else if (requestedCode) {
+      where.branch = String(branch).trim();
+    }
+  } else if (branch && branch !== "ALL") {
+    where.branch = String(branch).trim();
+  }
   if (semester && semester !== "ALL") {
     const semNum = Number(semester);
     if (semNum >= 1 && semNum <= 6) where.semester = semNum;
