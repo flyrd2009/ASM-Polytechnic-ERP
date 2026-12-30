@@ -14,40 +14,97 @@ const STATUS_BADGES = {
 
 
 function AttendancePieChart({ present = 0, absent = 0, leave = 0 }) {
-  const pVal = Math.max(0, Number(present) || 0);
-  const aVal = Math.max(0, Number(absent) || 0);
-  const lVal = Math.max(0, Number(leave) || 0);
-  const total = pVal + aVal + lVal;
-  const r = 34;
-  const c = 2 * Math.PI * r;
+  const segments = [
+    { key: "present", label: "Present", value: Math.max(0, Number(present) || 0), color: "#16a34a" },
+    { key: "absent",  label: "Absent",  value: Math.max(0, Number(absent) || 0),  color: "#dc2626" },
+    { key: "leave",   label: "Leave",   value: Math.max(0, Number(leave) || 0),   color: "#d97706" },
+  ];
+  const total = segments.reduce((sum, s) => sum + s.value, 0);
 
-  const pFrac = total ? pVal / total : 0;
-  const aFrac = total ? aVal / total : 0;
-  const lFrac = total ? lVal / total : 0;
+  const cx = 135;
+  const cy = 62;
+  const r = 46;
 
-  const pLen = pFrac * c;
-  const aLen = aFrac * c;
-  const lLen = lFrac * c;
+  const polarToCart = (angleDeg, radius) => {
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
+  };
+
+  const buildSlicePath = (startDeg, endDeg) => {
+    if (endDeg - startDeg >= 359.99) {
+      return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+    }
+    const start = polarToCart(startDeg, r);
+    const end = polarToCart(endDeg, r);
+    const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+    return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+  };
+
+  let cursorDeg = 0;
+  const activeSlices = segments
+    .filter((s) => s.value > 0)
+    .map((s) => {
+      const pct = total > 0 ? (s.value / total) * 100 : 0;
+      const sweep = total > 0 ? (s.value / total) * 360 : 0;
+      const startDeg = cursorDeg;
+      const endDeg = cursorDeg + sweep;
+      const midDeg = startDeg + sweep / 2;
+      cursorDeg = endDeg;
+
+      const anchor = polarToCart(midDeg, r * 0.72);
+      const elbow = polarToCart(midDeg, r + 10);
+      const isRight = Math.cos(((midDeg - 90) * Math.PI) / 180) >= 0;
+      const labelX = isRight ? 248 : 22;
+      const labelY = Math.max(16, Math.min(112, elbow.y));
+
+      return { ...s, pct, startDeg, endDeg, anchor, elbow, isRight, labelX, labelY };
+    });
 
   return (
-    <div className="flex items-center gap-4">
-      <svg width="88" height="88" viewBox="0 0 88 88" className="shrink-0 -rotate-90" role="img" aria-label="Attendance distribution pie chart">
-        <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="14" />
-        {total > 0 && (
+    <div className="w-full flex flex-col gap-1.5">
+      <svg
+        viewBox="0 0 270 124"
+        className="w-full h-[116px] overflow-visible"
+        role="img"
+        aria-label="Attendance distribution pie chart"
+      >
+        {total === 0 ? (
           <>
-            <circle cx="44" cy="44" r={r} fill="none" stroke="#16a34a" strokeWidth="14"
-              strokeDasharray={`${pLen} ${c}`} strokeDashoffset={0} />
-            <circle cx="44" cy="44" r={r} fill="none" stroke="#dc2626" strokeWidth="14"
-              strokeDasharray={`${aLen} ${c}`} strokeDashoffset={-pLen} />
-            <circle cx="44" cy="44" r={r} fill="none" stroke="#d97706" strokeWidth="14"
-              strokeDasharray={`${lLen} ${c}`} strokeDashoffset={-(pLen + aLen)} />
+            <circle cx={cx} cy={cy} r={r} fill="rgba(148,163,184,0.28)" />
+            <text x={248} y={cy} textAnchor="end" fontSize="10" fill="var(--text-muted)">0.0%</text>
           </>
+        ) : (
+          activeSlices.map((sl) => (
+            <g key={sl.key}>
+              <path d={buildSlicePath(sl.startDeg, sl.endDeg)} fill={sl.color} stroke="rgba(255,255,255,0.65)" strokeWidth="1" />
+              <polyline
+                points={`${sl.anchor.x},${sl.anchor.y} ${sl.elbow.x},${sl.labelY} ${sl.labelX},${sl.labelY}`}
+                fill="none"
+                stroke="rgba(148,163,184,0.75)"
+                strokeWidth="1"
+              />
+              <circle cx={sl.anchor.x} cy={sl.anchor.y} r="2" fill={sl.color} />
+              <text
+                x={sl.isRight ? sl.labelX + 4 : sl.labelX - 4}
+                y={sl.labelY + 3.5}
+                textAnchor={sl.isRight ? "start" : "end"}
+                fontSize="10"
+                fontWeight="600"
+                fill="var(--text-secondary)"
+              >
+                {sl.pct.toFixed(1)}%
+              </text>
+            </g>
+          ))
         )}
       </svg>
-      <div className="space-y-1 text-xs">
-        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-green-600" />Present: <strong>{pVal}</strong></div>
-        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />Absent: <strong>{aVal}</strong></div>
-        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-600" />Leave: <strong>{lVal}</strong></div>
+      <div className="flex items-center justify-center gap-4 text-[11px]" style={{ color: "var(--text-secondary)" }}>
+        {segments.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
+            {s.label}: <strong style={{ color: "var(--text-primary)" }}>{s.value}</strong>
+          </span>
+        ))}
       </div>
     </div>
   );
