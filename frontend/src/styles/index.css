@@ -1175,3 +1175,10 @@ html.dark #root {
   position: relative !important;
   z-index: 5 !important;
 }
+
+/* asm-liquid-glass: responsive translucent panels with Light/Dark support */
+.erp-card, .erp-modal, .glass-panel {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
