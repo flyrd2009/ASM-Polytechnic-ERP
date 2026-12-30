@@ -4,6 +4,7 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 function csvCell(val) {
   let s = String(val == null ? "" : val);
@@ -26,7 +27,8 @@ function pillStyle(status) {
 }
 
 function fmtStatus(s) {
-  return String(s || "").replace(/_/g, " ");
+  return String(s || "").
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);replace(/_/g, " ");
 }
 
 export default function LibraryOperations() {

@@ -3,6 +3,7 @@ import api from "../api/client";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRoleScope } from "../hooks/useRoleScope";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 function normalizeSyllabus(raw, idx) {
   const s = raw || {};
@@ -13,7 +14,8 @@ function normalizeSyllabus(raw, idx) {
     fileName: String(s.fileName || s.file_name || s.filename || "").trim(),
     branch: String(s.branch || s.department || s.studentBranch || "").trim(),
     semester: String(s.semester ?? s.currentSemester ?? "").trim(),
-    fileUrl: s.fileUrl || s.url || s.downloadUrl || s.path || "",
+    fileUrl: s.fileUrl || s.url || s.downlo
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);adUrl || s.path || "",
   };
 }
 

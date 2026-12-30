@@ -5,6 +5,7 @@ import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -38,7 +39,8 @@ function buildEmptyForm() {
     effectiveFrom: new Date().toISOString().slice(0, 10),
     publishStatus: "draft",
     notes: "",
-    slots: [emptySlot()],
+    
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);slots: [emptySlot()],
   };
 }
 

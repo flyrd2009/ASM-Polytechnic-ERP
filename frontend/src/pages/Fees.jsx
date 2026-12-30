@@ -7,11 +7,13 @@ import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import { PayWithQrCard, PayWithQrRowButton } from "../components/FeeQrPayment";
 import { ErpBarChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const STATUS_BADGE = {
   paid: "erp-badge-success",
   partial: "erp-badge-info",
-  pending: "erp-badge-warning",
+
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);  pending: "erp-badge-warning",
 };
 
 export default function Fees() {

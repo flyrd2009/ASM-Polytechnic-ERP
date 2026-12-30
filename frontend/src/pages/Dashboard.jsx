@@ -10,6 +10,7 @@ import Avatar from "../components/Avatar";
 import { GlassAreaChart, GlassBarChart, GlassDonutChart } from "../components/GlassCharts";
 import { Icon } from "../components/GlassIcons";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -43,7 +44,8 @@ function shortDate(val) {
   if (!val) return "";
   const d = new Date(val);
   if (Number.isNaN(d.getTime())) return String(val).slice(0, 10);
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  return d.toLocaleDateString("en-IN", { day: "2
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);-digit", month: "short" });
 }
 
 export default function Dashboard() {

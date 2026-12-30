@@ -5,6 +5,7 @@ import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`).replace(/\/api\/?$/, "");
 
@@ -37,7 +38,8 @@ function formatSize(bytes) {
   const num = Number(bytes || 0);
   if (!num) return "";
   if (num < 1024 * 1024) return `${Math.round(num / 1024)} KB`;
-  return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(num / (1024 *
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000); 1024)).toFixed(1)} MB`;
 }
 
 export default function ImageGallery() {

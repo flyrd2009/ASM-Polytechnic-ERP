@@ -6,6 +6,7 @@ import { getErrorMessage } from "../utils/apiError";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
 import { subscribeToPush, unsubscribeFromPush } from "../utils/pushClient";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const CATEGORIES = [
   { value: "general", label: "General", badge: "erp-badge-primary" },
@@ -17,7 +18,8 @@ const CATEGORIES = [
 
 function getCategoryBadge(category) {
   const cat = CATEGORIES.find((c) => c.value === category);
-  return cat?.badge || "erp-badge-primary";
+  return cat?.
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);badge || "erp-badge-primary";
 }
 
 export default function Notices() {

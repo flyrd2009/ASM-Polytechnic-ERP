@@ -5,6 +5,7 @@ import { ASM_BRANCHES } from "../constants/branches";
 import { useRoleScope } from "../hooks/useRoleScope";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
 import { ErpBarChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 function getErrorMessage(err, fallback) {
   const status = err?.response?.status;
@@ -26,7 +27,8 @@ function normalizeHomework(raw, idx) {
     semester: String(h.semester ?? h.currentSemester ?? "").trim(),
     year: String(h.year ?? h.academicYear ?? "").trim(),
     dueDate: String(h.dueDate || h.due_date || h.date || h.createdAt || "").slice(0, 10),
-    attachmentUrl: h.attachmentUrl || h.fileUrl || h.attachment || "",
+    attachmentUrl: h.attachmentUrl || h.fileUrl 
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);|| h.attachment || "",
   };
 }
 

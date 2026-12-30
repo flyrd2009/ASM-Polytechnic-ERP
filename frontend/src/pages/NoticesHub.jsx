@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const Notices = lazy(() => import("./Notices"));
 const Messages = lazy(() => import("./Messages"));
@@ -65,7 +66,8 @@ function TabLoader() {
           return <ErpTrendChart points={pts} />;
         })()}
       </div>
-      Loading...
+      Lo
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);ading...
     </div>
   );
 }

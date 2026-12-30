@@ -2,6 +2,8 @@ import SearchFilterBar from "../components/SearchFilterBar";
 import ActiveSessionsCard from "../components/ActiveSessionsCard";
 import ShareAccessCard from "../components/ShareAccessCard";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hoo
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);ks/useRealtimeChartSync";
 
 export default function ActiveSessions() {
   const [searchQuery, setSearchQuery] = useState("");

@@ -3,6 +3,8 @@ import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpBarChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from ".
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);./hooks/useRealtimeChartSync";
 
 export default function HodRoster() {
   const [data, setData] = useState({ branchCode: "", department: "", faculty: [], students: [] });

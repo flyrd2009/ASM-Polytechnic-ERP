@@ -1,12 +1,6 @@
-﻿import { useEffect, useRef } from "react";
+﻿import { useEffect, useRef, useState, useCallback } from "react";
 
-/**
- * Keeps chart data synced with real-time ERP mutations:
- * - Listens to `erp:realtime-update` custom events (e.g. { entity, action, id })
- * - Listens to `storage` cross-tab signals
- * - Falls back to a lightweight interval poll when document is visible
- */
-export function useRealtimeChartSync(entities = [], refreshFn, intervalMs = 30000) {
+export function useRealtimeChartSync(entities = [], refreshFn, intervalMs = 10000) {
   const refreshRef = useRef(refreshFn);
   refreshRef.current = refreshFn;
 
@@ -15,6 +9,14 @@ export function useRealtimeChartSync(entities = [], refreshFn, intervalMs = 3000
   useEffect(() => {
     if (typeof refreshRef.current !== "function") return;
     const watched = new Set(entityKey.split(",").filter(Boolean));
+    let debounceTimer = null;
+
+    const scheduleRefresh = () => {
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        refreshRef.current?.();
+      }, 400);
+    };
 
     const matchesEntity = (payload) => {
       if (!watched.size || watched.has("*")) return true;
@@ -24,18 +26,16 @@ export function useRealtimeChartSync(entities = [], refreshFn, intervalMs = 3000
     };
 
     const onCustomEvent = (ev) => {
-      if (matchesEntity(ev?.detail)) {
-        refreshRef.current();
-      }
+      if (matchesEntity(ev?.detail)) scheduleRefresh();
     };
 
     const onStorage = (ev) => {
       if (ev.key !== "erp:realtime-broadcast" || !ev.newValue) return;
       try {
         const parsed = JSON.parse(ev.newValue);
-        if (matchesEntity(parsed)) refreshRef.current();
+        if (matchesEntity(parsed)) scheduleRefresh();
       } catch {
-        // ignore malformed broadcast payload
+        // ignore malformed payload
       }
     };
 
@@ -46,17 +46,48 @@ export function useRealtimeChartSync(entities = [], refreshFn, intervalMs = 3000
     if (intervalMs > 0) {
       timer = window.setInterval(() => {
         if (document.visibilityState === "visible") {
-          refreshRef.current();
+          refreshRef.current?.();
         }
       }, intervalMs);
     }
 
     return () => {
+      if (debounceTimer) window.clearTimeout(debounceTimer);
       window.removeEventListener("erp:realtime-update", onCustomEvent);
       window.removeEventListener("storage", onStorage);
       if (timer) window.clearInterval(timer);
     };
   }, [entityKey, intervalMs]);
+}
+
+export function useLiveChartSeries(apiClient, endpoint, entities = ["*"], intervalMs = 10000) {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const pull = useCallback(async () => {
+    if (!apiClient || !endpoint) return;
+    try {
+      const { data } = await apiClient.get(endpoint);
+      const list = Array.isArray(data)
+        ? data
+        : data?.leaves || data?.records || data?.students || data?.users || data?.logs ||
+          data?.books || data?.complaints || data?.notices || data?.fees || data?.results ||
+          data?.sessions || data?.items || data?.rows || [];
+      setRows(Array.isArray(list) ? list : []);
+    } catch {
+      // keep existing rows on transient network error
+    } finally {
+      setLoading(false);
+    }
+  }, [apiClient, endpoint]);
+
+  useEffect(() => {
+    pull();
+  }, [pull]);
+
+  useRealtimeChartSync(entities, pull, intervalMs);
+
+  return { rows, loading, refresh: pull };
 }
 
 export function emitRealtimeChartUpdate(entity, action = "updated", id = null) {

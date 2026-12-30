@@ -3,6 +3,7 @@ import api from "../api/client";
 import { useRoleScope } from "../hooks/useRoleScope";
 import { ASM_BRANCHES } from "../constants/branches";
 import { ErpBarChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 function normalizeRecord(raw, idx) {
   const r = raw || {};
@@ -152,7 +153,8 @@ function StudentPerformanceGraph({ records, user, branch }) {
             })}
           </svg>
         </div>
-      )}
+ 
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);     )}
     </div>
   );
 }

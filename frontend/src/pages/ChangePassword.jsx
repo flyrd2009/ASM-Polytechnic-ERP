@@ -2,13 +2,15 @@ import { useState } from "react";
 import api from "../api/client";
 import PasswordInput from "../components/PasswordInput";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const RULES = [
   { key: "length", label: "At least 8 characters", test: (p) => p.length >= 8 },
   { key: "lower", label: "One lowercase letter", test: (p) => /[a-z]/.test(p) },
   { key: "upper", label: "One uppercase letter", test: (p) => /[A-Z]/.test(p) },
   { key: "number", label: "One number", test: (p) => /[0-9]/.test(p) },
-  { key: "special", label: "One special character", test: (p) => /[^A-Za-z0-9]/.test(p) },
+  { key: "special", label: "One special character", test: (p) => /[^A
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);-Za-z0-9]/.test(p) },
 ];
 
 export default function ChangePassword() {

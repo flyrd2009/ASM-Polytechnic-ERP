@@ -3,6 +3,7 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { ErpBarChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const DEFAULT_CATEGORIES = [
   "Academic",
@@ -77,7 +78,8 @@ function emptyForm(categories) {
     priority: "medium",
     studentId: "",
     subject: "",
-    description: "",
+
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);    description: "",
   };
 }
 
