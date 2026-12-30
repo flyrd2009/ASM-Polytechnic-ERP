@@ -21,3 +21,6 @@ frontend/.env
 # Baileys WhatsApp session credentials
 backend/.wa-auth/
 *.bak-*
+
+frontend/tree-all.txt
+frontend/tree-src.txt
