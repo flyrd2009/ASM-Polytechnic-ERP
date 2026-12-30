@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { useRoleScope } from "../hooks/useRoleScope";
 import { ASM_BRANCHES } from "../constants/branches";
+import { ErpBarChart } from "../components/ErpCharts";
 
 function normalizeRecord(raw, idx) {
   const r = raw || {};

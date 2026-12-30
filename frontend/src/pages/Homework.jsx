@@ -4,6 +4,7 @@ import api from "../api/client";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRoleScope } from "../hooks/useRoleScope";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
+import { ErpBarChart } from "../components/ErpCharts";
 
 function getErrorMessage(err, fallback) {
   const status = err?.response?.status;

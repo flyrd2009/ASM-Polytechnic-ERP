@@ -3,6 +3,7 @@ import SearchFilterBar from "../components/SearchFilterBar";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useRoleScope } from "../hooks/useRoleScope";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const BTEUP_RESULT_URL = "https://result.bteexam.com/";
 

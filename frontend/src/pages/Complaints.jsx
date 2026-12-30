@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { ErpBarChart } from "../components/ErpCharts";
 
 const DEFAULT_CATEGORIES = [
   "Academic",

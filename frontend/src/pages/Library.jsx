@@ -8,6 +8,7 @@ import { ASM_BRANCHES } from "../constants/branches";
 import YearBranchSemesterPicker, { parseCategoryLabel } from "../components/YearBranchSemesterPicker";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const DEFAULT_BOOK_TYPES = [
   "FICTION",

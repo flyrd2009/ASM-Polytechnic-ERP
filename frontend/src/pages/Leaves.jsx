@@ -4,6 +4,7 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
+import { ErpBarChart } from "../components/ErpCharts";
 
 export default function Leaves() {
   const [searchQuery, setSearchQuery] = useState("");

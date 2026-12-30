@@ -6,6 +6,7 @@ import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import { PayWithQrCard, PayWithQrRowButton } from "../components/FeeQrPayment";
+import { ErpBarChart } from "../components/ErpCharts";
 
 const STATUS_BADGE = {
   paid: "erp-badge-success",

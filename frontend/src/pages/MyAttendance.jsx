@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { ErpHeatmapStrip } from "../components/ErpCharts";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const STATUS_BADGES = {
@@ -214,6 +215,13 @@ export default function MyAttendance() {
         </div>
       )}
 
+      
+      {records.length > 0 && (
+        <div className="erp-card px-4 py-3 my-att-shell">
+          <p className="text-[11px] font-medium uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Daily Attendance Heatmap</p>
+          <ErpHeatmapStrip cells={records.map((r) => ({ date: r.date, day: String(r.date || "").slice(-2), status: r.status }))} />
+        </div>
+      )}
       <div className="erp-table-container my-att-shell">
         <table className="erp-table">
           <thead>

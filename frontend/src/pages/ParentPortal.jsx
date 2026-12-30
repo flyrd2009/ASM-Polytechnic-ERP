@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import StudentDetailsModal from "../components/StudentDetailsModal";
 import { mergeStudentRegistrationMeta } from "../components/EnrollStudentForm";
+import { ErpBarChart } from "../components/ErpCharts";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`).replace(/\/api\/?$/, "");
 
