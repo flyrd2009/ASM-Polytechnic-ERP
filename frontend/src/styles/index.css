@@ -1182,3 +1182,20 @@ html.dark #root {
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
+
+/* Single-row profile metadata strip */
+.profile-meta-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  overflow-x: auto;
+}
+.profile-meta-item {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .profile-meta-row {
+    grid-template-columns: repeat(5, minmax(160px, 1fr));
+  }
+}

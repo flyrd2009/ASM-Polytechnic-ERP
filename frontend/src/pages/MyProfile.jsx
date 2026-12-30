@@ -86,7 +86,7 @@ export default function MyProfile() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+          <div className="grid grid-cols-1 sm:profile-meta-row gap-x-6 gap-y-4 text-sm">
             {profileFields.map((field) => (
               <div key={field.label} className="flex flex-col gap-1">
                 <dt className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
@@ -137,7 +137,7 @@ export default function MyProfile() {
             <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{user?.loginId} • {user?.role}</p>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+        <div className="grid grid-cols-1 sm:profile-meta-row gap-x-6 gap-y-4 text-sm">
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Enrollment No.</dt>
             <dd className="font-medium" style={{ color: 'var(--text-primary)' }}>{student.enrollmentNo}</dd>
@@ -291,7 +291,7 @@ function CertificateRequestForm({ onSubmit }) {
 
   return (
     <form onSubmit={handleSubmit} className="erp-card-outlined p-4 space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:profile-meta-row gap-4">
         <div className="sm:col-span-1">
           <label htmlFor="cert-type" className="erp-label required">Certificate Type</label>
           <select
