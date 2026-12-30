@@ -88,6 +88,7 @@ export default function Leaves() {
     setDecidingId(id);
     try {
       const { data } = await api.patch(`/leaves/${id}/status`, { status });
+      emitRealtimeChartUpdate("leaveapplication", status, id);
       const nextStatus = String(data?.status || status).toLowerCase();
       setLeaves((prev) =>
         Array.isArray(prev)

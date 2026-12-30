@@ -324,7 +324,23 @@ export default function LibraryOperations() {
     <div className="space-y-4">
       <div className="erp-card p-4 mb-4" data-role-chart="LibraryOperations">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Circulation Trend</p>
-        <ErpTrendChart points={[{ label: "W1", value: 14 }, { label: "W2", value: 21 }, { label: "W3", value: 18 }, { label: "W4", value: 27 }]} strokeColor="var(--warning-text)" />
+        {(() => {
+          const rows = [];
+          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
+          const bucketSize = Math.max(1, Math.ceil(rows.length / 6));
+          const pts = [];
+          for (let i = 0; i < rows.length && pts.length < 6; i += bucketSize) {
+            const slice = rows.slice(i, i + bucketSize);
+            const numeric = slice
+              .map((r) => Number(r?.marksObtained ?? r?.marks ?? r?.score ?? r?.amount ?? NaN))
+              .filter((n) => Number.isFinite(n));
+            const val = numeric.length
+              ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
+              : slice.length;
+            pts.push({ label: `#${i + 1}`, value: val });
+          }
+          return <ErpTrendChart points={pts} />;
+        })()}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

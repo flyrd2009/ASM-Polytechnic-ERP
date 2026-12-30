@@ -60,7 +60,23 @@ export default function StudentList() {
     <div className="max-w-6xl mx-auto p-6 space-y-5">
       <div className="erp-card p-4 mb-4" data-role-chart="StudentList">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
-        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+        {(() => {
+          const rows = Array.isArray(students) ? students : [];
+          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
+          const bucketSize = Math.max(1, Math.ceil(rows.length / 6));
+          const pts = [];
+          for (let i = 0; i < rows.length && pts.length < 6; i += bucketSize) {
+            const slice = rows.slice(i, i + bucketSize);
+            const numeric = slice
+              .map((r) => Number(r?.marksObtained ?? r?.marks ?? r?.score ?? r?.amount ?? NaN))
+              .filter((n) => Number.isFinite(n));
+            const val = numeric.length
+              ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
+              : slice.length;
+            pts.push({ label: `#${i + 1}`, value: val });
+          }
+          return <ErpTrendChart points={pts} />;
+        })()}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

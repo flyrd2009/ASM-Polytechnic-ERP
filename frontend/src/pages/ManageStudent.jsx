@@ -11,10 +11,12 @@ import AvailabilityHint from "../components/AvailabilityHint";
 
 import { ASM_BRANCH_NAMES as BRANCHES } from "../constants/branches";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 const STATUSES = ["active", "on_leave", "graduated", "dropped_out"];
 const DOC_TYPES = ["10th_certificate", "12th_certificate", "transfer_certificate", "id_proof", "photo", "other"];
 
 export default function ManageStudent() {
+  useRealtimeChartSync(["user", "student", "faculty"], load, 30000);
   const [searchQuery, setSearchQuery] = useState("");
   const { studentId } = useParams();
   const { user: currentUser } = useAuth();
@@ -168,7 +170,23 @@ export default function ManageStudent() {
     <div className="p-6 erp-alert erp-alert-danger" role="alert" style={{ color: 'var(--danger-text)' }}>
       <div className="erp-card p-4 mb-4" data-role-chart="ManageStudent">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
-        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+        {(() => {
+          const rows = [];
+          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
+          const bucketSize = Math.max(1, Math.ceil(rows.length / 6));
+          const pts = [];
+          for (let i = 0; i < rows.length && pts.length < 6; i += bucketSize) {
+            const slice = rows.slice(i, i + bucketSize);
+            const numeric = slice
+              .map((r) => Number(r?.marksObtained ?? r?.marks ?? r?.score ?? r?.amount ?? NaN))
+              .filter((n) => Number.isFinite(n));
+            const val = numeric.length
+              ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
+              : slice.length;
+            pts.push({ label: `#${i + 1}`, value: val });
+          }
+          return <ErpTrendChart points={pts} />;
+        })()}
       </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search managestudent..." className="mb-3" />
       <span className="erp-alert-icon">⚠</span>

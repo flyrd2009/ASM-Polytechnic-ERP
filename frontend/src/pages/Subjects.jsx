@@ -6,6 +6,7 @@ import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const BRANCH_OPTIONS = ASM_BRANCHES.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
 const TYPES = ["theory", "practical", "project", "elective"];
@@ -25,6 +26,7 @@ function pillStyle(kind) {
 }
 
 export default function Subjects() {
+  useRealtimeChartSync(["*"], loadData, 30000);
   const { isScopedViewer: __subjScoped } = useRoleScope();
   const [tab, setTab] = useState("subjects"); // subjects | assignments | departments
   const [loading, setLoading] = useState(true);
@@ -298,7 +300,23 @@ export default function Subjects() {
     <div className="space-y-4">
       <div className="erp-card p-4 mb-4" data-role-chart="Subjects">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
-        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+        {(() => {
+          const rows = [];
+          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
+          const bucketSize = Math.max(1, Math.ceil(rows.length / 6));
+          const pts = [];
+          for (let i = 0; i < rows.length && pts.length < 6; i += bucketSize) {
+            const slice = rows.slice(i, i + bucketSize);
+            const numeric = slice
+              .map((r) => Number(r?.marksObtained ?? r?.marks ?? r?.score ?? r?.amount ?? NaN))
+              .filter((n) => Number.isFinite(n));
+            const val = numeric.length
+              ? Math.round(numeric.reduce((a, b) => a + b, 0) / numeric.length)
+              : slice.length;
+            pts.push({ label: `#${i + 1}`, value: val });
+          }
+          return <ErpTrendChart points={pts} />;
+        })()}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

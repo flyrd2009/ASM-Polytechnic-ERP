@@ -4,6 +4,7 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { ErpHeatmapStrip } from "../components/ErpCharts";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const STATUS_BADGES = {
@@ -112,6 +113,7 @@ function AttendancePieChart({ present = 0, absent = 0, leave = 0 }) {
 }
 
 export default function MyAttendance() {
+  useRealtimeChartSync(["attendance"], load, 30000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth() || {};
   const isParent = String(user?.role || "").toLowerCase() === "parent";
