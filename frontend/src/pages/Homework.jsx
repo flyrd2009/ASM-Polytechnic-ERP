@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import SearchFilterBar from "../components/SearchFilterBar";
 import api from "../api/client";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRoleScope } from "../hooks/useRoleScope";
@@ -29,6 +30,7 @@ function normalizeHomework(raw, idx) {
 }
 
 export default function Homework() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user, isScopedViewer, isAdmin, isFaculty, branch: scopedBranch } = useRoleScope();
   const __voRole = String(user?.role || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
@@ -191,6 +193,7 @@ export default function Homework() {
 
   return (
     <div className="space-y-5 w-full max-w-none">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search homework..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Homework &amp; Study Assignments</h1>

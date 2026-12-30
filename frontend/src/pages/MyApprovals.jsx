@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -39,6 +40,7 @@ function statusPillStyle(status) {
 }
 
 export default function MyApprovals() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const role = String(user?.role || "student").toLowerCase();
   const options = ROLE_TYPES[role] || ROLE_TYPES.student;
@@ -106,6 +108,7 @@ export default function MyApprovals() {
 
   return (
     <div className="space-y-4">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search myapprovals..." className="mb-3" />
       <div>
         <h1 className="text-xl sm:text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
           Requests &amp; Approvals

@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -39,6 +40,7 @@ function fmtDateTime(val) {
 }
 
 export default function FinanceSuite() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
@@ -356,6 +358,7 @@ export default function FinanceSuite() {
 
   return (
     <div className="space-y-4">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search financesuite..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

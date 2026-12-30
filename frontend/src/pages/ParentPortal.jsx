@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/client";
@@ -9,6 +10,7 @@ import { mergeStudentRegistrationMeta } from "../components/EnrollStudentForm";
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`).replace(/\/api\/?$/, "");
 
 export default function ParentPortal() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const [children, setChildren] = useState([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -74,6 +76,7 @@ export default function ParentPortal() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search parentportal..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>

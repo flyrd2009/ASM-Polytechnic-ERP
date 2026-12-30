@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect } from "react";
 import { useFeedback } from "../components/FeedbackProvider";
 import { useAuth } from "../context/AuthContext";
@@ -19,6 +20,7 @@ function getCategoryBadge(category) {
 }
 
 export default function Notices() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user, getNotices, createNotice, deleteNotice } = useAuth();
   const { confirmDialog } = useFeedback();
   const [notices, setNotices] = useState([]);
@@ -105,6 +107,7 @@ export default function Notices() {
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search notices..." className="mb-3" />
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>Notices &amp; Circulars</h1>

@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useAutoDraft } from "../hooks/useAutoDraft";
 import { useEffect, useState } from "react";
 import api from "../api/client";
@@ -18,6 +19,7 @@ function roleTag(u) {
 }
 
 export default function Messages() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const [directory, setDirectory] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -128,6 +130,7 @@ export default function Messages() {
 
   return (
     <div className="space-y-6">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search messages..." className="mb-3" />
       <div>
         <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>Messages</h1>
         <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>

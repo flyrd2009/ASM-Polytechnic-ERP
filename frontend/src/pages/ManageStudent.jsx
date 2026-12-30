@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useEffect, useState, useCallback } from "react";
 import { useFeedback } from "../components/FeedbackProvider";
 import { useParams, Link } from "react-router-dom";
@@ -13,6 +14,7 @@ const STATUSES = ["active", "on_leave", "graduated", "dropped_out"];
 const DOC_TYPES = ["10th_certificate", "12th_certificate", "transfer_certificate", "id_proof", "photo", "other"];
 
 export default function ManageStudent() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { studentId } = useParams();
   const { user: currentUser } = useAuth();
   const { confirmDialog } = useFeedback();
@@ -163,6 +165,7 @@ export default function ManageStudent() {
   if (loading) return <div className="p-6" style={{ color: 'var(--text-muted)' }}>Loading...</div>;
   if (error) return (
     <div className="p-6 erp-alert erp-alert-danger" role="alert" style={{ color: 'var(--danger-text)' }}>
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search managestudent..." className="mb-3" />
       <span className="erp-alert-icon">⚠</span>
       <div className="erp-alert-content">
         <div className="erp-alert-message">{error}</div>

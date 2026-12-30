@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback } from "react";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
 import api from "../api/client";
@@ -17,6 +18,7 @@ function todayISO() {
 }
 
 export default function AttendanceMark() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
@@ -76,6 +78,7 @@ export default function AttendanceMark() {
 
   return (
     <div className="max-w-4xl p-6 space-y-6">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search attendancemark..." className="mb-3" />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Mark Attendance</h1>

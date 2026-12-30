@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -45,6 +46,7 @@ function getTodayKey() {
 }
 
 export default function Calendar() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
@@ -215,6 +217,7 @@ export default function Calendar() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search calendar..." className="mb-3" />
       <CalendarAutoImporter academicYear={academicYear} isAdmin={!isAdminDirectorReadOnly && isAdmin} onImported={loadCalendar} />
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">

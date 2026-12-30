@@ -168,6 +168,7 @@ app.use("/api/admin/import", importRoutes);
 
 app.use("/api/enrollment", require("./routes/enrollmentRoutes"));
 app.use("/api/admin", adminRoutes);
+app.use("/api/faculty-hod", require("./routes/facultyHodRoutes"));
 app.use("/api/students", studentRoutes);
 app.use("/api/attendance", enforceAllotmentScope, attendanceRoutes);
 app.use("/api/availability", availabilityRoutes);

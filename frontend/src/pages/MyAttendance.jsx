@@ -1,3 +1,4 @@
+import SearchFilterBar from "../components/SearchFilterBar";
 import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -12,6 +13,7 @@ const STATUS_BADGES = {
 };
 
 export default function MyAttendance() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth() || {};
   const isParent = String(user?.role || "").toLowerCase() === "parent";
   const now = new Date();
@@ -51,6 +53,7 @@ export default function MyAttendance() {
 
   return (
     <div className="w-full max-w-none p-6 space-y-6 my-att-shell">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search myattendance..." className="mb-3" />
       <style data-my-attendance-expanded="true">{`
         .my-att-shell { width: 100%; max-width: none; }
         .my-att-shell .erp-card,

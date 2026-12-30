@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import SearchFilterBar from "../components/SearchFilterBar";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useRoleScope } from "../hooks/useRoleScope";
@@ -43,6 +44,7 @@ function normalizeRow(raw, idx, fallbackExam) {
 }
 
 export default function Results() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { user: authUser } = useAuth();
   const { user: scopedUser, branch: scopedBranch, semester: scopedSemester } = useRoleScope();
   const user = authUser || scopedUser || {};
@@ -66,6 +68,7 @@ export default function Results() {
   const [error, setError] = useState("");
   const [uploadMsg, setUploadMsg] = useState("");
 
+  const [marksheetFile, setMarksheetFile] = useState(null);
   // Upload form state (only used by faculty / HOD for their own branch)
   const [form, setForm] = useState({
     rollNo: "",
@@ -191,8 +194,15 @@ export default function Results() {
       remarks: form.remarks.trim(),
     };
 
+        const isFacultyUpload = role === "faculty";
+    const requestBody = (isFacultyUpload && marksheetFile) ? (() => {
+      const fd = new FormData();
+      Object.entries(payload || {}).forEach(([k, v]) => { if (v !== undefined && v !== null) fd.append(k, v); });
+      fd.append("marksheet", marksheetFile);
+      return fd;
+    })() : payload;
     try {
-      await api.post("/results", payload);
+      await api.post("/results", requestBody);
       setUploadMsg(`${activeLabel} marks saved for ${payload.rollNo || payload.studentName}.`);
       setForm({
         rollNo: "",
@@ -212,6 +222,7 @@ export default function Results() {
 
   return (
     <div className="space-y-5 w-full max-w-none">
+      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search results..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Results — CT-1, CT-2 &amp; Pre-Boards</h1>
@@ -278,6 +289,12 @@ export default function Results() {
 
       {isTeacher && (
         <form onSubmit={handleUpload} className="erp-card p-4 space-y-3">
+          {role === "faculty" && (
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-600">Marksheet Attachment (PDF, JPG, PNG, WebP — max 10 MB)</label>
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setMarksheetFile(e.target.files?.[0] || null)} className="erp-input w-full" />
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">
               Upload {activeLabel} Marks — Branch: {userBranch || "Unassigned"}
@@ -356,7 +373,8 @@ export default function Results() {
               {saving ? "Saving..." : `Save ${activeLabel} Marks`}
             </button>
           </div>
-          {uploadMsg && <div className="text-xs text-emerald-600 font-medium">{uploadMsg}</div>}
+          {uploadMsg && <div className="text-xs text-emerald-600 font-medium">{uploadMsg}
+          {(lastSaved?.marksheetUrl || lastSaved?.marksheet_url) && <a href={lastSaved.marksheetUrl || lastSaved.marksheet_url} target="_blank" rel="noreferrer" className="text-xs underline text-blue-600">View Marksheet</a>}</div>}
         </form>
       )}
 
