@@ -151,27 +151,34 @@ async function enforceLeaveApprovalScope(req, res, next) {
   const applicant = leave.user;
   const appRole = String(applicant?.role || "").toLowerCase();
   const appSubRole = String(applicant?.subRole || "").toLowerCase();
-  if (appRole === "student" || appRole === "parent") {
-    return res.status(403).json({ error: "Student leave requests cannot be approved by HOD or Director." });
+  if (appRole === "parent") {
+    return res.status(403).json({ error: "Parent accounts do not have leave requests to review." });
   }
   if (role === "admin") return next();
   if (role === "director") {
-    if (appRole === "admin") {
-      return res.status(403).json({ error: "Director cannot review Admin leave requests." });
+    if (appRole === "student" || appRole === "admin") {
+      return res.status(403).json({ error: "Director can only review staff leave requests, not student or admin leaves." });
     }
     return next();
   }
   const scope = await getFacultyScope(req.user.sub);
   if (!scope.isHod) {
-    return res.status(403).json({ error: "Only HOD (for branch faculty) or Director (for staff) can review leave requests." });
+    return res.status(403).json({ error: "Only HOD (for branch faculty & students) or Director (for staff) can review leave requests." });
   }
-  if (appRole !== "faculty" || appSubRole === "hod" || appRole === "admin") {
-    return res.status(403).json({ error: "HOD can only review faculty leave requests of their own branch." });
+  if (appRole === "admin" || appSubRole === "hod") {
+    return res.status(403).json({ error: "HOD cannot review Admin or HOD leave requests." });
+  }
+  if (appRole !== "faculty" && appRole !== "student") {
+    return res.status(403).json({ error: "HOD can only review faculty or student leave requests of their own branch." });
   }
   if (scope.hodBranchCode) {
-    const appBranch = applicant?.department || "";
+    let appBranch = applicant?.department || "";
+    if (appRole === "student") {
+      const st = await Student.findOne({ where: { userId: applicant.id }, attributes: ["branch"] });
+      appBranch = st?.branch || appBranch;
+    }
     if (extractBranchShortCode(appBranch) !== scope.hodBranchCode) {
-      return res.status(403).json({ error: `HOD can only review faculty leave requests for branch '${scope.hodBranchCode}'.` });
+      return res.status(403).json({ error: `HOD can only review leave requests for branch '${scope.hodBranchCode}'.` });
     }
   }
   return next();

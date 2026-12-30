@@ -23,10 +23,10 @@ export default function Leaves() {
     if (String(row?.userId || row?.user?.id || "") === String(user?.id || "")) return false;
     const appRole = String(row?.user?.role || "").toLowerCase();
     const appSubRole = String(row?.user?.subRole || "").toLowerCase();
-    if (appRole === "student" || appRole === "parent") return false;
+    if (appRole === "parent") return false;
     if (isAdmin) return true;
-    if (isDirector) return appRole !== "admin";
-    if (isHod) return appRole === "faculty" && appSubRole !== "hod";
+    if (isDirector) return appRole !== "student" && appRole !== "admin";
+    if (isHod) return (appRole === "faculty" || appRole === "student") && appSubRole !== "hod";
     return false;
   }
   const [loading, setLoading] = useState(true);
