@@ -75,7 +75,7 @@ export default function MyProfile() {
     ].filter((f) => f.value !== undefined && f.value !== null && String(f.value).trim() !== "");
 
     return (
-      <div className="max-w-3xl p-6 space-y-6">
+      <div className="w-full p-6 space-y-6">
         <div className="erp-card-elevated p-6">
           <div className="flex items-center gap-4 mb-5">
             <Avatar photoUrl={user?.photoUrl} name={user?.fullName} size="w-20 h-20" text="text-2xl" />
@@ -86,7 +86,7 @@ export default function MyProfile() {
               </p>
             </div>
           </div>
-          <div className="profile-meta-row text-sm">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 text-sm w-full">
             {profileFields.map((field) => (
               <div key={field.label} className="flex flex-col gap-1">
                 <dt className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
@@ -127,7 +127,7 @@ export default function MyProfile() {
   );
 
   return (
-    <div className="max-w-3xl p-6 space-y-6">
+    <div className="w-full p-6 space-y-6">
       {/* Profile Header Card */}
       <div className="erp-card-elevated p-6">
         <div className="flex items-center gap-4 mb-5">
@@ -137,7 +137,7 @@ export default function MyProfile() {
             <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{user?.loginId} • {user?.role}</p>
           </div>
         </div>
-        <div className="profile-meta-row text-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 text-sm w-full">
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Enrollment No.</dt>
             <dd className="font-medium" style={{ color: 'var(--text-primary)' }}>{student.enrollmentNo}</dd>
@@ -291,7 +291,7 @@ function CertificateRequestForm({ onSubmit }) {
 
   return (
     <form onSubmit={handleSubmit} className="erp-card-outlined p-4 space-y-4">
-      <div className="grid grid-cols-1 sm:profile-meta-row gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="sm:col-span-1">
           <label htmlFor="cert-type" className="erp-label required">Certificate Type</label>
           <select

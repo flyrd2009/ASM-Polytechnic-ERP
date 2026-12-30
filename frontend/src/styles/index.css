@@ -1183,19 +1183,23 @@ html.dark #root {
   transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
+
+
 /* Single-row profile metadata strip */
+.profile-page-wrap,
+.profile-page-wrap .erp-card,
+.profile-page-wrap .erp-card-elevated {
+  width: 100%;
+  max-width: 100%;
+}
 .profile-meta-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
   gap: 16px;
   align-items: start;
+  width: 100%;
   overflow-x: auto;
 }
-.profile-meta-item {
+.profile-meta-row > * {
   min-width: 0;
-}
-@media (max-width: 900px) {
-  .profile-meta-row {
-    grid-template-columns: repeat(5, minmax(160px, 1fr));
-  }
 }
