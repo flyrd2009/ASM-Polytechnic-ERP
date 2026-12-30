@@ -144,11 +144,16 @@ export default function MyAttendance() {
       {error && <p className="text-sm" style={{ color: "var(--danger-text)" }}>{error}</p>}
 
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-att-shell">
-          <StatCard label="Present" value={`${stats.presentPercentage}%`} sub={`${stats.present} of ${stats.schoolDays} days`} color="var(--success-text)" />
-          <StatCard label="Absent" value={stats.absent} sub="days" color="var(--danger-text)" />
-          <StatCard label="Leave" value={stats.leave} sub="days" color="var(--warning-text)" />
-          <StatCard label="Holidays" value={stats.holiday} sub="this month" color="var(--text-muted)" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 my-att-shell items-stretch">
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <StatCard label="Present" value={`${stats.presentPercentage}%`} sub={`${stats.present} of ${stats.schoolDays} days`} color="var(--success-text)" />
+            <StatCard label="Absent" value={stats.absent} sub="days" color="var(--danger-text)" />
+            <StatCard label="Leave" value={stats.leave} sub="days" color="var(--warning-text)" />
+            <StatCard label="Holidays" value={stats.holiday} sub="this month" color="var(--text-muted)" />
+          </div>
+          <div className="lg:col-span-4 erp-card px-4 py-3 flex items-center justify-center">
+            <AttendancePieChart present={stats.present} absent={stats.absent} leave={stats.leave} />
+          </div>
         </div>
       )}
 
@@ -186,16 +191,10 @@ export default function MyAttendance() {
 
 function StatCard({ label, value, sub, color }) {
   return (
-    <div className="erp-card p-4 my-att-shell">
-      <style data-my-attendance-expanded="true">{`
-        .my-att-shell { width: 100%; max-width: none; }
-        .my-att-shell .erp-card,
-        .my-att-shell table { width: 100%; max-width: none; }
-        .my-att-shell th, .my-att-shell td { padding: 16px 24px !important; font-size: 15px !important; }
-      `}</style>
-      <p className="text-xs" style={{ color: "var(--text-muted)" }}>{label}</p>
-      <p className="text-4xl xl:text-5xl font-bold" style={{ color }}>{value}</p>
-      <p className="text-xs" style={{ color: "var(--text-muted)" }}>{sub}</p>
+    <div className="erp-card px-4 py-3 flex flex-col justify-between min-h-[88px]">
+      <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>{label}</p>
+      <p className="text-2xl font-bold leading-tight my-0.5" style={{ color }}>{value}</p>
+      <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{sub}</p>
     </div>
   );
 }
