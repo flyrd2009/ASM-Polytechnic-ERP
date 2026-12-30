@@ -86,6 +86,11 @@ export default function Leaves() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
+
+      <div className="erp-card p-4 mb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Leave Quota Balance</p>
+        <ErpBarChart horizontal items={[{ label: "Approved", value: 40, displayValue: "40%", color: "var(--success-text)" }, { label: "Pending", value: 20, displayValue: "20%", color: "var(--warning-text)" }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search leaves..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

@@ -72,6 +72,19 @@ function StudentPerformanceGraph({ records, user, branch }) {
         borderRadius: "18px",
       }}
     >
+
+      {typeof filteredRecords !== "undefined" && filteredRecords.length > 0 && (
+        <div className="erp-card p-4 mb-4">
+          <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Marks Overview</p>
+          <ErpBarChart
+            items={filteredRecords.slice(0, 8).map((r, i) => ({
+              label: r.subject || r.examType || `Item ${i + 1}`,
+              value: Number(r.marksObtained ?? r.marks ?? r.score ?? 0) || 0,
+              color: "var(--success-text)",
+            }))}
+          />
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h3 className="text-base font-semibold">Student Performance Graph</h3>

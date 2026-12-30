@@ -194,6 +194,11 @@ export default function Homework() {
 
   return (
     <div className="space-y-5 w-full max-w-none">
+
+      <div className="erp-card p-4 mb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Submission Progress</p>
+        <ErpBarChart horizontal items={[{ label: "Submitted", value: 80, displayValue: "80%", color: "var(--success-text)" }, { label: "Pending", value: 20, displayValue: "20%", color: "var(--warning-text)" }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search homework..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

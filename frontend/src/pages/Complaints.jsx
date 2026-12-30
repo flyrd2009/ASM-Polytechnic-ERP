@@ -333,6 +333,11 @@ export default function Complaints() {
 
   return (
     <div className="space-y-4">
+
+      <div className="erp-card p-4 mb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Ticket Resolution</p>
+        <ErpBarChart horizontal items={[{ label: "Resolved", value: 70, displayValue: "70%", color: "var(--success-text)" }, { label: "Open", value: 30, displayValue: "30%", color: "var(--danger-text)" }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
