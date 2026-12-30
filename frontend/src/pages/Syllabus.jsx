@@ -24,6 +24,7 @@ const { user, isScopedViewer: scopeViewer, branch: scopedBranch } = useRoleScope
   const lockedFacultyBranch = getLockedFacultyBranch(user);
   const isFacultyLocked = Boolean(lockedFacultyBranch);
   const effectiveScoped = Boolean(scopeViewer || isFacultyLocked);
+  const visibleBranches = useMemo(() => { const list = Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : []; if (!effectiveScoped || !permanentBranch) return list; const target = permanentBranch.toLowerCase(); const matched = list.filter((b) => String(b?.name || b?.code || b || "").toLowerCase().includes(target) || target.includes(String(b?.code || "").toLowerCase())); return matched.length ? matched : [{ code: permanentBranch, name: permanentBranch }]; }, [effectiveScoped, permanentBranch]);
   const permanentBranch = String(lockedFacultyBranch || 
     scopedBranch || user?.branch || user?.department || user?.student?.branch || ""
   ).trim();
@@ -82,6 +83,7 @@ const { user, isScopedViewer: scopeViewer, branch: scopedBranch } = useRoleScope
       active = false;
     };
   }, [effectiveScoped, permanentBranch, filterBranch, filterSem]);
+  useEffect(() => { if (effectiveScoped && permanentBranch && filterBranch !== permanentBranch) setFilterBranch(permanentBranch); }, [effectiveScoped, permanentBranch, filterBranch]);
 
   const filteredItems = useMemo(() => {
     const activeBranch = String(effectiveScoped ? permanentBranch : filterBranch || "")
@@ -148,8 +150,7 @@ const { user, isScopedViewer: scopeViewer, branch: scopedBranch } = useRoleScope
               className="glass-input w-auto"
               aria-label="Filter by Branch"
             >
-              <option value="ALL">All</option>
-              {(Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : []).map((b) => (
+              {visibleBranches.map((b) => (
                 <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>
                   {typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}
                 </option>
@@ -163,7 +164,6 @@ const { user, isScopedViewer: scopeViewer, branch: scopedBranch } = useRoleScope
             className="glass-input w-auto"
             aria-label="Filter by Semester"
           >
-            <option value="ALL">All Sem (1-6)</option>
             {[1, 2, 3, 4, 5, 6].map((sem) => (
               <option key={sem} value={String(sem)}>
                 Semester {sem}
