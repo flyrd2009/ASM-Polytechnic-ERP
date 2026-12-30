@@ -6,7 +6,6 @@ import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 function fmtTime(ts) {
   if (!ts) return "";
@@ -16,13 +15,11 @@ function fmtTime(ts) {
 function roleTag(u) {
   const r = String(u?.role || "").toUpperCase().replace(/_/g, " ");
   const s = u?.subRole ? ` / ${String(u.subRole).toUpperCase()}` : "";
-  const d = u?.department ? ` • ${u.department.split("(")[0].trim()}` : "
-";
+  const d = u?.department ? ` • ${u.department.split("(")[0].trim()}` : "";
   return `${r}${s}${d}`;
 }
 
 export default function Messages() {
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const [directory, setDirectory] = useState([]);

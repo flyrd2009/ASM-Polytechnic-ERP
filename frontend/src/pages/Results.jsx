@@ -4,7 +4,6 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useRoleScope } from "../hooks/useRoleScope";
 import { ErpTrendChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const BTEUP_RESULT_URL = "https://result.bteexam.com/";
 
@@ -41,13 +40,11 @@ function normalizeRow(raw, idx, fallbackExam) {
     obtained: Number.isFinite(obtained) ? obtained : 0,
     maxMarks: Number.isFinite(maxMarks) && maxMarks > 0 ? maxMarks : 30,
     status: String(r.status || (obtained >= maxMarks * 0.4 ? "Pass" : "Needs Review")).trim(),
-    remarks: String(r.remarks |
-| r.note || "").trim(),
+    remarks: String(r.remarks || r.note || "").trim(),
   };
 }
 
 export default function Results() {
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user: authUser } = useAuth();
   const { user: scopedUser, branch: scopedBranch, semester: scopedSemester } = useRoleScope();

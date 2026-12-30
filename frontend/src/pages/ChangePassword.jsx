@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import api from "../api/client";
 import PasswordInput from "../components/PasswordInput";
 import { ErpTrendChart } from "../components/ErpCharts";
@@ -9,8 +9,7 @@ const RULES = [
   { key: "lower", label: "One lowercase letter", test: (p) => /[a-z]/.test(p) },
   { key: "upper", label: "One uppercase letter", test: (p) => /[A-Z]/.test(p) },
   { key: "number", label: "One number", test: (p) => /[0-9]/.test(p) },
-  { key: "special", label: "One special character", test: (p) => /[^A
--Za-z0-9]/.test(p) },
+  { key: "special", label: "One special character", test: (p) => /[^A-Za-z0-9]/.test(p) },
 ];
 
 export default function ChangePassword() {
@@ -110,7 +109,7 @@ export default function ChangePassword() {
           <ul className="text-xs space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
             {RULES.map((r) => (
               <li key={r.key} className="flex items-center gap-2" style={{ color: r.test(newPassword) ? 'var(--success-text)' : 'var(--text-muted)' }}>
-                <span style={{ fontSize: '12px' }}>{r.test(newPassword) ? '✓' : '○'}</span>
+                <span style={{ fontSize: '12px' }}>{r.test(newPassword) ? 'âœ“' : 'â—‹'}</span>
                 {r.label}
               </li>
             ))}

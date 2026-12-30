@@ -9,7 +9,6 @@ import YearBranchSemesterPicker, { parseCategoryLabel } from "../components/Year
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import { ErpTrendChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const DEFAULT_BOOK_TYPES = [
   "FICTION",
@@ -206,15 +205,13 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
             )}
           </div>
         </div>,
-        document.bod
-y
+        document.body
       )}
     </div>
   );
 }
 
 export default function Library() {
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "library";

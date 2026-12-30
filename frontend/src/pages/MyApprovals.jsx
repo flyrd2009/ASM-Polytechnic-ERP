@@ -4,7 +4,6 @@ import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { ErpBarChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const ROLE_TYPES = {
   student: [
@@ -38,12 +37,10 @@ function statusPillStyle(status) {
   const s = String(status || "").toLowerCase();
   if (s === "approved") return { background: "rgba(16, 185, 129, 0.16)", color: "#10b981" };
   if (s === "rejected") return { background: "rgba(239, 68, 68, 0.15)", color: "#ef4444" };
-  return { background: "rgba(245, 158, 11, 0.
-18)", color: "#d97706" };
+  return { background: "rgba(245, 158, 11, 0.18)", color: "#d97706" };
 }
 
 export default function MyApprovals() {
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const role = String(user?.role || "student").toLowerCase();

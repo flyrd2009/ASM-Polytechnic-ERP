@@ -7,7 +7,6 @@ import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import CalendarAutoImporter from "../components/CalendarAutoImporter";
 import { ErpTrendChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`).replace(/\/api\/?$/, "");
 
@@ -44,11 +43,10 @@ function toDateKey(year, monthIndex, day) {
 
 function getTodayKey() {
   const now = new Date();
-  return toDateKey(now.getFullYear(), now
+  return toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
 export default function Calendar() {
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();
