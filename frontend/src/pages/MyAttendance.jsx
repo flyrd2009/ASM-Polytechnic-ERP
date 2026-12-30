@@ -12,6 +12,47 @@ const STATUS_BADGES = {
   holiday: "erp-badge-primary",
 };
 
+
+function AttendancePieChart({ present = 0, absent = 0, leave = 0 }) {
+  const pVal = Math.max(0, Number(present) || 0);
+  const aVal = Math.max(0, Number(absent) || 0);
+  const lVal = Math.max(0, Number(leave) || 0);
+  const total = pVal + aVal + lVal;
+  const r = 34;
+  const c = 2 * Math.PI * r;
+
+  const pFrac = total ? pVal / total : 0;
+  const aFrac = total ? aVal / total : 0;
+  const lFrac = total ? lVal / total : 0;
+
+  const pLen = pFrac * c;
+  const aLen = aFrac * c;
+  const lLen = lFrac * c;
+
+  return (
+    <div className="flex items-center gap-4">
+      <svg width="88" height="88" viewBox="0 0 88 88" className="shrink-0 -rotate-90" role="img" aria-label="Attendance distribution pie chart">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="14" />
+        {total > 0 && (
+          <>
+            <circle cx="44" cy="44" r={r} fill="none" stroke="#16a34a" strokeWidth="14"
+              strokeDasharray={`${pLen} ${c}`} strokeDashoffset={0} />
+            <circle cx="44" cy="44" r={r} fill="none" stroke="#dc2626" strokeWidth="14"
+              strokeDasharray={`${aLen} ${c}`} strokeDashoffset={-pLen} />
+            <circle cx="44" cy="44" r={r} fill="none" stroke="#d97706" strokeWidth="14"
+              strokeDasharray={`${lLen} ${c}`} strokeDashoffset={-(pLen + aLen)} />
+          </>
+        )}
+      </svg>
+      <div className="space-y-1 text-xs">
+        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-green-600" />Present: <strong>{pVal}</strong></div>
+        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600" />Absent: <strong>{aVal}</strong></div>
+        <div className="flex items-center gap-2"><span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-600" />Leave: <strong>{lVal}</strong></div>
+      </div>
+    </div>
+  );
+}
+
 export default function MyAttendance() {
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth() || {};
