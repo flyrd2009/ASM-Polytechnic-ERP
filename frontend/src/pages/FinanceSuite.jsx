@@ -43,10 +43,10 @@ function fmtDateTime(val) {
 }
 
 export default function FinanceSuite() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
+  const lockedFacultyBranch = getLockedFacultyBranch(user);
   const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const role = String(user?.role || "").toLowerCase();
