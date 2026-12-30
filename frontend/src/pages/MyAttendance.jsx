@@ -113,8 +113,8 @@ function AttendancePieChart({ present = 0, absent = 0, leave = 0 }) {
 }
 
 export default function MyAttendance() {
-  useRealtimeChartSync(["attendance"], load, 30000);
-  const [searchQuery, setSearchQuery] = useState("");
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth() || {};
   const isParent = String(user?.role || "").toLowerCase() === "parent";
   const now = new Date();

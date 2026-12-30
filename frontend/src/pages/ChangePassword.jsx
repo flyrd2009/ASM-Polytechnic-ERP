@@ -10,10 +10,11 @@ const RULES = [
   { key: "upper", label: "One uppercase letter", test: (p) => /[A-Z]/.test(p) },
   { key: "number", label: "One number", test: (p) => /[0-9]/.test(p) },
   { key: "special", label: "One special character", test: (p) => /[^A
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);-Za-z0-9]/.test(p) },
+-Za-z0-9]/.test(p) },
 ];
 
 export default function ChangePassword() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");

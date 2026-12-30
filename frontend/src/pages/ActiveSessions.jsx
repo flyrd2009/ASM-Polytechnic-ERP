@@ -3,9 +3,11 @@ import ActiveSessionsCard from "../components/ActiveSessionsCard";
 import ShareAccessCard from "../components/ShareAccessCard";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hoo
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);ks/useRealtimeChartSync";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+ks/useRealtimeChartSync";
 
 export default function ActiveSessions() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   return (
     <div className="space-y-6 max-w-4xl mx-auto">

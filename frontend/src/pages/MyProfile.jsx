@@ -16,8 +16,8 @@ const CERT_TYPES = [
 ];
 
 export default function MyProfile() {
-  useRealtimeChartSync(["*"], load, 30000);
-  const { user } = useAuth();
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const { user } = useAuth();
   const role = String(user?.role || "").toLowerCase();
   const isStudent = role === "student";
 

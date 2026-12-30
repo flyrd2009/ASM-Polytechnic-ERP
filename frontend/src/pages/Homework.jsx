@@ -28,11 +28,12 @@ function normalizeHomework(raw, idx) {
     year: String(h.year ?? h.academicYear ?? "").trim(),
     dueDate: String(h.dueDate || h.due_date || h.date || h.createdAt || "").slice(0, 10),
     attachmentUrl: h.attachmentUrl || h.fileUrl 
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);|| h.attachment || "",
+|| h.attachment || "",
   };
 }
 
 export default function Homework() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user, isScopedViewer, isAdmin, isFaculty, branch: scopedBranch } = useRoleScope();
   const __voRole = String(user?.role || "").toLowerCase();

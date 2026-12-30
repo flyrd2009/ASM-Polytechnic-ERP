@@ -42,11 +42,12 @@ function normalizeRow(raw, idx, fallbackExam) {
     maxMarks: Number.isFinite(maxMarks) && maxMarks > 0 ? maxMarks : 30,
     status: String(r.status || (obtained >= maxMarks * 0.4 ? "Pass" : "Needs Review")).trim(),
     remarks: String(r.remarks |
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);| r.note || "").trim(),
+| r.note || "").trim(),
   };
 }
 
 export default function Results() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user: authUser } = useAuth();
   const { user: scopedUser, branch: scopedBranch, semester: scopedSemester } = useRoleScope();

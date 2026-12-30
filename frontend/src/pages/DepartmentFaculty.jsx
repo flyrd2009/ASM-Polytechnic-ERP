@@ -6,8 +6,8 @@ import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 export default function DepartmentFaculty() {
-  useRealtimeChartSync(["user", "student", "faculty"], load, 30000);
-  const [searchQuery, setSearchQuery] = useState("");
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const [searchQuery, setSearchQuery] = useState("");
   const { user, isHod, isAdmin, branch } = useRoleScope();
   const [faculty, setFaculty] = useState([]);
   const [loading, setLoading] = useState(true);

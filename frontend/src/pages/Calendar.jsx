@@ -45,10 +45,10 @@ function toDateKey(year, monthIndex, day) {
 function getTodayKey() {
   const now = new Date();
   return toDateKey(now.getFullYear(), now
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);.getMonth(), now.getDate());
 }
 
 export default function Calendar() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();

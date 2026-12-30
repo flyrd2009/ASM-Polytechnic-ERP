@@ -26,8 +26,8 @@ function pillStyle(kind) {
 }
 
 export default function Subjects() {
-  useRealtimeChartSync(["*"], loadData, 30000);
-  const { isScopedViewer: __subjScoped } = useRoleScope();
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const { isScopedViewer: __subjScoped } = useRoleScope();
   const [tab, setTab] = useState("subjects"); // subjects | assignments | departments
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);

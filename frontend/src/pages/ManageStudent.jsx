@@ -16,8 +16,8 @@ const STATUSES = ["active", "on_leave", "graduated", "dropped_out"];
 const DOC_TYPES = ["10th_certificate", "12th_certificate", "transfer_certificate", "id_proof", "photo", "other"];
 
 export default function ManageStudent() {
-  useRealtimeChartSync(["user", "student", "faculty"], load, 30000);
-  const [searchQuery, setSearchQuery] = useState("");
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const [searchQuery, setSearchQuery] = useState("");
   const { studentId } = useParams();
   const { user: currentUser } = useAuth();
   const { confirmDialog } = useFeedback();

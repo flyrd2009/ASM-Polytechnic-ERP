@@ -3,9 +3,11 @@ import { useParams } from "react-router-dom";
 import api from "../api/client";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hoo
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);ks/useRealtimeChartSync";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+ks/useRealtimeChartSync";
 
 export default function EnrollmentForm() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { token } = useParams();
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState("");

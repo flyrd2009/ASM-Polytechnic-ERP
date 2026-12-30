@@ -39,10 +39,11 @@ function formatSize(bytes) {
   if (!num) return "";
   if (num < 1024 * 1024) return `${Math.round(num / 1024)} KB`;
   return `${(num / (1024 *
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000); 1024)).toFixed(1)} MB`;
+1024)).toFixed(1)} MB`;
 }
 
 export default function ImageGallery() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "admin";

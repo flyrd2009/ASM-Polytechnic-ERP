@@ -15,11 +15,12 @@ function normalizeSyllabus(raw, idx) {
     branch: String(s.branch || s.department || s.studentBranch || "").trim(),
     semester: String(s.semester ?? s.currentSemester ?? "").trim(),
     fileUrl: s.fileUrl || s.url || s.downlo
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);adUrl || s.path || "",
+adUrl || s.path || "",
   };
 }
 
 export default function Syllabus() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
   const permanentBranch = String(
     scopedBranch || user?.branch || user?.department || user?.student?.branch || ""

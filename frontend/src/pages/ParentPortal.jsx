@@ -10,9 +10,8 @@ import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);).replace(/\/api\/?$/, "");
-
 export default function ParentPortal() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const [children, setChildren] = useState([]);

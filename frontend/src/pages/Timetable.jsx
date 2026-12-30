@@ -40,11 +40,12 @@ function buildEmptyForm() {
     publishStatus: "draft",
     notes: "",
     
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);slots: [emptySlot()],
+slots: [emptySlot()],
   };
 }
 
 export default function Timetable() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [timetables, setTimetables] = useState([]);
   const [canManage, setCanManage] = useState(false);
   const [scope, setScope] = useState("");

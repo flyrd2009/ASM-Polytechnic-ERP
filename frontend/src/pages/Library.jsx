@@ -207,13 +207,14 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
           </div>
         </div>,
         document.bod
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);y
+y
       )}
     </div>
   );
 }
 
 export default function Library() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "library";

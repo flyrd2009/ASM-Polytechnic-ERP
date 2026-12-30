@@ -20,8 +20,8 @@ function todayISO() {
 }
 
 export default function AttendanceMark() {
-  useRealtimeChartSync(["attendance"], load, 30000);
-  const [searchQuery, setSearchQuery] = useState("");
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";

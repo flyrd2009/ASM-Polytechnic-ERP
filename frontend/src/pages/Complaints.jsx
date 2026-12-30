@@ -79,11 +79,12 @@ function emptyForm(categories) {
     studentId: "",
     subject: "",
 
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);    description: "",
+description: "",
   };
 }
 
 export default function Complaints() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const role = String(user?.role || "").toLowerCase();
   const isAdmin = role === "admin";

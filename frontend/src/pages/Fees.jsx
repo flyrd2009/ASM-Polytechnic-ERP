@@ -13,10 +13,11 @@ const STATUS_BADGE = {
   paid: "erp-badge-success",
   partial: "erp-badge-info",
 
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);  pending: "erp-badge-warning",
+pending: "erp-badge-warning",
 };
 
 export default function Fees() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
   const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";

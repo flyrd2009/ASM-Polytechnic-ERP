@@ -67,12 +67,13 @@ function TabLoader() {
         })()}
       </div>
       Lo
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);ading...
+ading...
     </div>
   );
 }
 
 export default function NoticesHub() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth() || {};
   const [searchParams, setSearchParams] = useSearchParams();
 

@@ -19,10 +19,11 @@ const CATEGORIES = [
 function getCategoryBadge(category) {
   const cat = CATEGORIES.find((c) => c.value === category);
   return cat?.
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);badge || "erp-badge-primary";
+badge || "erp-badge-primary";
 }
 
 export default function Notices() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user, getNotices, createNotice, deleteNotice } = useAuth();
   const { confirmDialog } = useFeedback();

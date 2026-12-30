@@ -6,9 +6,11 @@ import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000); "../hooks/useRealtimeChartSync";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+"../hooks/useRealtimeChartSync";
 
 export default function Leaves() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();

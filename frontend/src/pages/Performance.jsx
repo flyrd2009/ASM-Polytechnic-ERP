@@ -154,12 +154,13 @@ function StudentPerformanceGraph({ records, user, branch }) {
           </svg>
         </div>
  
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);     )}
+)}
     </div>
   );
 }
 
 export default function Performance() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
   const isPerfAdminViewOnly = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
   const perfRole = String(user?.role || "").toLowerCase();

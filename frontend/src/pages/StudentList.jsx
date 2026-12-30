@@ -8,9 +8,11 @@ import { mergeStudentRegistrationMeta } from "../components/EnrollStudentForm";
 import Avatar from "../components/Avatar";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);hooks/useRealtimeChartSync";
+import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+hooks/useRealtimeChartSync";
 
 export default function StudentList() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const canEdit = user?.role === "admin";
 

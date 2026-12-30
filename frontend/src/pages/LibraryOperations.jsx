@@ -28,10 +28,10 @@ function pillStyle(status) {
 
 function fmtStatus(s) {
   return String(s || "").
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);replace(/_/g, " ");
 }
 
 export default function LibraryOperations() {
+  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
   const role = String(user?.role || "").toLowerCase();
   const isLibrary = role === "library";
