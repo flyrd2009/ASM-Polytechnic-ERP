@@ -20,11 +20,10 @@ function normalizeSyllabus(raw, idx) {
 }
 
 export default function Syllabus() {
-  const { user } = useAuth();
-const { user, effectiveScoped, branch: scopedBranch } = useRoleScope();
+const { user, isScopedViewer: scopeViewer, branch: scopedBranch } = useRoleScope();
   const lockedFacultyBranch = getLockedFacultyBranch(user);
   const isFacultyLocked = Boolean(lockedFacultyBranch);
-  const effectiveScoped = Boolean(effectiveScoped || isFacultyLocked);
+  const effectiveScoped = Boolean(scopeViewer || isFacultyLocked);
   const permanentBranch = String(lockedFacultyBranch || 
     scopedBranch || user?.branch || user?.department || user?.student?.branch || ""
   ).trim();
