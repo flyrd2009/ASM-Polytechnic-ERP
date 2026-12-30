@@ -40,10 +40,17 @@ const [searchQuery, setSearchQuery] = useState("");
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
+    const effectiveBranch = String(branch || lockedFacultyBranch || "").trim();
+    if (!effectiveBranch) {
+      setRoster([]);
+      setMarks({});
+      setError("");
+      return;
+    }
     setLoading(true);
     setMsg("");
     try {
-      const { data } = await api.get("/attendance/class", { params: { branch, semester, date } });
+      const { data } = await api.get("/attendance/class", { params: { branch: effectiveBranch, semester, date } });
       setRoster(data.roster);
       setMarks(Object.fromEntries(data.roster.map((s) => [s.studentId, s.status || "present"])));
       setError("");
@@ -52,7 +59,7 @@ const [searchQuery, setSearchQuery] = useState("");
     } finally {
       setLoading(false);
     }
-  }, [branch, semester, date]);
+  }, [branch, lockedFacultyBranch, semester, date]);
 
   useEffect(() => {
     load();
