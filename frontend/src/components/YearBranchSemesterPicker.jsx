@@ -119,7 +119,7 @@ export default function YearBranchSemesterPicker({
           </label>
           <select
             value={typeof branch === "string" ? branch : (branch?.shortTab || branch?.code || branch?.name || "")}
-            onChange={(e) = disabled={Boolean(lockedBranch)}> handleBranchChange(e.target.value)}
+            onChange={(e) => handleBranchChange(e.target.value)}
             className="glass-input text-sm w-full"
           >
             <option value="">{includeAllOption ? "All Branches" : "Select Branch"}</option>
