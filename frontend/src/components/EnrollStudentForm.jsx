@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { normalizeId, isValidEnrollmentNo, isValidRollNo } from "../utils/enrollmentValidator";
 import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
@@ -64,24 +65,33 @@ export function mergeStudentRegistrationMeta(student) {
   return matchedMeta ? dbFirstMerge(matchedMeta, student) : student;
 }
 
+function deriveBranchCode(branchName) {
+  const raw = String(branchName || "GEN").toUpperCase();
+  if (raw.includes("CS") || raw.includes("COMPUTER")) return "CS";
+  if (raw.includes("ME") || raw.includes("MECHANICAL")) return "ME";
+  if (raw.includes("EE") || raw.includes("ELECTRICAL")) return "EE";
+  if (raw.includes("EC") || raw.includes("ELECTRONICS")) return "EC";
+  if (raw.includes("CE") || raw.includes("CIVIL")) return "CE";
+  if (raw.includes("IT") || raw.includes("INFORMATION")) return "IT";
+  return raw.match(/\b(CS|ME|EE|EC|CE|IT)\b/)?.[1] || raw.replace(/[^A-Z]/g, "").slice(0, 2) || "GEN";
+}
+
+function swapBranchInStudentId(currentId, nextBranch, fallbackYear, fallbackSerial) {
+  const code = deriveBranchCode(nextBranch);
+  const norm = normalizeId(currentId);
+  const match = norm.match(/^(\d{2}ASM)[A-Z]{2,6}(\d+)$/);
+  if (match) return `${match[1]}${code}${match[2]}`;
+  return generateStudentId(nextBranch, 0, fallbackYear, fallbackSerial);
+}
+
+
+
 export function generateStudentId(branchName, existingCount = 0, batchYearInput = null, rollNoInput = null) {
-  const yearDigits = String(batchYearInput || new Date().getFullYear()).replace(/\D/g, "");
-  const yyyy = yearDigits.length >= 4 ? yearDigits.slice(0, 4) : String(new Date().getFullYear());
-  const raw = String(branchName || "").trim();
-  let branchCode = "GN";
-  if (/computer\s*science|\bcse\b|1695cs|\bcs\b/i.test(raw)) branchCode = "CS";
-  else if (/information\s*tech|1695it|\bit\b/i.test(raw)) branchCode = "IT";
-  else if (/electronics|1695ec|\bece\b|\bec\b/i.test(raw)) branchCode = "EC";
-  else if (/electrical|1695ee|\bee\b/i.test(raw)) branchCode = "EE";
-  else if (/mechanical|1695me|\bme\b/i.test(raw)) branchCode = "ME";
-  else if (/civil|1695ce|\bce\b/i.test(raw)) branchCode = "CE";
-  else {
-    const matched = ASM_BRANCHES.find((b) => b.name === branchName);
-    branchCode = String(matched?.code || "GN").replace(/1695/g, "").replace(/[^A-Z]/gi, "").toUpperCase().slice(0, 4) || "GN";
-  }
-  const rawRoll = String(rollNoInput || existingCount + 1).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const rollPart = /^\d+$/.test(rawRoll) ? rawRoll.padStart(3, "0") : (rawRoll || "001");
-  return `${yyyy}ASM${branchCode}${rollPart}`;
+  const yy = String(batchYearInput ?? new Date().getFullYear()).replace(/\D/g, "").slice(-2).padStart(2, "0");
+  const branchCode = deriveBranchCode(branchName);
+  const rawSerial = String(rollNoInput ?? (existingCount + 1)).replace(/\D/g, "") || "1";
+  const serial = rawSerial.padStart(3, "0");
+  return normalizeId(`${yy}ASM${branchCode}${serial}`);
 }
 
 export default function EnrollStudentForm({
@@ -95,7 +105,7 @@ export default function EnrollStudentForm({
 
   const [form, setForm] = useState(() => {
     const initialBranch = ASM_BRANCHES[0].name;
-    const branchCount = existingStudents.filter((s) => s.branch === initialBranch).length;
+    const branchCount = (existingStudents || []).filter((s) => s.branch === initialBranch).length;
     const initialStudentId = generateStudentId(initialBranch, branchCount);
     return {
       registrationDate: todayStr,
@@ -136,6 +146,7 @@ export default function EnrollStudentForm({
   });
 
   const [photoFile, setPhotoFile] = useState(null);
+  const [studentIdManual, setStudentIdManual] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -158,18 +169,24 @@ export default function EnrollStudentForm({
   if (!isOpen) return null;
 
   function handleBranchChange(newBranch) {
-    const branchCount = existingStudents.filter((s) => s.branch === newBranch).length;
-    const newStudentId = generateStudentId(newBranch, branchCount);
-    setForm((prev) => ({
-      ...prev,
-      branch: newBranch,
-      studentId: newStudentId,
-      parentLoginId: `P-${newStudentId}`,
-    }));
+    const branchCount = (existingStudents || []).filter((s) => s.branch === newBranch).length;
+    const generatedId = generateStudentId(newBranch, branchCount);
+    setForm((prev) => {
+      const nextStudentId = studentIdManual ? prev.studentId : generatedId;
+      const nextParentLoginId = prev.enrollParent && (!prev.parentLoginId || prev.parentLoginId.startsWith("P-"))
+        ? `P-${nextStudentId}`
+        : prev.parentLoginId;
+      return {
+        ...prev,
+        branch: newBranch,
+        studentId: nextStudentId,
+        parentLoginId: nextParentLoginId,
+      };
+    });
   }
 
   function handleRegenerateId() {
-    const branchCount = existingStudents.filter((s) => s.branch === form.branch).length;
+    const branchCount = (existingStudents || []).filter((s) => s.branch === form.branch).length;
     const newStudentId = generateStudentId(form.branch, branchCount);
     setForm((prev) => ({
       ...prev,
@@ -258,7 +275,16 @@ export default function EnrollStudentForm({
     const finalCommAddress = form.sameAsPermanent
       ? form.permanentAddress.trim()
       : form.communicationAddress.trim();
-    const effectiveEnrollmentNo = form.enrollmentNo.trim() || form.studentId;
+    const normStudentId = normalizeId(form.studentId);
+    const effectiveEnrollmentNo = normalizeId(form.enrollmentNo);
+    if (!isValidRollNo(normStudentId)) {
+      setError("Student ID / Login ID must match (YY)ASM(Branch)number, e.g. 26ASMME001.");
+      return;
+    }
+    if (!isValidEnrollmentNo(effectiveEnrollmentNo)) {
+      setError("Enrollment No must match E(YY)(BranchCode)(CollegeCode)(000XX|0000X), e.g. E25169535500025.");
+      return;
+    }
     const batchYearNum = Number(String(form.batch).split("-")[0]) || 2026;
 
     const metaRecord = {
@@ -575,7 +601,7 @@ export default function EnrollStudentForm({
               <div className="lg:col-span-9 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="erp-label">Student ID (Auto-Generated)</label>
+                    <label className="erp-label">Student ID / Login ID</label>
                     <input
                       type="text"
                       value={form.studentId}

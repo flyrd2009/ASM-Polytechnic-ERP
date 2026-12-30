@@ -320,17 +320,7 @@ export default function AdminUsers() {
         >
           Staff / Faculty
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "enrollments"}
-          onClick={() => setActiveTab("enrollments")}
-          className={`erp-tab ${activeTab === "enrollments" ? "active" : ""}`}
-        >
-          Enrollments
-        </button>
-        <button
-          type="button"
+          <button type="button"
           role="tab"
           aria-selected={activeTab === "students"}
           onClick={() => setActiveTab("students")}
