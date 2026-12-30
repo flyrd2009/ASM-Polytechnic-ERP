@@ -224,10 +224,7 @@ export default function Results() {
   return (
     <div className="space-y-5 w-full max-w-none">
 
-      <div className="erp-card p-4 mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Result Trend</p>
-        </div>
-      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search results..." className="mb-3" />
+            <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search results..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Results — CT-1, CT-2 &amp; Pre-Boards</h1>

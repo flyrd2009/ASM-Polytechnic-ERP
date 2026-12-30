@@ -200,10 +200,7 @@ useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:re
   return (
     <div className="space-y-5 w-full max-w-none">
 
-      <div className="erp-card p-4 mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Submission Progress</p>
-        </div>
-      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search homework..." className="mb-3" />
+            <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search homework..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Homework &amp; Study Assignments</h1>

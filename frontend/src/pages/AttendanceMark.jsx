@@ -83,32 +83,7 @@ const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <div className="max-w-4xl p-6 space-y-6">
-      <div className="erp-card p-4 mb-4" data-role-chart="AttendanceMark">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Session Attendance Snapshot</p>
-        {(() => {
-          const rows = Array.isArray(roster) ? roster : [];
-          if (!rows.length) return <p className="text-xs" style={{ color: "var(--text-muted)" }}>Waiting for live records...</p>;
-          const byStatus = rows.reduce((acc, r) => {
-            const k = String(r?.status || r?.state || "active").toLowerCase();
-            acc[k] = (acc[k] || 0) + 1;
-            return acc;
-          }, {});
-          const palette = ["var(--success-text)", "var(--warning-text)", "var(--danger-text)", "var(--text-secondary)"];
-          return (
-            <ErpBarChart
-              horizontal
-              maxValue={Math.max(1, rows.length)}
-              items={Object.entries(byStatus).slice(0, 5).map(([k, v], i) => ({
-                label: k,
-                value: v,
-                displayValue: `${v} / ${rows.length}`,
-                color: palette[i % palette.length],
-              }))}
-            />
-          );
-        })()}
-      </div>
-      <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search attendancemark..." className="mb-3" />
+            <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search attendancemark..." className="mb-3" />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Mark Attendance</h1>

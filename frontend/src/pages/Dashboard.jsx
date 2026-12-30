@@ -398,10 +398,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-5">
 
-      <div className="erp-card p-4 mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Weekly Activity Pulse</p>
-        </div>
-      {/* Row 1: 4 Pastel Glass KPI Cards */}
+            {/* Row 1: 4 Pastel Glass KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {kpiCards.map((card) => (
           <div key={card.label} className={`glass-kpi-card ${card.cls}`}>
