@@ -20,7 +20,7 @@ const REFRESH_COOKIE = "refreshToken";
 const REFRESH_COOKIE_OPTS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 const OTP_TTL_MS = 15 * 60 * 1000;
@@ -417,7 +417,7 @@ const sessionRecord = await Session.create({
   res.cookie(REFRESH_COOKIE, refreshToken, REFRESH_COOKIE_OPTS);
   res.cookie("csrfToken", csrfToken || "", {
     httpOnly: false,
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
@@ -499,7 +499,7 @@ async function refresh(req, res) {
   res.cookie(REFRESH_COOKIE, newRefreshToken, REFRESH_COOKIE_OPTS);
   res.cookie("csrfToken", csrfToken || "", {
     httpOnly: false,
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });

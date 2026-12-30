@@ -25,7 +25,7 @@ router.post("/refresh-csrf", requireAuth, async (req, res) => {
     if (!session) return res.status(401).json({ error: "No active session." });
 
     const newCsrfToken = await issueCsrfToken(session.id);
-    res.cookie("csrfToken", newCsrfToken, { httpOnly: false, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+    res.cookie("csrfToken", newCsrfToken, { httpOnly: false, sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", secure: process.env.NODE_ENV === "production", path: "/" });
     return res.status(200).json({ message: "CSRF token refreshed." });
   } catch (e) {
     return res.status(401).json({ error: "Session expired." });
