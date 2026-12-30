@@ -140,11 +140,7 @@ router.post("/", async (req, res) => {
 
 // PATCH /api/leaves/:id/status — Admin Approve / Reject in real time
 async function enforceLeaveApprovalScope(req, res, next) {
-  if (String(req.user.role || "").toLowerCase() === "admin") return next();
-  const scope = await getFacultyScope(req.user.sub);
-  if (!scope.isHod) {
-    return res.status(403).json({ error: "Only Admin or HOD can review leave requests." });
-  }
+  const role = String(req.user.role || "").toLowerCase();
   const leave = await LeaveApplication.findByPk(req.params.id, {
     include: [{ model: User, as: "user", attributes: ["id", "role", "subRole", "department"] }],
   });
@@ -155,17 +151,27 @@ async function enforceLeaveApprovalScope(req, res, next) {
   const applicant = leave.user;
   const appRole = String(applicant?.role || "").toLowerCase();
   const appSubRole = String(applicant?.subRole || "").toLowerCase();
-  if (appRole === "admin" || appSubRole === "hod") {
-    return res.status(403).json({ error: "Only Admin can review Admin or HOD leave requests." });
+  if (appRole === "student" || appRole === "parent") {
+    return res.status(403).json({ error: "Student leave requests cannot be approved by HOD or Director." });
+  }
+  if (role === "admin") return next();
+  if (role === "director") {
+    if (appRole === "admin") {
+      return res.status(403).json({ error: "Director cannot review Admin leave requests." });
+    }
+    return next();
+  }
+  const scope = await getFacultyScope(req.user.sub);
+  if (!scope.isHod) {
+    return res.status(403).json({ error: "Only HOD (for branch faculty) or Director (for staff) can review leave requests." });
+  }
+  if (appRole !== "faculty" || appSubRole === "hod" || appRole === "admin") {
+    return res.status(403).json({ error: "HOD can only review faculty leave requests of their own branch." });
   }
   if (scope.hodBranchCode) {
-    let appBranch = applicant?.department || "";
-    if (appRole === "student") {
-      const st = await Student.findOne({ where: { userId: applicant.id }, attributes: ["branch"] });
-      appBranch = st?.branch || "";
-    }
+    const appBranch = applicant?.department || "";
     if (extractBranchShortCode(appBranch) !== scope.hodBranchCode) {
-      return res.status(403).json({ error: `HOD can only review leave requests for branch '${scope.hodBranchCode}'.` });
+      return res.status(403).json({ error: `HOD can only review faculty leave requests for branch '${scope.hodBranchCode}'.` });
     }
   }
   return next();

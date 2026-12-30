@@ -10,13 +10,25 @@ export default function Leaves() {
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const __voRole = String(user?.role || "").toLowerCase();
-  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
-  const isAdmin = user?.role === "admin";
-  const isHod = String(user?.role || "").toLowerCase() === "faculty" && String(user?.subRole || "").toLowerCase() === "hod";
-  const canReview = (isAdmin || isHod) && !isAdminDirectorReadOnly;
+  const __voSubRole = String(user?.subRole || "").toLowerCase();
+  const isAdmin = __voRole === "admin";
+  const isDirector = __voRole === "director";
+  const isHod = __voRole === "faculty" && __voSubRole === "hod";
+  const canReview = isAdmin || isDirector || isHod;
   const canApply = ["faculty", "student", "accounts", "library"].includes(user?.role);
 
   const [leaves, setLeaves] = useState([]);
+  function canReviewRow(row) {
+    if (!canReview) return false;
+    if (String(row?.userId || row?.user?.id || "") === String(user?.id || "")) return false;
+    const appRole = String(row?.user?.role || "").toLowerCase();
+    const appSubRole = String(row?.user?.subRole || "").toLowerCase();
+    if (appRole === "student" || appRole === "parent") return false;
+    if (isAdmin) return true;
+    if (isDirector) return appRole !== "admin";
+    if (isHod) return appRole === "faculty" && appSubRole !== "hod";
+    return false;
+  }
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -272,7 +284,7 @@ export default function Leaves() {
                         ) : (
                           <>
 
-                        {canReview && String(l.status || "").toLowerCase() === "pending" ? (
+                        {canReviewRow(l) && String(l.status || "").toLowerCase() === "pending" ? (
                           <>
                             <button
                               type="button"
@@ -292,7 +304,7 @@ export default function Leaves() {
                             </button>
                           </>
                         ) : (
-                          canReview && (
+                          canReviewRow(l) && (
                             <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
                               Locked
                             </span>
