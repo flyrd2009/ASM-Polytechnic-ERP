@@ -12,10 +12,12 @@ import AvailabilityHint from "../components/AvailabilityHint";
 import { ASM_BRANCH_NAMES as BRANCHES } from "../constants/branches";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 const STATUSES = ["active", "on_leave", "graduated", "dropped_out"];
 const DOC_TYPES = ["10th_certificate", "12th_certificate", "transfer_certificate", "id_proof", "photo", "other"];
 
 export default function ManageStudent() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
 const [searchQuery, setSearchQuery] = useState("");
   const { studentId } = useParams();
@@ -305,11 +307,11 @@ const [searchQuery, setSearchQuery] = useState("");
           </label>
           <label className="flex flex-col gap-1">
             <span className="erp-label">Branch</span>
-            <select value={academicForm.branch} onChange={(e) => setAcademicForm({ ...academicForm, branch: e.target.value })}
+            {!lockedFacultyBranch && (<select value={academicForm.branch} onChange={(e) => setAcademicForm({ ...academicForm, branch: e.target.value })}
               className="glass-input">
               <option value="">Select Branch</option>
               {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
-            </select>
+            </select>)}
           </label>
           <label className="flex flex-col gap-1">
             <span className="erp-label">Semester</span>

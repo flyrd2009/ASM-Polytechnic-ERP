@@ -4,8 +4,10 @@ import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 export default function HodRoster() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [data, setData] = useState({ branchCode: "", department: "", faculty: [], students: [] });
   const [tab, setTab] = useState("faculty");

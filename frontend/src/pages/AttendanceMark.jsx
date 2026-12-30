@@ -7,6 +7,7 @@ import { ASM_BRANCH_NAMES as BRANCHES } from "../constants/branches";
 import { useAuth } from "../context/AuthContext";
 import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 
 const STATUSES = [
@@ -20,6 +21,7 @@ function todayISO() {
 }
 
 export default function AttendanceMark() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
 const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();

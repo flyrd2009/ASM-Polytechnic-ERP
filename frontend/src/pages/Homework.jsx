@@ -6,6 +6,7 @@ import { useRoleScope } from "../hooks/useRoleScope";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
 import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 function getErrorMessage(err, fallback) {
   const status = err?.response?.status;
@@ -33,6 +34,7 @@ function normalizeHomework(raw, idx) {
 }
 
 export default function Homework() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user, isScopedViewer, isAdmin, isFaculty, branch: scopedBranch } = useRoleScope();
@@ -236,7 +238,7 @@ export default function Homework() {
             </>
           ) : (
             <>
-              <select
+              {!lockedFacultyBranch && (<select
                 value={filterBranch}
                 onChange={(e) => setFilterBranch(e.target.value)}
                 className="glass-input w-auto"
@@ -246,7 +248,7 @@ export default function Homework() {
                 {(Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : []).map((b) => (
                   <option key={b?.code || b?.name || String(b)} value={b?.name || b?.code || String(b)}>{typeof b === "object" && b !== null ? (b.shortTab || b.name || b.code || "") : String(b)}</option>
                 ))}
-              </select>
+              </select>)}
 
               <select
                 value={filterSem}

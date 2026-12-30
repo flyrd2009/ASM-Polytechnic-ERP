@@ -1,4 +1,6 @@
+import { useAuth } from "../context/AuthContext";
 import { ASM_BRANCHES } from "../constants/branches";
+import { filterBranchesForUser, getLockedFacultyBranch } from "../utils/branchScope";
 
 export const YEAR_OPTIONS = [
   { value: "1st Year", label: "1st Year (Common)", requiresBranch: false, semesters: [1, 2] },
@@ -54,6 +56,8 @@ export default function YearBranchSemesterPicker({
   includeAllOption = false,
   className = "",
 }) {
+  const { user } = useAuth();
+  const lockedBranch = getLockedFacultyBranch(user);
   const requiresBranch = yearRequiresBranch(year);
   const semesters = getSemestersForYear(year);
 
@@ -96,7 +100,7 @@ export default function YearBranchSemesterPicker({
         </label>
         <select
           value={year}
-          onChange={(e) => handleYearChange(e.target.value)}
+          onChange={(e) = disabled={Boolean(lockedBranch)}> handleYearChange(e.target.value)}
           className="glass-input text-sm w-full"
         >
           <option value="">{includeAllOption ? "All Years" : "Select Year"}</option>
@@ -115,7 +119,7 @@ export default function YearBranchSemesterPicker({
           </label>
           <select
             value={typeof branch === "string" ? branch : (branch?.shortTab || branch?.code || branch?.name || "")}
-            onChange={(e) => handleBranchChange(e.target.value)}
+            onChange={(e) = disabled={Boolean(lockedBranch)}> handleBranchChange(e.target.value)}
             className="glass-input text-sm w-full"
           >
             <option value="">{includeAllOption ? "All Branches" : "Select Branch"}</option>
@@ -134,7 +138,7 @@ export default function YearBranchSemesterPicker({
         </label>
         <select
           value={semester}
-          onChange={(e) => handleSemesterChange(e.target.value)}
+          onChange={(e) = disabled={Boolean(lockedBranch)}> handleSemesterChange(e.target.value)}
           disabled={!year}
           className="glass-input text-sm w-full"
         >

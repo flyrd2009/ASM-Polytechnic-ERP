@@ -4,8 +4,10 @@ import api from "../api/client";
 import { useRoleScope } from "../hooks/useRoleScope";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 export default function DepartmentFaculty() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
 const [searchQuery, setSearchQuery] = useState("");
   const { user, isHod, isAdmin, branch } = useRoleScope();

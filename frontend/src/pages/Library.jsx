@@ -9,6 +9,7 @@ import YearBranchSemesterPicker, { parseCategoryLabel } from "../components/Year
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 const DEFAULT_BOOK_TYPES = [
   "FICTION",
@@ -212,6 +213,7 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
 }
 
 export default function Library() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   const { user } = useAuth();
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "library";

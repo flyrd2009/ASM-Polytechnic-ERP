@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 function fmtTime(ts) {
   if (!ts) return "";
@@ -20,6 +21,7 @@ function roleTag(u) {
 }
 
 export default function Messages() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const [directory, setDirectory] = useState([]);

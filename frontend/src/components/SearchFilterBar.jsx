@@ -1,3 +1,5 @@
+import { filterBranchesForUser, getLockedFacultyBranch } from "../utils/branchScope";
+import { useAuth } from "../context/AuthContext";
 ﻿import React from "react";
 
 export default function SearchFilterBar({
@@ -10,6 +12,8 @@ export default function SearchFilterBar({
   lockBranch = false,
   className = "",
 }) {
+  const { user } = useAuth();
+  const lockedBranch = getLockedFacultyBranch(user);
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <div className="relative flex-1 min-w-[200px]">
@@ -42,7 +46,7 @@ export default function SearchFilterBar({
           className="erp-input min-w-[160px]"
         >
           {!lockBranch && <option value="ALL">All Branches</option>}
-          {branches.map((b) => {
+          {filterBranchesForUser(branches, user).map((b) => {
             const label = typeof b === "object" ? (b.shortTab || b.name || b.code) : b;
             return (
               <option key={label} value={label}>

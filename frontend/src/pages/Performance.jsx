@@ -4,6 +4,7 @@ import { useRoleScope } from "../hooks/useRoleScope";
 import { ASM_BRANCHES } from "../constants/branches";
 import { ErpBarChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { getLockedFacultyBranch } from "../utils/branchScope";
 
 function normalizeRecord(raw, idx) {
   const r = raw || {};
@@ -160,6 +161,7 @@ function StudentPerformanceGraph({ records, user, branch }) {
 }
 
 export default function Performance() {
+  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
   const isPerfAdminViewOnly = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
@@ -343,7 +345,7 @@ export default function Performance() {
               placeholder="Search student, enrollment, subject..."
               className="erp-input"
             />
-            <select
+            {!lockedFacultyBranch && (<select
               value={filterBranch}
               onChange={(e) => setFilterBranch(e.target.value)}
               className="erp-input"
@@ -354,7 +356,7 @@ export default function Performance() {
                 const lbl = typeof b === "string" ? b : b.label;
                 return <option key={val} value={val}>{toFullBranchLabel(lbl) || lbl}</option>;
               })}
-            </select>
+            </select>)}
             <select
               value={filterSem}
               onChange={(e) => setFilterSem(e.target.value)}

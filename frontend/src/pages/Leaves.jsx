@@ -120,7 +120,25 @@ export default function Leaves() {
 
       <div className="erp-card p-4 mb-4">
         <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Leave Quota Balance</p>
-        <ErpBarChart horizontal items={[{ label: "Approved", value: 40, displayValue: "40%", color: "var(--success-text)" }, { label: "Pending", value: 20, displayValue: "20%", color: "var(--warning-text)" }]} />
+        {(() => {
+  const list = Array.isArray(leaves) ? leaves : [];
+  const total = list.length;
+  const approved = list.filter((x) => String(x?.status || "").toLowerCase() === "approved").length;
+  const pending = list.filter((x) => String(x?.status || "").toLowerCase() === "pending").length;
+  const rejected = list.filter((x) => String(x?.status || "").toLowerCase() === "rejected").length;
+  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+  return (
+    <ErpBarChart
+      horizontal
+      maxValue={100}
+      items={[
+        { label: "Approved", value: pct(approved), displayValue: `${pct(approved)}% (${approved})`, color: "var(--success-text)" },
+        { label: "Pending", value: pct(pending), displayValue: `${pct(pending)}% (${pending})`, color: "var(--warning-text)" },
+        { label: "Rejected", value: pct(rejected), displayValue: `${pct(rejected)}% (${rejected})`, color: "var(--danger-text)" },
+      ]}
+    />
+  );
+})()}
       </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search leaves..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
