@@ -322,7 +322,7 @@ export default function EnrollStudentForm({
       User: {
         fullName: form.fullName.trim(),
         loginId: form.studentId,
-        email: form.email.trim() || `${form.studentId.toLowerCase()}@asmpolytechnic.edu.in`,
+        email: form.email.trim(),
         phone: form.phone.trim(),
         photoUrl: photoPreview || null,
       },
@@ -332,7 +332,7 @@ export default function EnrollStudentForm({
       // 1. Create Student User + Student Profile
       const userPayload = {
         loginId: form.studentId,
-        email: form.email.trim() || `${form.studentId.toLowerCase()}@asmpolytechnic.edu.in`,
+        email: form.email.trim(),
         fullName: form.fullName.trim(),
         role: "student",
         phone: form.phone.trim(),
@@ -942,7 +942,7 @@ export default function EnrollStudentForm({
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="student@example.com"
+                  placeholder="email@example.com"
                   className="glass-input"
                 />
               </div>
@@ -1079,7 +1079,7 @@ export default function EnrollStudentForm({
                         type="email"
                         value={form.parentEmail}
                         onChange={(e) => setForm({ ...form, parentEmail: e.target.value })}
-                        placeholder="parent@example.com"
+                        placeholder="email@example.com"
                         className="glass-input"
                       />
                     </div>

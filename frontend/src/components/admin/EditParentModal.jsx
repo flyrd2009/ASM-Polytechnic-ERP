@@ -46,7 +46,7 @@ export default function EditParentModal({ parent, onClose, onSaved }) {
             <input required placeholder="Phone" value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="glass-input" />
-            <input type="email" placeholder="Email" value={form.email}
+            <input type="email" placeholder="email@example.com" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="glass-input" />
             <input placeholder="Alternate Phone" value={form.alternatePhone}

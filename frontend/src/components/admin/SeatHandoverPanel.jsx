@@ -143,7 +143,7 @@ export default function SeatHandoverPanel({ onSuccess }) {
                 </select>
               )}
               <input required className="erp-input" placeholder="Incoming Full Name *" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-              <input required type="email" className="erp-input" placeholder="Incoming Real Email *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input required type="email" className="erp-input" placeholder="email@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               <input type="tel" className="erp-input" placeholder="Incoming WhatsApp Mobile" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
               <input className="erp-input" placeholder="Reason (e.g. Resignation)" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
               <input className="erp-input" placeholder="Handover Notes (optional)" value={form.handoverNotes} onChange={(e) => setForm({ ...form, handoverNotes: e.target.value })} />

@@ -68,7 +68,7 @@ export default function CreateParentModal({ onClose, onCreated }) {
               <input required placeholder="Login ID" value={form.loginId}
                 onChange={(e) => setForm({ ...form, loginId: e.target.value })}
                 className="glass-input" />
-              <input type="email" placeholder="Email (optional)" value={form.email}
+              <input type="email" placeholder="email@example.com" value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="glass-input" />
               <input placeholder="Alternate Phone" value={form.alternatePhone}

@@ -61,7 +61,7 @@ export default function EnrollmentForm() {
         </h1>
         {error && <div className="text-sm text-red-600">{error}</div>}
         <input className="erp-input w-full" placeholder="Full Name *" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-        <input className="erp-input w-full" type="email" placeholder="Email Address *" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <input className="erp-input w-full" type="email" placeholder="email@example.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <input className="erp-input w-full" placeholder="Phone / WhatsApp Number *" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
 
         {isStudent ? (

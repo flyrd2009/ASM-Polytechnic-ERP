@@ -52,7 +52,7 @@ export default function CreateUserModal({ onClose, onCreated }) {
               onChange={(e) => setForm({ ...form, loginId: e.target.value })}
               className="glass-input" />
             <AvailabilityHint field="loginId" value={form.loginId} onResult={mark("loginId")} />
-            <input required type="email" placeholder="Email" value={form.email}
+            <input required type="email" placeholder="email@example.com" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="glass-input" />
             <AvailabilityHint field="email" value={form.email} onResult={mark("email")} />

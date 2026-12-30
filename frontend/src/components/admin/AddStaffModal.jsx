@@ -432,7 +432,7 @@ export default function AddStaffModal({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@bsacet.org"
+                    placeholder="email@example.com"
                     className="glass-input"
                     required
                   />

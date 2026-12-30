@@ -336,7 +336,7 @@ export default function BulkStudentOperations() {
                       <td><input value={row.enrollmentNo} onChange={(e) => updateCreateRow(i, "enrollmentNo", e.target.value)} placeholder="2024CE001" className="glass-input text-xs" /></td>
                       <td><input value={row.fullName} onChange={(e) => updateCreateRow(i, "fullName", e.target.value)} placeholder="Student Name" className="glass-input text-xs" /></td>
                       <td><input value={row.loginId} onChange={(e) => updateCreateRow(i, "loginId", e.target.value)} placeholder="Auto: enrollmentNo" className="glass-input text-xs" /></td>
-                      <td><input type="email" value={row.email} onChange={(e) => updateCreateRow(i, "email", e.target.value)} placeholder="student@email.com" className="glass-input text-xs" /></td>
+                      <td><input type="email" value={row.email} onChange={(e) => updateCreateRow(i, "email", e.target.value)} placeholder="email@example.com" className="glass-input text-xs" /></td>
                       <td><input value={row.phone} onChange={(e) => updateCreateRow(i, "phone", e.target.value)} placeholder="9876543210" className="glass-input text-xs" /></td>
                       <td>
                         <select value={row.branch} onChange={(e) => updateCreateRow(i, "branch", e.target.value)} className="glass-input text-xs">
