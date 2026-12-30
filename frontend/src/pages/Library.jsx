@@ -212,8 +212,8 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
 }
 
 export default function Library() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
-  const { user } = useAuth();
+const { user } = useAuth();
+  const lockedFacultyBranch = getLockedFacultyBranch(user);
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "library";
   const manageFormRef = useRef(null);

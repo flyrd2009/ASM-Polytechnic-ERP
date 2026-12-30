@@ -161,8 +161,8 @@ function StudentPerformanceGraph({ records, user, branch }) {
 }
 
 export default function Performance() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+  const lockedFacultyBranch = null;
+useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
   const isPerfAdminViewOnly = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
   const perfRole = String(user?.role || "").toLowerCase();

@@ -34,8 +34,8 @@ function normalizeHomework(raw, idx) {
 }
 
 export default function Homework() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
-  useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
+  const lockedFacultyBranch = null;
+useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const [searchQuery, setSearchQuery] = useState("");
   const { user, isScopedViewer, isAdmin, isFaculty, branch: scopedBranch } = useRoleScope();
   const __voRole = String(user?.role || "").toLowerCase();
