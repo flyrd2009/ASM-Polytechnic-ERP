@@ -3,9 +3,7 @@ import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpBarChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from ".
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
-./hooks/useRealtimeChartSync";
 
 export default function HodRoster() {
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);

@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/client";
 import { ErpTrendChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from "../hoo
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
-ks/useRealtimeChartSync";
 
 export default function EnrollmentForm() {
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);

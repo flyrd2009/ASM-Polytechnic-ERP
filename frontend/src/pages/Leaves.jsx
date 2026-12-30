@@ -5,9 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { ErpBarChart } from "../components/ErpCharts";
-import { useRealtimeChartSync } from
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
-"../hooks/useRealtimeChartSync";
 
 export default function Leaves() {
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
