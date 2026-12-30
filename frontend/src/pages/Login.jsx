@@ -95,14 +95,14 @@ export default function Login() {
             <form onSubmit={handleSubmit} className='space-y-6' noValidate>
               <div>
                 <label htmlFor='userId' className='block text-sm font-medium mb-1.5' style={{ color: 'var(--text-secondary)' }}>
-                  Email ID / Enrollment No. / Employee ID
+                  Email ID / Enrollment No. / Login ID
                 </label>
                 <AuthInput
                   id='userId'
                   type='text'
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  placeholder='Enter Email ID, Enrollment No., or Employee ID'
+                  placeholder='Enter Email ID, Enrollment No., or Login ID'
                   required
                   autoComplete='username'
                   disabled={loading}

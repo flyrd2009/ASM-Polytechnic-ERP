@@ -30,7 +30,7 @@ async function findUserByAnyIdentifier(rawIdentifier) {
   if (!cleanId) return null;
   const lowerId = cleanId.toLowerCase();
 
-  // 1. Match User ID / Employee ID / Student ID (login_id) or Email (case-insensitive)
+  // 1. Match User ID / Login ID / Student ID (login_id) or Email (case-insensitive)
   let user = await User.findOne({
     where: {
       [Op.or]: [
@@ -160,7 +160,7 @@ function deliverOtp({ user, users, channel = "both", otp, purpose, emailSubject 
   return { delivered: true, emailCount: emails.length, whatsappCount: phones.length };
 }
 
-// Login with User ID / Enrollment No / Employee ID / Email + password
+// Login with User ID / Enrollment No / Login ID / Email + password
 async function login(req, res) {
   const { identifier, password } = req.body;
   const ip = req.ip;
@@ -168,7 +168,7 @@ async function login(req, res) {
 
   const cleanId = String(identifier || "").trim();
   if (!cleanId || !password) {
-    return res.status(400).json({ error: "User ID / Enrollment / Employee ID and password are required." });
+    return res.status(400).json({ error: "User ID / Enrollment / Login ID and password are required." });
   }
 
   const user = await findUserByAnyIdentifier(cleanId);

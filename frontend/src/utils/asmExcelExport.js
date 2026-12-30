@@ -209,7 +209,7 @@ export function exportBranchWiseTeachersExcel(teachers = [], selectedDepartment 
   grouped.forEach((deptTeachers, deptName) => {
     const rows = deptTeachers.map((t, idx) => [
       idx + 1,
-      t.loginId || t.employeeId || "—",
+      t.loginId || t.loginId || "—",
       t.fullName || "—",
       deptName,
       t.designation || "Lecturer",

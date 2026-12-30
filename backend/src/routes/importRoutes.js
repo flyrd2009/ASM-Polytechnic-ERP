@@ -84,9 +84,9 @@ router.post("/staff", async (req, res) => {
     const address = String(row?.address || "").trim() || null;
 
     const issues = [];
-    if (!loginId) issues.push("Missing Employee ID");
-    else if (existingLoginIds.has(loginId.toLowerCase())) issues.push("Duplicate Employee ID in DB");
-    else if (seenIds.has(loginId.toLowerCase())) issues.push("Duplicate Employee ID in file");
+    if (!loginId) issues.push("Missing Login ID");
+    else if (existingLoginIds.has(loginId.toLowerCase())) issues.push("Duplicate Login ID in DB");
+    else if (seenIds.has(loginId.toLowerCase())) issues.push("Duplicate Login ID in file");
 
     if (!fullName) issues.push("Missing Full Name");
     if (!role || !ALLOWED_STAFF_ROLES.has(role)) issues.push("Invalid Role (use faculty/accounts/library/admin)");
@@ -171,7 +171,7 @@ router.post("/staff", async (req, res) => {
         { transaction: t }
       );
       outcomes.push({
-        "Employee ID": p.loginId,
+        "Login ID": p.loginId,
         "Full Name": p.fullName,
         Role: p.role,
         Email: p.email,
@@ -185,7 +185,7 @@ router.post("/staff", async (req, res) => {
 
   for (const bad of invalidRows) {
     outcomes.push({
-      "Employee ID": bad.loginId || "",
+      "Login ID": bad.loginId || "",
       "Full Name": bad.fullName || "",
       Role: bad.role || "",
       Email: bad.email || "",

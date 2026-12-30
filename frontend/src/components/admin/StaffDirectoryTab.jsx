@@ -89,7 +89,7 @@ export default function StaffDirectoryTab({
   function handleExportExcel() {
     if (filtered.length === 0) return;
     const rows = filtered.map((s) => ({
-      "Employee ID": s.loginId || "",
+      "Login ID": s.loginId || "",
       "Full Name": s.fullName || "",
       Role: s.role || "",
       Designation: s.designation || "",
@@ -137,7 +137,7 @@ export default function StaffDirectoryTab({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search Employee ID, name, dept, email..."
+            placeholder="Search Login ID, name, dept, email..."
             className="glass-input flex-1 min-w-[200px]"
           />
           <select
@@ -193,7 +193,7 @@ export default function StaffDirectoryTab({
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Employee ID</th>
+                <th>Login ID</th>
                 <th>Role</th>
                 <th>Dept / Designation</th>
                 <th>Contact</th>

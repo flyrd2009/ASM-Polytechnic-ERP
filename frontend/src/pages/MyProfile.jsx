@@ -69,7 +69,7 @@ const { user } = useAuth();
       { label: "Login ID", value: user?.loginId },
       { label: "Role", value: role ? role.replace(/_/g, " ") : "", capitalize: true },
       { label: "Sub-Role", value: user?.subRole ? String(user.subRole).replace(/_/g, " ") : "", capitalize: true },
-      { label: "Employee ID", value: user?.employeeId },
+      { label: "Login ID", value: user?.loginId },
       { label: "Email", value: user?.email },
       { label: "Phone", value: user?.phone },
       { label: "Department", value: user?.department },

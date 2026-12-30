@@ -79,7 +79,7 @@ export default function ImportStaffModal({ isOpen = true, onClose, onImported })
   function handleDownloadTemplate() {
     const sample = [
       {
-        "Employee ID": "EMP26-1695CS-001",
+        "Login ID": "EMP26-1695CS-001",
         "Full Name": "Sandeep Tiwari",
         Role: "faculty",
         Designation: "Head of Department",
@@ -210,7 +210,7 @@ export default function ImportStaffModal({ isOpen = true, onClose, onImported })
                   <thead>
                     <tr>
                       <th>Row</th>
-                      <th>Employee ID</th>
+                      <th>Login ID</th>
                       <th>Name</th>
                       <th>Role</th>
                       <th>Email</th>
@@ -252,7 +252,7 @@ export default function ImportStaffModal({ isOpen = true, onClose, onImported })
                 <table className="erp-table">
                   <thead>
                     <tr>
-                      <th>Employee ID</th>
+                      <th>Login ID</th>
                       <th>Name</th>
                       <th>Role</th>
                       <th>Status</th>
@@ -262,7 +262,7 @@ export default function ImportStaffModal({ isOpen = true, onClose, onImported })
                   <tbody>
                     {report.outcomes.map((o, idx) => (
                       <tr key={idx}>
-                        <td className="font-mono text-xs">{o["Employee ID"]}</td>
+                        <td className="font-mono text-xs">{o["Login ID"]}</td>
                         <td className="text-xs">{o["Full Name"]}</td>
                         <td className="text-xs capitalize">{o.Role}</td>
                         <td>

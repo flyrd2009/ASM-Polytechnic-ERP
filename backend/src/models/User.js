@@ -11,7 +11,7 @@ const User = sequelize.define("User", {
     primaryKey: true,
   },
   loginId: {
-    // Enrollment No. for students, Employee ID for staff, username for admin
+    // Enrollment No. for students, Login ID for staff, username for admin
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,

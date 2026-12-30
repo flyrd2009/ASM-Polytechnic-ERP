@@ -60,7 +60,7 @@ export function mergeStaffMeta(user) {
   return user;
 }
 
-export function generateEmployeeId(role, department, existingCount = 0) {
+export function generateLoginId(role, department, existingCount = 0) {
   const year = String(new Date().getFullYear()).slice(-2);
   let code = "1695GN";
   if (role === "accounts") {
@@ -85,8 +85,8 @@ export default function AddStaffModal({
 
   const [role, setRole] = useState("faculty");
   const [department, setDepartment] = useState(STAFF_DEPARTMENTS[0] || "Administration");
-  const [employeeId, setEmployeeId] = useState(() =>
-    generateEmployeeId("faculty", STAFF_DEPARTMENTS[0], existingUsers.length)
+  const [loginId, setLoginId] = useState(() =>
+    generateLoginId("faculty", STAFF_DEPARTMENTS[0], existingUsers.length)
   );
   const [fullName, setFullName] = useState("");
   const [designation, setDesignation] = useState("Lecturer");
@@ -134,21 +134,21 @@ export default function AddStaffModal({
         : "Lecturer"
     );
     const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === nextRole).length;
-    setEmployeeId(generateEmployeeId(nextRole, nextDept, roleCount));
+    setLoginId(generateLoginId(nextRole, nextDept, roleCount));
   }
 
   function handleDepartmentChange(nextDept) {
     setDepartment(nextDept);
     if (role === "faculty") {
       const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === role).length;
-      setEmployeeId(generateEmployeeId(role, nextDept, roleCount));
+      setLoginId(generateLoginId(role, nextDept, roleCount));
     }
   }
 
   function handleRegenerateId() {
     const rand = Math.floor(10 + Math.random() * 89);
-    const base = generateEmployeeId(role, department, existingUsers.length);
-    setEmployeeId(`${base}${rand}`);
+    const base = generateLoginId(role, department, existingUsers.length);
+    setLoginId(`${base}${rand}`);
   }
 
   function resetForAnother() {
@@ -160,12 +160,12 @@ export default function AddStaffModal({
     setQualification("");
     setAddress("");
     setError("");
-    setEmployeeId(generateEmployeeId(role, department, existingUsers.length + 1));
+    setLoginId(generateLoginId(role, department, existingUsers.length + 1));
   }
 
   async function handleCopyCredentials() {
     if (!createdInfo) return;
-    const text = `ASM Polytechnic ERP Login\nEmployee ID: ${createdInfo.loginId}\nEmail: ${createdInfo.email}\nRole: ${createdInfo.role}${createdInfo.tempPassword ? `\nTemp Password: ${createdInfo.tempPassword}` : ""}`;
+    const text = `ASM Polytechnic ERP Login\nLogin ID: ${createdInfo.loginId}\nEmail: ${createdInfo.email}\nRole: ${createdInfo.role}${createdInfo.tempPassword ? `\nTemp Password: ${createdInfo.tempPassword}` : ""}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -179,13 +179,13 @@ export default function AddStaffModal({
     e.preventDefault();
     setError("");
 
-    const cleanId = employeeId.trim();
+    const cleanId = loginId.trim();
     const cleanName = fullName.trim();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = phone.replace(/\D/g, "");
 
     if (!cleanId || !cleanName || !cleanEmail) {
-      setError("Employee ID, Full Name, and Email are required.");
+      setError("Login ID, Full Name, and Email are required.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -270,7 +270,7 @@ export default function AddStaffModal({
           <div>
             <h3 className="erp-modal-title">Add Staff / Faculty</h3>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-              Create Faculty, Accounts, Library, or Admin portal account using Employee ID
+              Create Faculty, Accounts, Library, or Admin portal account using Login ID
             </p>
           </div>
           <button
@@ -298,7 +298,7 @@ export default function AddStaffModal({
                 style={{ borderColor: "var(--glass-surface-border)" }}
               >
                 <div className="flex justify-between gap-2">
-                  <span style={{ color: "var(--text-muted)" }}>Employee ID (Login ID):</span>
+                  <span style={{ color: "var(--text-muted)" }}>Login ID (Login ID):</span>
                   <span className="font-mono font-semibold">{createdInfo.loginId}</span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -393,11 +393,11 @@ export default function AddStaffModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="erp-label">Employee ID (Login ID) *</label>
+                  <label className="erp-label">Login ID (Login ID) *</label>
                   <div className="flex gap-2">
                     <input
-                      value={employeeId}
-                      onChange={(e) => setEmployeeId(e.target.value)}
+                      value={loginId}
+                      onChange={(e) => setLoginId(e.target.value)}
                       placeholder="e.g., EMP26-1695CS-001"
                       className="glass-input font-mono flex-1"
                       required
@@ -406,7 +406,7 @@ export default function AddStaffModal({
                       type="button"
                       onClick={handleRegenerateId}
                       className="erp-btn erp-btn-secondary erp-btn-sm shrink-0"
-                      title="Generate new Employee ID"
+                      title="Generate new Login ID"
                     >
                       Auto
                     </button>
