@@ -9,7 +9,6 @@ import StudentDetailsModal from "../components/StudentDetailsModal";
 import Avatar from "../components/Avatar";
 import { GlassAreaChart, GlassBarChart, GlassDonutChart } from "../components/GlassCharts";
 import { Icon } from "../components/GlassIcons";
-import BteupLoginCard from "../components/BteupLoginCard";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -397,7 +396,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <BteupLoginCard />
       {/* Row 1: 4 Pastel Glass KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {kpiCards.map((card) => (
