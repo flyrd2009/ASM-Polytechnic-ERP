@@ -160,8 +160,6 @@ export default function Performance() {
   const [filterSem, setFilterSem] = useState("ALL");
   const [filterSubject, setFilterSubject] = useState("ALL");
   const [filterExamType, setFilterExamType] = useState("ALL");
-  const [filterStatus, setFilterStatus] = useState("ALL");
-
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -256,10 +254,9 @@ export default function Performance() {
         }
       }
       if (filterExamType !== "ALL" && r.examType !== filterExamType) return false;
-      if (filterStatus !== "ALL" && r.status !== filterStatus) return false;
       return true;
     });
-  }, [records, isScopedViewer, filterSubject, filterBranch, filterSem, search, filterExamType, filterStatus]);
+  }, [records, isScopedViewer, filterSubject, filterBranch, filterSem, search, filterExamType]);
 
   const summary = useMemo(() => {
     const total = filteredRecords.length;
@@ -369,16 +366,7 @@ export default function Performance() {
           ))}
         </select>
 
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="erp-input"
-        >
-          <option value="ALL">All Status</option>
-          <option value="Published">Published</option>
-          <option value="Draft">Draft</option>
-        </select>
-      </div>
+</div>
 
       {error && (
         <div className="erp-card p-4 text-sm text-red-600 border border-red-200">{error}</div>
