@@ -81,7 +81,7 @@ export default function CreateUserModal({ onClose, onCreated }) {
                     <select value={profile.branch} onChange={(e) => setProfile({ ...profile, branch: e.target.value })}
                       className="glass-input">
                       <option value="">Select Branch</option>
-                      {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+                      {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
                     </select>
                     <div className="flex gap-2">
                       <input required type="number" placeholder="Batch year" value={profile.batchYear}

@@ -282,7 +282,7 @@ export default function ManageStudent() {
             <select value={academicForm.branch} onChange={(e) => setAcademicForm({ ...academicForm, branch: e.target.value })}
               className="glass-input">
               <option value="">Select Branch</option>
-              {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+              {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">

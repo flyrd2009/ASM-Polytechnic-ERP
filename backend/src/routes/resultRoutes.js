@@ -255,6 +255,15 @@ async function getUserBranch(reqUser) {
 router.use(requireAuth);
 
 // GET /api/results — Admin & Faculty see all; Student & Parent see only published own/child results
+
+function rejectAdminDirectorWrite(req, res, next) {
+  const role = String(req.user?.role || "").toLowerCase();
+  if (role === "admin" || role === "director") {
+    return res.status(403).json({ error: "This resource is view-only for Admin/Director." });
+  }
+  return next();
+}
+
 router.get("/", requireRole("admin", "faculty", "student", "parent", "director"), async (req, res) => {
   const role = String(req.user.role || "").toLowerCase();
   const { branch, semester, academicSession, resultStatus, publishStatus, search } = req.query;
@@ -338,7 +347,7 @@ router.get("/", requireRole("admin", "faculty", "student", "parent", "director")
 });
 
 // POST /api/results — Admin & Faculty only
-router.post("/", requireRole("faculty"), handleUpload, async (req, res) => {
+router.post("/", rejectAdminDirectorWrite, rejectAdminDirectorWrite, requireRole("faculty"), handleUpload, async (req, res) => {
   const enrollmentNo = String(req.body?.enrollmentNo || "").trim();
   const rollNo = String(req.body?.rollNo || "").trim();
   const studentName = String(req.body?.studentName || "").trim();
@@ -457,7 +466,7 @@ router.post("/", requireRole("faculty"), handleUpload, async (req, res) => {
 });
 
 // PATCH /api/results/:id/publish — Admin & Faculty toggle published/draft
-router.patch("/:id/publish", requireRole("faculty"), async (req, res) => {
+router.patch("/:id/publish", rejectAdminDirectorWrite, rejectAdminDirectorWrite, requireRole("faculty"), async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     return res.status(404).json({ error: "Result record not found." });
@@ -481,7 +490,7 @@ router.patch("/:id/publish", requireRole("faculty"), async (req, res) => {
 });
 
 // PATCH /api/results/:id — Admin & Faculty only
-router.patch("/:id", requireRole("faculty"), handleUpload, async (req, res) => {
+router.patch("/:id", rejectAdminDirectorWrite, rejectAdminDirectorWrite, requireRole("faculty"), handleUpload, async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     removeUploadedFile(req.file?.path);
@@ -629,7 +638,7 @@ router.patch("/:id", requireRole("faculty"), handleUpload, async (req, res) => {
 });
 
 // DELETE /api/results/:id — Admin & Faculty only
-router.delete("/:id", requireRole("faculty"), async (req, res) => {
+router.delete("/:id", rejectAdminDirectorWrite, rejectAdminDirectorWrite, requireRole("faculty"), async (req, res) => {
   const record = await ResultRecord.findByPk(req.params.id);
   if (!record) {
     return res.status(404).json({ error: "Result record not found." });

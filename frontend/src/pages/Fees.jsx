@@ -15,8 +15,10 @@ const STATUS_BADGE = {
 
 export default function Fees() {
   const { user } = useAuth();
+  const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const { toast, confirmDialog } = useFeedback();
-  const canWrite = ["admin", "accounts"].includes(String(user?.role || "").toLowerCase());
+  const canWrite = (["admin", "accounts"].includes(String(user?.role || "").toLowerCase())) && !isAdminDirectorReadOnly;
   const isParent = String(user?.role || "").toLowerCase() === "parent";
   const [payOpen, setPayOpen] = useState(false);
   const [selectedFeeRow, setSelectedFeeRow] = useState(null);
@@ -212,12 +214,14 @@ export default function Fees() {
       {error && (
         <div className="erp-alert erp-alert-danger" role="alert">
           <span>!</span>
-          <div>{error}</div>
+          {!isAdminDirectorReadOnly && (
+<div>{error}</div>
+)}
         </div>
       )}
 
-      {canWrite && (
-        <form onSubmit={handleRecord} className="erp-card p-5 space-y-4">
+      {canWrite && !isAdminDirectorReadOnly && (
+<form onSubmit={handleRecord} className="erp-card p-5 space-y-4">
           <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: "var(--brand-primary)" }}>
             + Record Fee Entry / Payment
           </h2>
@@ -273,9 +277,9 @@ export default function Fees() {
                 <option value="pending">Pending Due</option>
               </select>
             </div>
-            <button type="submit" disabled={submitting} className="erp-btn erp-btn-primary w-full">
+            {!isAdminDirectorReadOnly && <button type="submit" disabled={submitting} className="erp-btn erp-btn-primary w-full">
               {submitting ? "Saving..." : "Save Fee Entry"}
-            </button>
+            </button>}
           </div>
         </form>
       )}

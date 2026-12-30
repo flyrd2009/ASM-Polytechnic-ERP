@@ -46,6 +46,8 @@ function getTodayKey() {
 
 export default function Calendar() {
   const { user } = useAuth();
+  const __voRole = String(user?.role || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const { confirmDialog, toast } = useFeedback();
   const isAdmin = String(user?.role || "").toLowerCase() === "admin";
   const fileInputRef = useRef(null);
@@ -213,7 +215,7 @@ export default function Calendar() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
-      <CalendarAutoImporter academicYear={academicYear} isAdmin={isAdmin} onImported={loadCalendar} />
+      <CalendarAutoImporter academicYear={academicYear} isAdmin={!isAdminDirectorReadOnly && isAdmin} onImported={loadCalendar} />
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -248,12 +250,14 @@ export default function Calendar() {
       {error && (
         <div className="erp-alert erp-alert-danger" role="alert">
           <span>!</span>
-          <div>{error}</div>
+          {!isAdminDirectorReadOnly && (
+<div>{error}</div>
+)}
         </div>
       )}
 
       {/* Admin Only: Add Event / Upload Official Calendar */}
-      {isAdmin && (
+      {!isAdminDirectorReadOnly && isAdmin && (
         <form onSubmit={handleSubmit} className="erp-card p-5 space-y-4">
           <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: "var(--brand-primary)" }}>
             + Add Calendar Event / Upload Official Calendar
@@ -384,7 +388,7 @@ export default function Calendar() {
                   >
                     Open
                   </a>
-                  {isAdmin && (
+                  {!isAdminDirectorReadOnly && isAdmin && (
                     <button
                       type="button"
                       onClick={() => handleDelete(doc)}
@@ -518,7 +522,7 @@ export default function Calendar() {
                         {"\uD83D\uDCCE"} {ev.fileName || "View File"}
                       </a>
                     )}
-                    {isAdmin && (
+                    {!isAdminDirectorReadOnly && isAdmin && (
                       <button
                         type="button"
                         onClick={() => handleDelete(ev)}
@@ -558,13 +562,13 @@ export default function Calendar() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="erp-table-empty">
+                  <td colSpan={!isAdminDirectorReadOnly && isAdmin ? 6 : 5} className="erp-table-empty">
                     Loading calendar...
                   </td>
                 </tr>
               ) : filteredEvents.length === 0 ? (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="erp-table-empty">
+                  <td colSpan={!isAdminDirectorReadOnly && isAdmin ? 6 : 5} className="erp-table-empty">
                     No calendar entries published yet.
                   </td>
                 </tr>
@@ -606,7 +610,7 @@ export default function Calendar() {
                         <span className="text-xs" style={{ color: "var(--text-muted)" }}>-</span>
                       )}
                     </td>
-                    {isAdmin && (
+                    {!isAdminDirectorReadOnly && isAdmin && (
                       <td>
                         <button
                           type="button"

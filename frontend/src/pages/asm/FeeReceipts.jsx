@@ -8,6 +8,8 @@ import ASMPageTemplate, { ASMCard, ASMTable, ASMBadge, ASMEmptyState, ASMStatCar
  */
 export default function ASMFeeReceipts() {
   const { user } = useAuth();
+  const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const [receipts, setReceipts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [yearFilter, setYearFilter] = useState('2024');

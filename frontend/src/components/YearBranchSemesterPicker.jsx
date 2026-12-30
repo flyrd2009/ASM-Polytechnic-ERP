@@ -114,7 +114,7 @@ export default function YearBranchSemesterPicker({
             Branch
           </label>
           <select
-            value={branch}
+            value={typeof branch === "string" ? branch : (branch?.shortTab || branch?.code || branch?.name || "")}
             onChange={(e) => handleBranchChange(e.target.value)}
             className="glass-input text-sm w-full"
           >

@@ -14,10 +14,10 @@ export default function ASMLeaveHistory() {
 
   const sampleHistory = [
     { id: 1, leaveType: 'Sick Leave', startDate: '2024-01-10', endDate: '2024-01-12', days: 3, reason: 'High fever and flu', status: 'Approved', appliedOn: '2024-01-09', approvedBy: 'Class Teacher', approvedOn: '2024-01-09' },
-    { id: 2, leaveType: 'Personal Leave', startDate: '2023-12-15', endDate: '2023-12-16', days: 2, reason: 'Family function', status: 'Approved', appliedOn: '2023-12-10', approvedBy: 'Principal', approvedOn: '2023-12-11' },
+    { id: 2, leaveType: 'Personal Leave', startDate: '2023-12-15', endDate: '2023-12-16', days: 2, reason: 'Family function', status: 'Approved', appliedOn: '2023-12-10', approvedBy: approvedOn: '2023-12-11' },
     { id: 3, leaveType: 'Sick Leave', startDate: '2023-11-20', endDate: '2023-11-21', days: 2, reason: 'Stomach infection', status: 'Rejected', appliedOn: '2023-11-19', approvedBy: 'Class Teacher', approvedOn: '2023-11-19' },
     { id: 4, leaveType: 'Emergency Leave', startDate: '2023-10-05', endDate: '2023-10-05', days: 1, reason: 'Medical emergency', status: 'Approved', appliedOn: '2023-10-05', approvedBy: 'Vice Principal', approvedOn: '2023-10-05' },
-    { id: 5, leaveType: 'Vacation Leave', startDate: '2023-09-01', endDate: '2023-09-10', days: 10, reason: 'Family vacation', status: 'Approved', appliedOn: '2023-08-20', approvedBy: 'Principal', approvedOn: '2023-08-22' },
+    { id: 5, leaveType: 'Vacation Leave', startDate: '2023-09-01', endDate: '2023-09-10', days: 10, reason: 'Family vacation', status: 'Approved', appliedOn: '2023-08-20', approvedBy: approvedOn: '2023-08-22' },
     { id: 6, leaveType: 'Sick Leave', startDate: '2023-07-15', endDate: '2023-07-17', days: 3, reason: 'Viral fever', status: 'Approved', appliedOn: '2023-07-14', approvedBy: 'Class Teacher', approvedOn: '2023-07-14' },
   ];
 

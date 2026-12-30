@@ -301,7 +301,7 @@ export default function BulkStudentOperations() {
             <div className="grid grid-cols-4 gap-3 p-4 erp-card-outlined">
               <select value={createOptions.defaultBranch} onChange={(e) => setCreateOptions({...createOptions, defaultBranch: e.target.value})} className="glass-input">
                 <option value="">Select Branch</option>
-                {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+                {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
               </select>
               <input type="number" value={createOptions.defaultBatchYear} onChange={(e) => setCreateOptions({...createOptions, defaultBatchYear: Number(e.target.value)})} placeholder="Default Batch Year" className="glass-input" />
               <input type="number" min="1" max="8" value={createOptions.defaultSemester} onChange={(e) => setCreateOptions({...createOptions, defaultSemester: Number(e.target.value)})} placeholder="Default Semester" className="glass-input" />
@@ -341,7 +341,7 @@ export default function BulkStudentOperations() {
                       <td>
                         <select value={row.branch} onChange={(e) => updateCreateRow(i, "branch", e.target.value)} className="glass-input text-xs">
                           <option value="">Select Branch</option>
-                          {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+                          {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
                         </select>
                       </td>
                       <td><input type="number" value={row.batchYear} onChange={(e) => updateCreateRow(i, "batchYear", e.target.value)} placeholder="2024" className="glass-input text-xs" /></td>
@@ -398,7 +398,7 @@ export default function BulkStudentOperations() {
                   className="glass-input"
                 >
                   <option value="">Branch</option>
-                  {BRANCHES.map((b) => <option key={b} value={b}>{b}</option>)}
+                  {BRANCHES.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
                 </select>
                 <input
                   type="number"

@@ -46,11 +46,12 @@ export default function Results() {
   const { user: authUser } = useAuth();
   const { user: scopedUser, branch: scopedBranch, semester: scopedSemester } = useRoleScope();
   const user = authUser || scopedUser || {};
+  const isResultsViewOnly = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
 
   const role = String(user.role || "").toLowerCase();
   const isStudent = role === "student" || role === "parent";
   const isTeacher = role === "faculty" || role === "hod" || role === "teacher";
-  const isAdminViewOnly = role === "admin" || role === "director" || role === "principal";
+  const isAdminViewOnly = role === "admin" || role === "director";
 
   const profileBranch = String(scopedBranch || user.branch || user.department || "").trim();
   const [fallbackBranch, setFallbackBranch] = useState("");
@@ -97,6 +98,7 @@ export default function Results() {
       : ["/results", "/assessments/results"];
 
     let loaded = false;
+    let lastErr = null;
     for (const ep of endpoints) {
       try {
         const res = await api.get(ep, { params });
@@ -128,14 +130,24 @@ export default function Results() {
           loaded = true;
           break;
         }
-      } catch {
+      } catch (err) { lastErr = err;
         // try next endpoint
       }
     }
 
     if (!loaded) {
       setRows([]);
-      setError("Internal results API (/api/results) is not configured on backend yet.");
+      const status = lastErr?.response?.status;
+      const backendMsg = lastErr?.response?.data?.error || lastErr?.response?.data?.message;
+      if (status === 401) {
+        setError("Session expired or unauthorized (401) while loading /api/results. Please sign in again.");
+      } else if (status === 403) {
+        setError(backendMsg || "Access to /api/results is view-only or restricted (403).");
+      } else if (status === 404) {
+        setError("");
+      } else {
+        setError(backendMsg || lastErr?.message || "Failed to load /api/results.");
+      }
     }
     setLoading(false);
   };
@@ -192,9 +204,8 @@ export default function Results() {
         remarks: "",
       });
       await fetchResults(activeExam);
-    } catch (err) {
-      setError(err?.response?.data?.message || "Failed to upload marks (check /api/results POST endpoint).");
-    } finally {
+    } catch (err) { setError(lastErr?.response?.data?.message || "Failed to upload marks (check /api/results POST endpoint).");
+      if (typeof setLoading === "function") setLoading(false); } finally {
       setSaving(false);
     }
   };
@@ -207,15 +218,13 @@ export default function Results() {
           <p className="text-sm text-slate-500">
             {isStudent && "Viewing your own marks only"}
             {isTeacher && `Faculty Upload Access • Branch: ${userBranch || "Not Assigned"}`}
-            {isAdminViewOnly && "Admin View-Only Mode (all branches)"}
+            {isAdminViewOnly && ""}
             {userSem && isStudent ? ` • Sem ${userSem}` : ""}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          {isAdminViewOnly && (
-            <span className="erp-badge erp-badge-secondary text-xs">View Only</span>
-          )}
+          
           <a
             href={BTEUP_RESULT_URL}
             target="_blank"

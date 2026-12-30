@@ -183,7 +183,7 @@ export default function ASMSchoolDetails() {
           <ASMCard variant="coating" title="Key Personnel" subtitle="Important contacts">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               {[
-                { role: 'Principal', name: school.principal, phone: school.principalPhone, email: school.principalEmail },
+                { role: name: school.principal, phone: school.principalPhone, email: school.principalEmail },
                 { role: 'Administration', name: 'Admin Office', phone: school.adminPhone, email: school.adminEmail },
                 { role: 'Transport', name: 'Transport Dept', phone: school.transportPhone, email: school.transportEmail },
                 { role: 'Accounts', name: 'Accounts Dept', phone: school.accountsPhone, email: school.accountsEmail },

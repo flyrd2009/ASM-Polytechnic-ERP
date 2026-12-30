@@ -493,7 +493,7 @@ export default function Timetable() {
             >
               <option value="ALL">All Branches</option>
               {BRANCH_OPTIONS.map((b) => (
-                <option key={b} value={b}>{b}</option>
+                <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>
               ))}
             </select>
 

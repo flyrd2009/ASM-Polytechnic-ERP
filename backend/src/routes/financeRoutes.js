@@ -75,6 +75,14 @@ router.use(requireAuth);
 // -----------------------------------------------------------------------------
 // META (Faculty gets minimal self-only view — zero confidential data leaked)
 // -----------------------------------------------------------------------------
+function rejectAdminDirectorWrite(req, res, next) {
+  const role = String(req.user?.role || "").toLowerCase();
+  if (role === "admin" || role === "director") {
+    return res.status(403).json({ error: "This resource is view-only for Admin/Director." });
+  }
+  return next();
+}
+
 router.get("/meta", requireRole("admin", "accounts", "faculty", "director"), async (req, res) => {
   const ctx = await getActorContext(req);
   if (!ctx.canManageFinance) {
@@ -162,7 +170,7 @@ router.get("/expenses", requireRole("admin", "accounts", "director"), async (req
   return res.status(200).json({ expenses: filtered, summary });
 });
 
-router.post("/expenses", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.post("/expenses", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const category = String(req.body?.category || "").trim();
   const vendorName = String(req.body?.vendorName || "").trim().slice(0, 150) || null;
   const amount = round2(req.body?.amount);
@@ -240,7 +248,7 @@ router.post("/expenses", requireRole("admin", "accounts", "director"), async (re
   });
 });
 
-router.patch("/expenses/:id", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.patch("/expenses/:id", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const expense = await ExpenseRecord.findByPk(req.params.id);
   if (!expense) return res.status(404).json({ error: "Expense record not found." });
   if (!["pending_approval", "rejected"].includes(expense.status)) {
@@ -273,7 +281,7 @@ router.patch("/expenses/:id", requireRole("admin", "accounts", "director"), asyn
   return res.status(200).json({ message: "Expense updated and resubmitted.", expense });
 });
 
-router.patch("/expenses/:id/decision", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.patch("/expenses/:id/decision", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const ctx = await getActorContext(req);
   const status = String(req.body?.status || "").trim().toLowerCase();
   const remark = String(req.body?.remark || "").trim().slice(0, 280) || null;
@@ -319,7 +327,7 @@ router.patch("/expenses/:id/decision", requireRole("admin", "accounts", "directo
   return res.status(200).json({ message: `Expense ${expense.expenseRef} ${status}.`, expense });
 });
 
-router.patch("/expenses/:id/mark-paid", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.patch("/expenses/:id/mark-paid", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const expense = await ExpenseRecord.findByPk(req.params.id);
   if (!expense) return res.status(404).json({ error: "Expense record not found." });
   if (expense.status !== "approved") {
@@ -335,7 +343,7 @@ router.patch("/expenses/:id/mark-paid", requireRole("admin", "accounts", "direct
   return res.status(200).json({ message: `Expense ${expense.expenseRef} marked paid.`, expense });
 });
 
-router.delete("/expenses/:id", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.delete("/expenses/:id", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   await logAudit(req, { action: "finance.expense.delete_blocked", resource: "ExpenseRecord", resourceId: req.params.id });
   return res.status(403).json({ error: "Direct deletion of expense records is prohibited." });
 });
@@ -375,7 +383,7 @@ router.get("/salaries", requireRole("admin", "accounts", "faculty", "director"),
   return res.status(200).json({ salaries, summary, scope: role === "faculty" ? "own_only" : "all" });
 });
 
-router.post("/salaries", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.post("/salaries", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const userId = String(req.body?.userId || "").trim();
   const payMonth = String(req.body?.payMonth || "").trim();
   const basicPay = round2(req.body?.basicPay);
@@ -433,7 +441,7 @@ router.post("/salaries", requireRole("admin", "accounts", "director"), async (re
   return res.status(201).json({ message: `Salary draft created (${payslipNo}).`, salary });
 });
 
-router.patch("/salaries/:id/process", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.patch("/salaries/:id/process", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const ctx = await getActorContext(req);
   const action = String(req.body?.action || "").trim().toLowerCase();
   const salary = await SalaryRecord.findByPk(req.params.id);
@@ -482,7 +490,7 @@ router.patch("/salaries/:id/process", requireRole("admin", "accounts", "director
   return res.status(200).json({ message: `Salary ${salary.payslipNo} updated (${salary.status}).`, salary });
 });
 
-router.delete("/salaries/:id", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.delete("/salaries/:id", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   await logAudit(req, { action: "finance.salary.delete_blocked", resource: "SalaryRecord", resourceId: req.params.id });
   return res.status(403).json({ error: "Salary records cannot be deleted." });
 });
@@ -502,7 +510,7 @@ router.get("/adjustments", requireRole("admin", "accounts", "director"), async (
   return res.status(200).json({ adjustments, summary });
 });
 
-router.post("/adjustments", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.post("/adjustments", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const adjustmentType = String(req.body?.adjustmentType || "").trim().toLowerCase();
   const feeId = String(req.body?.feeId || "").trim() || null;
   const reason = String(req.body?.reason || "").trim();
@@ -597,7 +605,7 @@ router.post("/adjustments", requireRole("admin", "accounts", "director"), async 
   });
 });
 
-router.delete("/adjustments/:id", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.delete("/adjustments/:id", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   await logAudit(req, { action: "finance.adjustment.delete_blocked", resource: "FeeAdjustment", resourceId: req.params.id });
   return res.status(403).json({ error: "Financial adjustment entries cannot be deleted." });
 });
@@ -617,7 +625,7 @@ router.get("/reconciliations", requireRole("admin", "accounts", "director"), asy
   return res.status(200).json({ reconciliations: rows, summary });
 });
 
-router.post("/reconciliations", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.post("/reconciliations", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const statementDate = String(req.body?.statementDate || getTodayStr()).trim();
   const bankName = String(req.body?.bankName || "").trim().slice(0, 115);
   const accountLast4 = String(req.body?.accountLast4 || "").replace(/\D/g, "").slice(-4) || null;
@@ -660,7 +668,7 @@ router.post("/reconciliations", requireRole("admin", "accounts", "director"), as
   return res.status(201).json({ message: `Reconciliation entry ${reconRef} logged (${matchStatus}).`, reconciliation: recon });
 });
 
-router.patch("/reconciliations/:id/verify", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.patch("/reconciliations/:id/verify", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   const ctx = await getActorContext(req);
   const decision = String(req.body?.decision || "").trim().toLowerCase();
   const remark = String(req.body?.remark || "").trim().slice(0, 280) || null;
@@ -693,7 +701,7 @@ router.patch("/reconciliations/:id/verify", requireRole("admin", "accounts", "di
   return res.status(200).json({ message: `Reconciliation ${recon.reconRef} marked ${decision}.`, reconciliation: recon });
 });
 
-router.delete("/reconciliations/:id", requireRole("admin", "accounts", "director"), async (req, res) => {
+router.delete("/reconciliations/:id", rejectAdminDirectorWrite, requireRole("admin", "accounts", "director"), async (req, res) => {
   await logAudit(req, { action: "finance.recon.delete_blocked", resource: "BankReconciliation", resourceId: req.params.id });
   return res.status(403).json({ error: "Bank reconciliation records cannot be deleted." });
 });

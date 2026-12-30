@@ -43,7 +43,7 @@ export default function ASMTimetable() {
     { id: 27, day: 'Friday', period: 3, subject: 'Biology', teacher: 'Mr. Verma', room: 'Lab 3', time: '9:45 - 10:30' },
     { id: 28, day: 'Friday', period: 4, subject: 'Physics', teacher: 'Ms. Patel', room: 'Lab 2', time: '10:45 - 11:30' },
     { id: 29, day: 'Friday', period: 5, subject: 'Sports', teacher: 'Coach Raj', room: 'Ground', time: '11:30 - 12:15' },
-    { id: 30, day: 'Friday', period: 6, subject: 'Value Education', teacher: 'Principal', room: 'Auditorium', time: '12:15 - 1:00' },
+    { id: 30, day: 'Friday', period: 6, subject: 'Value Education', teacher: room: 'Auditorium', time: '12:15 - 1:00' },
   ];
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];

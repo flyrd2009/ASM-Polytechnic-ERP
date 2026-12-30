@@ -6,9 +6,11 @@ import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 
 export default function Leaves() {
   const { user } = useAuth();
+  const __voRole = String(user?.role || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const isAdmin = user?.role === "admin";
   const isHod = String(user?.role || "").toLowerCase() === "faculty" && String(user?.subRole || "").toLowerCase() === "hod";
-  const canReview = isAdmin || isHod;
+  const canReview = (isAdmin || isHod) && !isAdminDirectorReadOnly;
   const canApply = ["faculty", "student", "accounts", "library"].includes(user?.role);
 
   const [leaves, setLeaves] = useState([]);
@@ -245,15 +247,15 @@ export default function Leaves() {
                         ) : (
                           <>
 
-                        <button
+                        {canReview && <button
                           type="button"
                           disabled={l.status === "approved"}
                           onClick={() => handleDecision(l.id, "approved")}
                           className="erp-btn erp-btn-primary erp-btn-sm disabled:opacity-40"
                         >
                           Approve
-                        </button>
-                        <button
+                        </button>}
+                        {canReview && <button
                           type="button"
                           disabled={l.status === "rejected"}
                           onClick={() => handleDecision(l.id, "rejected")}
@@ -261,7 +263,7 @@ export default function Leaves() {
                           style={{ color: "var(--danger-text)" }}
                         >
                           Reject
-                        </button>
+                        </button>}
                           </>
                         )}
                       </td>

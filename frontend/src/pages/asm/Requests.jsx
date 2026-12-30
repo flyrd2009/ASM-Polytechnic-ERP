@@ -16,10 +16,10 @@ export default function ASMRequests() {
   const sampleRequests = [
     { id: 1, type: 'Certificate', title: 'Bonafide Certificate', description: 'Required for passport application', date: '2024-01-10', status: 'Approved', processedBy: 'Admin Office', processedOn: '2024-01-12' },
     { id: 2, type: 'Certificate', title: 'Character Certificate', description: 'For college admission', date: '2024-01-08', status: 'In Progress', processedBy: 'Class Teacher', processedOn: null },
-    { id: 3, type: 'Leave', title: 'Medical Leave Extension', description: 'Additional 3 days for recovery', date: '2024-01-05', status: 'Approved', processedBy: 'Principal', processedOn: '2024-01-06' },
+    { id: 3, type: 'Leave', title: 'Medical Leave Extension', description: 'Additional 3 days for recovery', date: '2024-01-05', status: 'Approved', processedBy: processedOn: '2024-01-06' },
     { id: 4, type: 'Document', title: 'Mark Sheet Copy', description: 'Term 1 mark sheet for scholarship', date: '2024-01-03', status: 'Completed', processedBy: 'Exam Dept', processedOn: '2024-01-04' },
     { id: 5, type: 'Change', title: 'Address Change Request', description: 'Updated residential address', date: '2023-12-28', status: 'Pending', processedBy: null, processedOn: null },
-    { id: 6, type: 'Certificate', title: 'Transfer Certificate', description: 'For school transfer', date: '2023-12-20', status: 'Rejected', processedBy: 'Principal', processedOn: '2023-12-22' },
+    { id: 6, type: 'Certificate', title: 'Transfer Certificate', description: 'For school transfer', date: '2023-12-20', status: 'Rejected', processedBy: processedOn: '2023-12-22' },
     { id: 7, type: 'Leave', title: 'Emergency Leave', description: 'Family medical emergency', date: '2023-11-15', status: 'Approved', processedBy: 'Vice Principal', processedOn: '2023-11-15' },
     { id: 8, type: 'Document', title: 'Fee Receipt Copy', description: 'Duplicate receipt for tax purpose', date: '2023-11-10', status: 'Completed', processedBy: 'Accounts', processedOn: '2023-11-11' },
   ];

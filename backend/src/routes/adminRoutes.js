@@ -15,20 +15,28 @@ const { hashPassword } = require("../utils/password");
 // Every route here is admin-only
 router.use(requireAuth, requireRole("admin"));
 
+function rejectAdminDirectorWrite(req, res, next) {
+  const role = String(req.user?.role || "").toLowerCase();
+  if (role === "admin" || role === "director") {
+    return res.status(403).json({ error: "This resource is view-only for Admin/Director." });
+  }
+  return next();
+}
+
 router.get("/users", adminController.listUsers);
-router.post("/users", validateCreateUser, adminController.createUser);
-router.patch("/users/:userId", validateUpdateUser, auditMiddleware("user.update", "User", "userId"), adminController.updateUser);
-router.post("/users/:userId/photo", handlePhotoUpload, uploadUserPhoto);
-router.post("/users/:userId/unlock", adminController.unlockUser);
-router.patch("/users/:userId/status", auditMiddleware("user.status_change", "User", "userId"), adminController.setUserStatus);
-router.post("/users/:userId/offboard", seatController.offboardUser);
-router.post("/seats/handover", seatController.handoverSeat);
+router.post("/users", rejectAdminDirectorWrite, validateCreateUser, adminController.createUser);
+router.patch("/users/:userId", rejectAdminDirectorWrite, validateUpdateUser, auditMiddleware("user.update", "User", "userId"), adminController.updateUser);
+router.post("/users/:userId/photo", rejectAdminDirectorWrite, handlePhotoUpload, uploadUserPhoto);
+router.post("/users/:userId/unlock", rejectAdminDirectorWrite, adminController.unlockUser);
+router.patch("/users/:userId/status", rejectAdminDirectorWrite, auditMiddleware("user.status_change", "User", "userId"), adminController.setUserStatus);
+router.post("/users/:userId/offboard", rejectAdminDirectorWrite, seatController.offboardUser);
+router.post("/seats/handover", rejectAdminDirectorWrite, seatController.handoverSeat);
 router.get("/seats/tenures", seatController.listSeatTenures);
-router.delete("/users/:userId", auditMiddleware("user.delete", "User", "userId"), adminController.deleteUser);
-router.post("/users/:userId/reset-password", auditMiddleware("user.password_reset", "User", "userId"), adminController.adminResetPassword);
+router.delete("/users/:userId", rejectAdminDirectorWrite, auditMiddleware("user.delete", "User", "userId"), adminController.deleteUser);
+router.post("/users/:userId/reset-password", rejectAdminDirectorWrite, auditMiddleware("user.password_reset", "User", "userId"), adminController.adminResetPassword);
 
 // Bulk Excel Student Import (Semesters 1-6)
-router.post("/students/import", async (req, res) => {
+router.post("/students/import", rejectAdminDirectorWrite, async (req, res) => {
   const rows = Array.isArray(req.body?.students) ? req.body.students : [];
   if (rows.length === 0) {
     return res.status(400).json({ error: "No student rows provided for import." });
@@ -121,7 +129,7 @@ router.post("/students/import", async (req, res) => {
 });
 
 router.get("/security-settings", adminController.getSecuritySettings);
-router.patch("/security-settings/:role", auditMiddleware("security.update", "SecuritySetting", "role"), adminController.updateSecuritySettings);
+router.patch("/security-settings/:role", rejectAdminDirectorWrite, auditMiddleware("security.update", "SecuritySetting", "role"), adminController.updateSecuritySettings);
 
 
 // GET /api/admin/audit-logs — Admin-only audit trail viewer

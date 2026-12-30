@@ -40,6 +40,8 @@ function fmtDateTime(val) {
 
 export default function FinanceSuite() {
   const { user } = useAuth();
+  const __voRole = String((typeof user !== "undefined" ? user?.role : "") || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
   const role = String(user?.role || "").toLowerCase();
   const isFacultyOnly = role === "faculty";
 

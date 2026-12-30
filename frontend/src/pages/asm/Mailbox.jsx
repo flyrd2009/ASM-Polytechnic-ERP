@@ -15,7 +15,7 @@ export default function ASMMailbox() {
 
   const sampleMessages = [
     { id: 1, from: 'Class Teacher', subject: 'Parent-Teacher Meeting Schedule', date: '2024-01-12', read: false, priority: 'high', hasAttachment: true },
-    { id: 2, from: 'Principal', subject: 'School Timing Changes - Winter', date: '2024-01-10', read: false, priority: 'high', hasAttachment: false },
+    { id: 2, from: subject: 'School Timing Changes - Winter', date: '2024-01-10', read: false, priority: 'high', hasAttachment: false },
     { id: 3, from: 'Admin Office', subject: 'Fee Payment Reminder', date: '2024-01-08', read: true, priority: 'medium', hasAttachment: true },
     { id: 4, from: 'Sports Teacher', subject: 'Sports Team Selection', date: '2024-01-05', read: true, priority: 'low', hasAttachment: false },
     { id: 5, from: 'Librarian', subject: 'Book Return Deadline', date: '2024-01-03', read: false, priority: 'medium', hasAttachment: false },

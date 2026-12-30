@@ -121,15 +121,15 @@ export default function AuthLayout({
             </div>
 
             <div className="flex flex-col items-center text-center mb-3">
-              <div className="mb-2">
-                <img
-                  src={logo}
-                  alt="ASM Polytechnic"
-                  className="h-16 sm:h-[70px] w-auto max-w-[290px] sm:max-w-[330px] px-3 py-1.5 rounded-xl bg-white/95 shadow-sm mx-auto object-contain"
-                  decoding="async"
-                  style={{ filter: 'drop-shadow(0 4px 16px rgba(' + hexToRgb(theme.brandPrimary) + ', 0.2))' }}
-                />
-              </div>
+              <div className="mb-2 w-full max-w-[360px] px-4 py-2 rounded-xl bg-white/95 shadow-sm flex items-center justify-center">
+  <img
+    src="/asm-logo-full.png"
+    alt="ASM Polytechnic"
+    decoding="async"
+    className="w-full h-auto max-h-20 object-contain mx-auto"
+    onError={(e) => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = "1"; e.currentTarget.src = "/logo.png"; } }}
+  />
+</div>
               {title && (
                 <h1 className="text-2xl font-semibold tracking-tight mb-1.5" style={{ color: 'var(--text-primary)' }}>
                   {title}
@@ -664,34 +664,7 @@ export const AuthStepper = memo(function AuthStepper({
         const completed = stepNumber < currentStep;
         const active = stepNumber === currentStep;
 
-        return (
-          <Fragment key={stepNumber}>
-            <div
-              className="auth-stepper-dot"
-              style={{
-                width: active ? '20px' : '8px',
-                height: '8px',
-                borderRadius: '999px',
-                background: completed || active ? 'var(--brand-primary)' : 'var(--glass-border)',
-                transition: 'all 0.3s ease',
-                flexShrink: 0,
-              }}
-            />
-            {index < validSteps.length - 1 && (
-              <div
-                className="auth-stepper-line"
-                style={{
-                  flex: 1,
-                  maxWidth: '32px',
-                  height: '2px',
-                  borderRadius: '999px',
-                  background: completed ? 'var(--brand-primary)' : 'var(--glass-border)',
-                  transition: 'all 0.3s ease',
-                }}
-              />
-            )}
-          </Fragment>
-        );
+        return null;
       })}
     </div>
   );

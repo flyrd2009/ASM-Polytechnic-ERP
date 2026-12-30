@@ -144,8 +144,8 @@ export default function Syllabus() {
             >
               <option value="ALL">All</option>
               {(Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : []).map((b) => (
-                <option key={b} value={b}>
-                  {b}
+                <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>
+                  {typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}
                 </option>
               ))}
             </select>

@@ -139,7 +139,7 @@ export default function SeatHandoverPanel({ onSuccess }) {
               )}
               {form.role === "faculty" && (
                 <select className="erp-input md:col-span-3" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
-                  {BRANCH_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
+                  {BRANCH_OPTIONS.map((b) => <option key={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")} value={typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}>{typeof b === "string" ? b : (b?.shortTab || b?.code || b?.name || "")}</option>)}
                 </select>
               )}
               <input required className="erp-input" placeholder="Incoming Full Name *" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />

@@ -30,7 +30,9 @@ function normalizeHomework(raw, idx) {
 
 export default function Homework() {
   const { user, isScopedViewer, isAdmin, isFaculty, branch: scopedBranch } = useRoleScope();
-  const canWrite = Boolean(isAdmin || isFaculty);
+  const __voRole = String(user?.role || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
+  const canWrite = Boolean((isAdmin || isFaculty) && !isAdminDirectorReadOnly);
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -194,7 +196,7 @@ export default function Homework() {
           <h1 className="text-xl font-semibold">Homework &amp; Study Assignments</h1>
           <p className="text-sm text-slate-500">
             {isScopedViewer
-              ? `Branch: ${scopedBranch || user?.branch || "Assigned"} • Date-wise assignments`
+              ? `Branch: ${((scopedBranch == null ? "" : typeof scopedBranch === "object" ? (scopedBranch.shortTab || scopedBranch.name || scopedBranch.code || "") : String(scopedBranch)) || (user?.branch == null ? "" : typeof user?.branch === "object" ? (user?.branch.shortTab || user?.branch.name || user?.branch.code || "") : String(user?.branch)) || "Assigned")} • Date-wise assignments`
               : "7 BTE Polytechnic Branches • Semesters 1 to 6 • Multi-File Attachments"}
           </p>
         </div>
@@ -230,9 +232,7 @@ export default function Homework() {
               >
                 <option value="">Select Branch</option>
                 {(Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : []).map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
+                  <option key={b?.code || b?.name || String(b)} value={b?.name || b?.code || String(b)}>{typeof b === "object" && b !== null ? (b.shortTab || b.name || b.code || "") : String(b)}</option>
                 ))}
               </select>
 
@@ -279,7 +279,7 @@ export default function Homework() {
 
           <YearBranchSemesterPicker
             year={year}
-            branch={branch}
+            branch={typeof branch === "object" && branch !== null ? (branch.shortTab || branch.name || branch.code || "") : branch}
             semester={semester}
             onChange={({ year: y, branch: b, semester: s }) => {
               setYear(y);
@@ -298,7 +298,7 @@ export default function Homework() {
             />
             <input
               type="text"
-              value={subject}
+              value={typeof subject === "object" && subject !== null ? (subject.shortTab || subject.name || subject.code || "") : subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Subject"
               className="erp-input"
@@ -349,13 +349,13 @@ export default function Homework() {
                 <div>
                   <h3 className="text-base font-semibold">{hw.title}</h3>
                   <p className="text-xs text-slate-500">
-                    {hw.subject}
+                    {typeof hw.subject === "object" && hw.subject !== null ? (hw.subject.shortTab || hw.subject.name || hw.subject.code || "") : (hw.subject || "")}
                     {hw.dueDate ? ` • Due: ${hw.dueDate}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {hw.branch && (
-                    <span className="erp-badge erp-badge-secondary">{hw.branch}</span>
+                    <span className="erp-badge erp-badge-secondary">{(hw.branch == null ? "" : typeof hw.branch === "object" ? (hw.branch.shortTab || hw.branch.name || hw.branch.code || "") : String(hw.branch))}</span>
                   )}
                   {canWrite && (
                     <button

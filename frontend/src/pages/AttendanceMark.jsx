@@ -18,7 +18,9 @@ function todayISO() {
 
 export default function AttendanceMark() {
   const { user } = useAuth();
-  const isAdmin = String(user?.role || "").toLowerCase() === "admin";
+  const __voRole = String(user?.role || "").toLowerCase();
+  const isAdminDirectorReadOnly = __voRole === "admin" || __voRole === "director";
+  const isAdmin = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
   const [year, setYear] = useState("");
   const [branch, setBranch] = useState("");
   const [semester, setSemester] = useState(1);
@@ -91,7 +93,7 @@ export default function AttendanceMark() {
           <div className="sm:col-span-2">
             <YearBranchSemesterPicker
               year={year}
-              branch={branch}
+              branch={typeof branch === "string" ? branch : (branch?.shortTab || branch?.code || branch?.name || "")}
               semester={semester ? Number(semester) : ""}
               includeAllOption={false}
               onChange={({ year: y, branch: b, semester: s }) => {
@@ -138,7 +140,7 @@ export default function AttendanceMark() {
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>Mark all:</span>
             {STATUSES.map((s) => (
-              <button
+              <button disabled={isAdminDirectorReadOnly}
                 key={s.value}
                 onClick={() => markAll(s.value)}
                 className={`erp-btn erp-btn-ghost erp-btn-sm ${s.badge}`}
@@ -191,7 +193,7 @@ export default function AttendanceMark() {
                           <button
                             key={st.value}
                             onClick={() => setMark(s.studentId, st.value)}
-                            role="radio" disabled={isAdmin}
+                            role="radio" disabled={isAdmin || isAdminDirectorReadOnly}
                             aria-checked={marks[s.studentId] === st.value}
                             className={`erp-btn erp-btn-ghost erp-btn-sm btn-icon ${marks[s.studentId] === st.value ? "erp-btn-primary" : ""}`}
                             style={{
@@ -214,9 +216,9 @@ export default function AttendanceMark() {
 
       {roster.length > 0 && (
         <div className="flex justify-end">
-          {isAdmin ? (<span className="erp-badge erp-badge-info">Admin View Only</span>) : (<button
+          {isAdmin ? null : (<button disabled={isAdminDirectorReadOnly || saving}
             onClick={handleSave}
-            disabled={saving}
+            
             className="erp-btn erp-btn-primary erp-btn-lg"
             aria-busy={saving}
           >

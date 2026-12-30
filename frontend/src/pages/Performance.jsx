@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { useRoleScope } from "../hooks/useRoleScope";
+import { ASM_BRANCHES } from "../constants/branches";
 
 function normalizeRecord(raw, idx) {
   const r = raw || {};
@@ -144,6 +145,11 @@ function StudentPerformanceGraph({ records, user, branch }) {
 
 export default function Performance() {
   const { user, isScopedViewer, branch: scopedBranch } = useRoleScope();
+  const isPerfAdminViewOnly = ["admin", "director"].includes(String(user?.role || "").toLowerCase());
+  const perfRole = String(user?.role || "").toLowerCase();
+  const canEditPerformance = ["faculty", "hod", "teacher"].includes(perfRole);
+  const isPerformanceViewOnly = ["admin", "director", "student", "parent"].includes(String(user?.role || "").toLowerCase());
+  const roleLower = String(user?.role || "").toLowerCase();
 
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -190,8 +196,39 @@ export default function Performance() {
     };
   }, [isScopedViewer]);
 
+  const toFullBranchLabel = (item) => {
+    const raw = typeof item === "string"
+      ? item.trim()
+      : String(item?.fullLabel || item?.fullName || item?.name || item?.label || item?.code || "").trim();
+    const map = {
+      "Mech Engg (1634)": "Mechanical Engineering (BTE Code-1634)",
+      "ECE (1634)": "Electronics & Communication Engineering (BTE Code-1634)",
+      "Civil Engg (1695)": "Civil Engineering (BTE Code-1695)",
+      "Electrical Engg (1695)": "Electrical Engineering (BTE Code-1695)",
+      "CSE (1695)": "Computer Science & Engineering (BTE Code-1695)",
+      "Mech Automobile (1695)": "Mechanical Engineering (Automobile) (BTE Code-1695)",
+      "Mech Production (1695)": "Mechanical Engineering (Production) (BTE Code-1695)",
+    };
+    return map[raw] || raw;
+  };
   const branchOptions = useMemo(() => {
-    return Array.from(new Set(records.map((r) => r.branch).filter(Boolean)));
+    const rawFromRows = (Array.isArray(records) ? records : [])
+      .map((r) => r?.branch ?? r?.branchCode ?? r?.department ?? "")
+      .filter(Boolean);
+    const fallbackList = Array.isArray(ASM_BRANCHES) ? ASM_BRANCHES : [];
+    const combined = rawFromRows.length ? [...rawFromRows, ...fallbackList] : fallbackList;
+    const seen = new Set();
+    const out = [];
+    for (const item of combined) {
+      const val = typeof item === "string"
+        ? item.trim()
+        : String(item?.code || item?.shortTab || item?.value || item?.name || "").trim();
+      const label = toFullBranchLabel(item);
+      if (!val || seen.has(val.toUpperCase())) continue;
+      seen.add(val.toUpperCase());
+      out.push({ value: val, label: label || val });
+    }
+    return out;
   }, [records]);
 
   const subjectOptions = useMemo(() => {
@@ -199,7 +236,10 @@ export default function Performance() {
   }, [records]);
 
   const examTypeOptions = useMemo(() => {
-    return Array.from(new Set(records.map((r) => r.examType).filter(Boolean)));
+    const fromRows = (Array.isArray(records) ? records : [])
+      .map((r) => String(r?.examType || r?.exam || "").trim())
+      .filter(Boolean);
+    return Array.from(new Set([...["CT-1", "CT-2", "Pre-Boards"], ...fromRows]));
   }, [records]);
 
   const filteredRecords = useMemo(() => {
@@ -295,11 +335,11 @@ export default function Performance() {
               className="erp-input"
             >
               <option value="ALL">Select Branch</option>
-              {branchOptions.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
+              {branchOptions.map((b) => {
+                const val = typeof b === "string" ? b : b.value;
+                const lbl = typeof b === "string" ? b : b.label;
+                return <option key={val} value={val}>{toFullBranchLabel(lbl) || lbl}</option>;
+              })}
             </select>
             <select
               value={filterSem}
