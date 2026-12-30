@@ -26,6 +26,7 @@ export default function Leaves() {
   const [toDate, setToDate] = useState("");
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [decidingId, setDecidingId] = useState(null);
 
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -70,13 +71,28 @@ export default function Leaves() {
   }
 
   async function handleDecision(id, status) {
+    setError("");
+    setMsg("");
+    setDecidingId(id);
     try {
       const { data } = await api.patch(`/leaves/${id}/status`, { status });
-      setMsg(data.message || `Leave ${status}.`);
-      notifyLocalTabs("LeaveApplication");
-      loadLeaves();
+      const nextStatus = String(data?.status || status).toLowerCase();
+      setLeaves((prev) =>
+        Array.isArray(prev)
+          ? prev.map((row) =>
+              row.id === id
+                ? { ...row, status: nextStatus, decidedAt: data?.decidedAt || new Date().toISOString() }
+                : row
+            )
+          : prev
+      );
+      setMsg(data?.message || `Leave ${nextStatus} and locked.`);
+      await load();
     } catch (err) {
       setError(getErrorMessage(err, "Could not update leave status."));
+      await load();
+    } finally {
+      setDecidingId(null);
     }
   }
 
@@ -256,23 +272,32 @@ export default function Leaves() {
                         ) : (
                           <>
 
-                        {canReview && <button
-                          type="button"
-                          disabled={l.status === "approved"}
-                          onClick={() => handleDecision(l.id, "approved")}
-                          className="erp-btn erp-btn-primary erp-btn-sm disabled:opacity-40"
-                        >
-                          Approve
-                        </button>}
-                        {canReview && <button
-                          type="button"
-                          disabled={l.status === "rejected"}
-                          onClick={() => handleDecision(l.id, "rejected")}
-                          className="erp-btn erp-btn-secondary erp-btn-sm disabled:opacity-40"
-                          style={{ color: "var(--danger-text)" }}
-                        >
-                          Reject
-                        </button>}
+                        {canReview && String(l.status || "").toLowerCase() === "pending" ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={decidingId === l.id}
+                              onClick={() => handleDecision(l.id, "approved")}
+                              className="erp-btn erp-btn-primary erp-btn-sm disabled:opacity-40"
+                            >
+                              {decidingId === l.id ? "Saving..." : "Approve"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={decidingId === l.id}
+                              onClick={() => handleDecision(l.id, "rejected")}
+                              className="erp-btn erp-btn-secondary erp-btn-sm disabled:opacity-40"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        ) : (
+                          canReview && (
+                            <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+                              Locked
+                            </span>
+                          )
+                        )}
                           </>
                         )}
                       </td>
