@@ -100,7 +100,7 @@ export default function YearBranchSemesterPicker({
         </label>
         <select
           value={year}
-          onChange={(e) = disabled={Boolean(lockedBranch)}> handleYearChange(e.target.value)}
+          onChange={(e) => handleYearChange(e.target.value)}
           className="glass-input text-sm w-full"
         >
           <option value="">{includeAllOption ? "All Years" : "Select Year"}</option>
@@ -138,7 +138,7 @@ export default function YearBranchSemesterPicker({
         </label>
         <select
           value={semester}
-          onChange={(e) = disabled={Boolean(lockedBranch)}> handleSemesterChange(e.target.value)}
+          onChange={(e) => handleSemesterChange(e.target.value)}
           disabled={!year}
           className="glass-input text-sm w-full"
         >
