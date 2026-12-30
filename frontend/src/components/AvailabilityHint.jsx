@@ -1,11 +1,12 @@
 import { useEffect, useState, useRef } from "react";
+import { isValidEnrollmentNo } from "../utils/enrollmentValidator";
 import api from "../api/client";
 
 const VALID = {
   email: (v) => /^\S+@\S+\.\S+$/.test(v),
   loginId: (v) => v.length >= 3 && /^[a-zA-Z0-9._-]+$/.test(v),
   phone: (v) => v.replace(/\D/g, "").length >= 7,
-  enrollmentNo: (v) => v.length >= 1,
+  enrollmentNo: (v) => isValidEnrollmentNo(v),
 };
 const LABEL = { email: "email", loginId: "Login ID", phone: "mobile number", enrollmentNo: "enrollment number" };
 

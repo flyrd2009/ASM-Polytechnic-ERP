@@ -1,4 +1,5 @@
 const { Op } = require("sequelize");
+const { normalizeId } = require("../utils/enrollmentValidator");
 const { User, Student } = require("../models");
 const { phoneMatch } = require("../utils/phone");
 
@@ -18,7 +19,7 @@ async function checkAvailability(req, res) {
 
   let count;
   if (field === "enrollmentNo") {
-    const where = { enrollmentNo: v };
+    const where = { enrollmentNo: normalizeId(v) };
     if (excludeStudentId && UUID_RE.test(excludeStudentId)) where.id = { [Op.ne]: excludeStudentId };
     count = await Student.count({ where });
   } else if (["email", "loginId", "phone"].includes(field)) {
@@ -26,7 +27,7 @@ async function checkAvailability(req, res) {
 
     const conditions = [];
     if (field === "email") conditions.push({ email: v.toLowerCase() });
-    else if (field === "loginId") conditions.push({ loginId: v });
+    else if (field === "loginId") conditions.push({ loginId: normalizeId(v) });
     else {
       if (v.replace(/\D/g, "").length < 7) return res.status(400).json({ error: "Enter a valid mobile number." });
       conditions.push(phoneMatch(v));

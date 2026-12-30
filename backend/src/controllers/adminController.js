@@ -1,5 +1,6 @@
 const { isValidSubRole } = require("../middleware/rbac");
 const { formatStudentLoginId } = require("../utils/loginId");
+const { normalizeId, isValidRollNo, isValidEnrollmentNo } = require("../utils/enrollmentValidator");
 const {
   User,
   Session,
@@ -46,9 +47,19 @@ async function createUser(req, res) {
   // login account with no profile attached to it.
   if (role === "student" && studentProfile) {
     const { enrollmentNo, branch, batchYear } = studentProfile;
-    if (!enrollmentNo || !branch || !batchYear) {
+    const normEnrollment = normalizeId(enrollmentNo);
+    const normLoginId = normalizeId(loginId);
+    if (!normEnrollment || !branch || !batchYear) {
       return res.status(400).json({ error: "Enrollment number, branch, and batch year are required for a student profile." });
     }
+    if (!isValidEnrollmentNo(normEnrollment)) {
+      return res.status(400).json({ error: "Invalid enrollment number format. Expected E(YY)(BranchCode)(CollegeCode)(000XX|0000X), e.g. E25169535500025." });
+    }
+    if (!isValidRollNo(normLoginId)) {
+      return res.status(400).json({ error: "Invalid Roll No / Login ID format. Expected (YY)ASM(Branch)number, e.g. 26ASMCS01." });
+    }
+    studentProfile.enrollmentNo = normEnrollment;
+    loginId = normLoginId;
     const year = Number(batchYear);
     if (!Number.isInteger(year) || year < 2000 || year > 2100) {
       return res.status(400).json({ error: "Enter a valid batch year." });
