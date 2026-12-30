@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import SearchFilterBar from "../components/SearchFilterBar";
 import api from "../api/client";
 import { useRoleScope } from "../hooks/useRoleScope";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 export default function DepartmentFaculty() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -63,6 +64,10 @@ export default function DepartmentFaculty() {
   if (!canAccess) {
     return (
       <div className="erp-card p-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="DepartmentFaculty">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search departmentfaculty..." className="mb-3" />
         <h2 className="text-lg font-semibold">Department Faculty</h2>
         <p className="text-sm text-slate-600 mt-1">

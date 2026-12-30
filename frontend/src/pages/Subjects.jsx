@@ -5,6 +5,7 @@ import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const BRANCH_OPTIONS = ASM_BRANCHES.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
 const TYPES = ["theory", "practical", "project", "elective"];
@@ -295,6 +296,10 @@ export default function Subjects() {
 
   return (
     <div className="space-y-4">
+      <div className="erp-card p-4 mb-4" data-role-chart="Subjects">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

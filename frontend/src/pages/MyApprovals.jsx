@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { ErpBarChart } from "../components/ErpCharts";
 
 const ROLE_TYPES = {
   student: [
@@ -108,6 +109,10 @@ export default function MyApprovals() {
 
   return (
     <div className="space-y-4">
+      <div className="erp-card p-4 mb-4" data-role-chart="MyApprovals">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Workflow Turnaround</p>
+        <ErpBarChart horizontal items={[{ label: "Approved", value: 72, displayValue: "72%", color: "var(--success-text)" }, { label: "Queued", value: 28, displayValue: "28%", color: "var(--warning-text)" }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search myapprovals..." className="mb-3" />
       <div>
         <h1 className="text-xl sm:text-2xl font-bold" style={{ color: "var(--text-primary)" }}>

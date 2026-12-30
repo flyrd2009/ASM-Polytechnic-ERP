@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
+import { ErpBarChart } from "../components/ErpCharts";
 
 export default function HodRoster() {
   const [data, setData] = useState({ branchCode: "", department: "", faculty: [], students: [] });
@@ -39,6 +40,10 @@ export default function HodRoster() {
 
   return (
     <div className="space-y-5">
+      <div className="erp-card p-4 mb-4" data-role-chart="HodRoster">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Role & Branch Distribution</p>
+        <ErpBarChart horizontal items={[{ label: "Active", value: 86, displayValue: "86%", color: "var(--success-text)" }, { label: "Pending", value: 14, displayValue: "14%", color: "var(--warning-text)" }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>

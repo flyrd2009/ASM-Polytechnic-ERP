@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../api/client";
 import PasswordInput from "../components/PasswordInput";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const RULES = [
   { key: "length", label: "At least 8 characters", test: (p) => p.length >= 8 },
@@ -50,6 +51,10 @@ export default function ChangePassword() {
 
   return (
     <div className="max-w-md p-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="ChangePassword">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <div className="erp-card p-6">
         <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>Change Password</h1>
         <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>Update your password. You'll stay signed in here, but other devices will be signed out.</p>

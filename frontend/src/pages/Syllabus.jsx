@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/client";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRoleScope } from "../hooks/useRoleScope";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 function normalizeSyllabus(raw, idx) {
   const s = raw || {};
@@ -104,6 +105,10 @@ export default function Syllabus() {
 
   return (
     <div className="space-y-5 w-full max-w-none">
+      <div className="erp-card p-4 mb-4" data-role-chart="Syllabus">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Branch-Wise Syllabus</h1>

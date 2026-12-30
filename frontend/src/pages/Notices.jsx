@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import YearBranchSemesterPicker from "../components/YearBranchSemesterPicker";
 import { subscribeToPush, unsubscribeFromPush } from "../utils/pushClient";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const CATEGORIES = [
   { value: "general", label: "General", badge: "erp-badge-primary" },
@@ -107,6 +108,10 @@ export default function Notices() {
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="Notices">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search notices..." className="mb-3" />
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">

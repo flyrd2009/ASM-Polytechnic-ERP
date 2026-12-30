@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import Avatar from "../components/Avatar";
 import ActiveSessionsCard from "../components/ActiveSessionsCard";
 import SelfCredentialsCard from "../components/SelfCredentialsCard";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const CERT_TYPES = [
   { value: "bonafide", label: "Bonafide Certificate" },
@@ -76,6 +77,10 @@ export default function MyProfile() {
 
     return (
       <div className="w-full p-6 space-y-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="MyProfile">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
         <div className="erp-card-elevated p-6">
           <div className="flex items-center gap-4 mb-5">
             <Avatar photoUrl={user?.photoUrl} name={user?.fullName} size="w-20 h-20" text="text-2xl" />

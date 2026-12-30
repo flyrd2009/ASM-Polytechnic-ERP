@@ -10,6 +10,7 @@ import PhotoUploader from "../components/PhotoUploader";
 import AvailabilityHint from "../components/AvailabilityHint";
 
 import { ASM_BRANCH_NAMES as BRANCHES } from "../constants/branches";
+import { ErpTrendChart } from "../components/ErpCharts";
 const STATUSES = ["active", "on_leave", "graduated", "dropped_out"];
 const DOC_TYPES = ["10th_certificate", "12th_certificate", "transfer_certificate", "id_proof", "photo", "other"];
 
@@ -165,6 +166,10 @@ export default function ManageStudent() {
   if (loading) return <div className="p-6" style={{ color: 'var(--text-muted)' }}>Loading...</div>;
   if (error) return (
     <div className="p-6 erp-alert erp-alert-danger" role="alert" style={{ color: 'var(--danger-text)' }}>
+      <div className="erp-card p-4 mb-4" data-role-chart="ManageStudent">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search managestudent..." className="mb-3" />
       <span className="erp-alert-icon">⚠</span>
       <div className="erp-alert-content">

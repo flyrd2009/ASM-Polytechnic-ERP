@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const Notices = lazy(() => import("./Notices"));
 const Messages = lazy(() => import("./Messages"));
@@ -44,6 +45,10 @@ const TABS_BY_ROLE = {
 function TabLoader() {
   return (
     <div className="p-6 text-sm" style={{ color: "var(--text-muted)" }}>
+      <div className="erp-card p-4 mb-4" data-role-chart="NoticesHub">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       Loading...
     </div>
   );

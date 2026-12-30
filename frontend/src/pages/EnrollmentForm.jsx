@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/client";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 export default function EnrollmentForm() {
   const { token } = useParams();
@@ -43,6 +44,10 @@ export default function EnrollmentForm() {
   if (submitted || meta?.status !== "invited") {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="EnrollmentForm">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
         <div className="erp-card p-8 max-w-md w-full text-center">
           <h2 className="text-xl font-bold mb-2">Form Submitted</h2>
           <p className="opacity-80">Your details have been sent to the Admin for review and approval. You will receive your Login ID and temporary password on your email and WhatsApp once approved.</p>

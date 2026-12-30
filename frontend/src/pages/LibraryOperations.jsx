@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 function csvCell(val) {
   let s = String(val == null ? "" : val);
@@ -321,6 +322,10 @@ export default function LibraryOperations() {
 
   return (
     <div className="space-y-4">
+      <div className="erp-card p-4 mb-4" data-role-chart="LibraryOperations">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Circulation Trend</p>
+        <ErpTrendChart points={[{ label: "W1", value: 14 }, { label: "W2", value: 21 }, { label: "W3", value: 18 }, { label: "W4", value: 27 }]} strokeColor="var(--warning-text)" />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

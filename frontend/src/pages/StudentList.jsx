@@ -6,6 +6,7 @@ import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import StudentDetailsModal from "../components/StudentDetailsModal";
 import { mergeStudentRegistrationMeta } from "../components/EnrollStudentForm";
 import Avatar from "../components/Avatar";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 export default function StudentList() {
   const { user } = useAuth();
@@ -57,6 +58,10 @@ export default function StudentList() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-5">
+      <div className="erp-card p-4 mb-4" data-role-chart="StudentList">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>

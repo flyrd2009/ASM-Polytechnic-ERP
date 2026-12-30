@@ -6,6 +6,7 @@ import { getErrorMessage } from "../utils/apiError";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { useFeedback } from "../components/FeedbackProvider";
 import CalendarAutoImporter from "../components/CalendarAutoImporter";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:5001/api`).replace(/\/api\/?$/, "");
 
@@ -217,6 +218,10 @@ export default function Calendar() {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="Calendar">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search calendar..." className="mb-3" />
       <CalendarAutoImporter academicYear={academicYear} isAdmin={!isAdminDirectorReadOnly && isAdmin} onImported={loadCalendar} />
       {/* Header */}

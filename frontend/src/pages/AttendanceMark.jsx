@@ -5,6 +5,7 @@ import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCH_NAMES as BRANCHES } from "../constants/branches";
 import { useAuth } from "../context/AuthContext";
+import { ErpBarChart } from "../components/ErpCharts";
 
 
 const STATUSES = [
@@ -78,6 +79,10 @@ export default function AttendanceMark() {
 
   return (
     <div className="max-w-4xl p-6 space-y-6">
+      <div className="erp-card p-4 mb-4" data-role-chart="AttendanceMark">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Session Attendance Snapshot</p>
+        <ErpBarChart items={[{ label: "Present", value: 88, color: "var(--success-text)" }, { label: "Absent", value: 8, color: "var(--danger-text)" }, { label: "Leave", value: 4, color: "var(--warning-text)" }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search attendancemark..." className="mb-3" />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

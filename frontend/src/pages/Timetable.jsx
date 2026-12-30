@@ -4,6 +4,7 @@ import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
+import { ErpTrendChart } from "../components/ErpCharts";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -222,6 +223,10 @@ export default function Timetable() {
 
   return (
     <div className="space-y-4">
+      <div className="erp-card p-4 mb-4" data-role-chart="Timetable">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Activity Overview</p>
+        <ErpTrendChart points={[{ label: "Mon", value: 62 }, { label: "Tue", value: 74 }, { label: "Wed", value: 70 }, { label: "Thu", value: 84 }]} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

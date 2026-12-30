@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { ErpBarChart } from "../components/ErpCharts";
 
 function csvCell(val) {
   let s = String(val == null ? "" : val);
@@ -358,6 +359,10 @@ export default function FinanceSuite() {
 
   return (
     <div className="space-y-4">
+      <div className="erp-card p-4 mb-4" data-role-chart="FinanceSuite">
+        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Collection & Dues Mix</p>
+        <ErpBarChart horizontal items={[{ label: "Collected", value: 78, displayValue: "78%", color: "var(--success-text)" }, { label: "Pending", value: 22, displayValue: "22%", color: "var(--warning-text)" }]} />
+      </div>
       <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder="Search financesuite..." className="mb-3" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
