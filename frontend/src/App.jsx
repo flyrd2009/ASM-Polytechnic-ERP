@@ -35,6 +35,7 @@ const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
 const AdminSecuritySettings = lazy(() => import("./pages/admin/AdminSecuritySettings"));
 const AdminApprovals = lazy(() => import("./pages/admin/AdminApprovals"));
 const AdminAuditLogs = lazy(() => import("./pages/admin/AdminAuditLogs"));
+const AcademicScopePromotionPage = lazy(() => import("./pages/admin/AcademicScopePromotionPage"));
 const MyApprovals = lazy(() => import("./pages/MyApprovals"));
 const StudentList = lazy(() => import("./pages/StudentList"));
 const ManageStudent = lazy(() => import("./pages/ManageStudent"));
@@ -375,6 +376,14 @@ export default function App() {
 
                     <Route path="*" element={<Navigate to="/dashboard" replace />} />
                   </Route>
+                    <Route
+                      path="admin/academic-scope"
+                      element={
+                        <ProtectedRoute allowedRoles={["admin"]}>
+                          <AcademicScopePromotionPage />
+                        </ProtectedRoute>
+                      }
+                    />
                 </Route>
               </Routes>
             </Suspense>
