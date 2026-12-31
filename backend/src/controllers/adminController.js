@@ -25,6 +25,15 @@ const { normalizeBranchName } = require("../constants/branches");
 // the SIS module, or adding a staff member. Always starts with a random
 // temp password and forcePasswordReset=true, same as the seed admin does,
 // so nobody's real password ever passes through the admin's hands.
+function normalizeBranch(dept) {
+  if (dept === undefined || dept === null) return null;
+  const v = String(dept).trim();
+  if (!v) return null;
+  const upper = v.toUpperCase();
+  const aliases = { CS: "CSE", "COMPUTER SCIENCE": "CSE", MECH: "ME", ELEC: "EE", CIVIL: "CE" };
+  return aliases[upper] || upper;
+}
+
 async function createUser(req, res) {
   let { loginId, email, fullName, role, subRole, phone, studentProfile, designation, department, qualification, employmentType, category, joiningDate, address } = req.body;
   if (role === "student" && (!loginId || String(loginId).trim().toUpperCase() === "AUTO") && studentProfile?.branch) {

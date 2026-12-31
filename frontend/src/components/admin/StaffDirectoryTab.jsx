@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/apiError";
 import Avatar from "../Avatar";
 import { mergeStaffMeta } from "./AddStaffModal";
+import { ASM_BRANCHES } from "../EnrollStudentForm";
 import { useRealtimeSync } from "../../hooks/useRealtimeSync";
 
 const STAFF_ROLES = new Set(["faculty", "teacher", "accounts", "library"]);
@@ -33,6 +34,7 @@ export default function StaffDirectoryTab({
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
+  const [branchFilter, setBranchFilter] = useState("ALL");
 
   const loadStaff = useCallback(async () => {
     setLoading(true);
@@ -77,6 +79,7 @@ export default function StaffDirectoryTab({
       const r = String(s.role || "").toLowerCase();
       if (roleFilter === "faculty" && r !== "faculty" && r !== "teacher") return false;
       if (roleFilter !== "ALL" && roleFilter !== "faculty" && r !== roleFilter) return false;
+      if (branchFilter !== "ALL" && String(s.department || "").toUpperCase() !== branchFilter.toUpperCase()) return false;
       if (q) {
         const hay = `${s.fullName || ""} ${s.loginId || ""} ${s.email || ""} ${s.phone || ""} ${s.designation || ""} ${s.department || ""}`.toLowerCase();
         return hay.includes(q);
@@ -144,6 +147,10 @@ export default function StaffDirectoryTab({
             <option value="faculty">Faculty</option>
             <option value="accounts">Accounts</option>
             <option value="library">Library</option>
+            </select>
+            <select value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)} className="glass-input w-auto">
+              <option value="ALL">All Branches</option>
+              {(ASM_BRANCHES || []).map((b) => <option key={b.code || b.name} value={b.code || b.name}>{b.name || b.code}</option>)}
             </select>
         </div>
 
