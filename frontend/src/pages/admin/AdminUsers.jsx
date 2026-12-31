@@ -31,16 +31,17 @@ const ROLES = ["admin", "faculty", "student", "parent", "accounts", "library"];
 export default function AdminUsers() {
   const { confirmDialog } = useFeedback();
   const [activeTab, setActiveTab] = useState("users");
-  const adminAccounts = (Array.isArray(users) ? users : []).filter(
-    (u) => String(u?.role || "").toLowerCase() === "admin"
-  );
-  const [searchParams, setSearchParams] = useSearchParams();
+const [searchParams, setSearchParams] = useSearchParams();
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showImportStaff, setShowImportStaff] = useState(false);
   const [staffRefreshKey, setStaffRefreshKey] = useState(0); // "users" | "students" | "parents"
 
   // Users state
   const [users, setUsers] = useState([]);
+  const adminAccounts = useMemo(
+    () => (Array.isArray(users) ? users : []).filter((u) => String(u?.role || "").toLowerCase() === "admin"),
+    [users]
+  );
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
