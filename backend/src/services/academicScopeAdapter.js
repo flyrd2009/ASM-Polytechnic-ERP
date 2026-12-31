@@ -106,13 +106,28 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     if (isPostgres) return "users";
     try {
       const tables = await getAll(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND LOWER(name) = 'users'"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND LOWER(name) IN ('user', 'users')"
       );
-      if (Array.isArray(tables) && tables.length > 0 && tables[0].name) {
-        return tables[0].name;
+      if (Array.isArray(tables) && tables.length > 0) {
+        const exactUser = tables.find((t) => t.name === "User") || tables.find((t) => t.name === "users");
+        return (exactUser || tables[0]).name;
       }
     } catch (_) {}
-    return "users";
+    return "User";
+  }
+
+  async function resolveStudentTable() {
+    if (isPostgres) return "students";
+    try {
+      const tables = await getAll(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND LOWER(name) IN ('student', 'students')"
+      );
+      if (Array.isArray(tables) && tables.length > 0) {
+        const exact = tables.find((t) => t.name === "Student") || tables.find((t) => t.name === "students");
+        return (exact || tables[0]).name;
+      }
+    } catch (_) {}
+    return null;
   }
 
   async function loadStudentsForCohort({ from_semester, branch_code }) {
@@ -127,22 +142,54 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         const cols = await getAll(`PRAGMA table_info(${usersTable})`);
         if (!Array.isArray(cols) || cols.length === 0) return [];
         const names = new Set(cols.map((c) => c.name));
-        if (!names.has("semester_num") && names.has("semester")) semCol = "semester";
-        if (!names.has("branch_code") && names.has("branch")) branchCol = "branch";
+        if (!names.has("semester_num")) {
+          if (names.has("semester")) semCol = "semester";
+          else if (names.has("currentSemester")) semCol = "currentSemester";
+        }
+        if (!names.has("branch_code")) {
+          if (names.has("branch")) branchCol = "branch";
+          else if (names.has("branchCode")) branchCol = "branchCode";
+          else if (names.has("department")) branchCol = "department";
+        }
         if (!names.has("status") && names.has("account_status")) statusCol = "account_status";
-        if (!names.has("login_id") && names.has("loginId")) loginCol = "loginId";
+        if (!names.has("login_id")) {
+          if (names.has("loginId")) loginCol = "loginId";
+          else if (names.has("roll_no")) loginCol = "roll_no";
+        }
       } catch (_) {
         return [];
       }
     }
 
     const params = [Number(from_semester)];
-    let sql = `SELECT id, ${loginCol} AS login_id, ${branchCol} AS branch_code, ${semCol} AS semester_num, ${statusCol} AS status FROM ${usersTable} WHERE LOWER(role) = 'student' AND ${semCol} = ?`;
+    let sql = `SELECT id, ${loginCol} AS login_id, ${branchCol} AS branch_code, ${semCol} AS semester_num, ${statusCol} AS status FROM ${usersTable} WHERE LOWER(role) = 'student' AND CAST(${semCol} AS INTEGER) = ?`;
     if (branch_code) {
-      sql += ` AND ${branchCol} = ?`;
+      sql += ` AND UPPER(${branchCol}) = UPPER(?)`;
       params.push(branch_code);
     }
-    return getAll(adaptSql(sql), params);
+    const rows = await getAll(adaptSql(sql), params);
+    if (Array.isArray(rows) && rows.length > 0) return rows;
+
+    const studentTable = await resolveStudentTable();
+    if (!studentTable) return rows;
+
+    try {
+      const sCols = await getAll(`PRAGMA table_info(${studentTable})`);
+      const sNames = new Set((sCols || []).map((c) => c.name));
+      const sSem = sNames.has("semester_num") ? "semester_num" : (sNames.has("semester") ? "semester" : null);
+      const sBranch = sNames.has("branch_code") ? "branch_code" : (sNames.has("branch") ? "branch" : null);
+      if (!sSem) return rows;
+
+      const sParams = [Number(from_semester)];
+      let sSql = `SELECT id, id AS login_id, ${sBranch || "''"} AS branch_code, ${sSem} AS semester_num, 'ACTIVE' AS status FROM ${studentTable} WHERE CAST(${sSem} AS INTEGER) = ?`;
+      if (branch_code && sBranch) {
+        sSql += ` AND UPPER(${sBranch}) = UPPER(?)`;
+        sParams.push(branch_code);
+      }
+      return await getAll(adaptSql(sSql), sParams);
+    } catch (_) {
+      return rows;
+    }
   }
 
   async function applyPromotionTransaction({ actor_id, plan }) {
@@ -165,7 +212,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
           ]
         );
         await runQuery(
-          adaptSql(`UPDATE Users SET semester_num = ?, status = ? WHERE CAST(id AS TEXT) = CAST(? AS TEXT)`),
+          adaptSql(`UPDATE User SET semester_num = ?, status = ? WHERE CAST(id AS TEXT) = CAST(? AS TEXT)`),
           [item.to_semester, item.next_account_status, String(item.student_id)]
         );
         updated += 1;
