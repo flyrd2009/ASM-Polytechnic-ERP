@@ -298,6 +298,10 @@ let shuttingDown = false;
 async function start() {
   try {
     await sequelize.authenticate();
+    // [RBAC_ENSURE_TABLES]
+    if (typeof academicScopeAdapter !== "undefined" && typeof academicScopeAdapter.ensureTables === "function") {
+      await academicScopeAdapter.ensureTables();
+    }
     const isSqlite = sequelize.getDialect() === "sqlite";
     await sequelize.sync(isSqlite ? {} : { alter: process.env.NODE_ENV !== "production" });
     if (!isSqlite) {
