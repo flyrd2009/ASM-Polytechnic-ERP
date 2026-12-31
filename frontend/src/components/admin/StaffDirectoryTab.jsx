@@ -7,7 +7,7 @@ import Avatar from "../Avatar";
 import { mergeStaffMeta } from "./AddStaffModal";
 import { useRealtimeSync } from "../../hooks/useRealtimeSync";
 
-const STAFF_ROLES = new Set(["faculty", "teacher", "accounts", "library", "admin"]);
+const STAFF_ROLES = new Set(["faculty", "teacher", "accounts", "library"]);
 
 const ROLE_BADGE = {
   faculty: "erp-badge-primary",
@@ -67,9 +67,8 @@ export default function StaffDirectoryTab({
       if (r === "faculty" || r === "teacher") faculty += 1;
       else if (r === "accounts") accounts += 1;
       else if (r === "library") library += 1;
-      else if (r === "admin") admin += 1;
     }
-    return { total: staff.length, faculty, accounts, library, admin };
+    return { total: staff.length, faculty, accounts, library };
   }, [staff]);
 
   const filtered = useMemo(() => {
@@ -124,10 +123,6 @@ export default function StaffDirectoryTab({
           <div className="text-xs" style={{ color: "var(--text-muted)" }}>Accounts</div>
           <div className="text-2xl font-bold mt-1" style={{ color: "var(--warning-text)" }}>{stats.accounts}</div>
         </div>
-        <div className="erp-card p-4">
-          <div className="text-xs" style={{ color: "var(--text-muted)" }}>Admins</div>
-          <div className="text-2xl font-bold mt-1" style={{ color: "var(--success-text)" }}>{stats.admin}</div>
-        </div>
       </div>
 
       {/* Action Bar & Filters */}
@@ -149,8 +144,7 @@ export default function StaffDirectoryTab({
             <option value="faculty">Faculty</option>
             <option value="accounts">Accounts</option>
             <option value="library">Library</option>
-            <option value="admin">Admin</option>
-          </select>
+            </select>
         </div>
 
         <div className="flex flex-wrap gap-2">

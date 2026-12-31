@@ -31,6 +31,9 @@ const ROLES = ["admin", "faculty", "student", "parent", "accounts", "library"];
 export default function AdminUsers() {
   const { confirmDialog } = useFeedback();
   const [activeTab, setActiveTab] = useState("users");
+  const adminAccounts = (Array.isArray(users) ? users : []).filter(
+    (u) => String(u?.role || "").toLowerCase() === "admin"
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showImportStaff, setShowImportStaff] = useState(false);
@@ -356,7 +359,41 @@ export default function AdminUsers() {
         </div>
       )}
 
-      {/* SUB-TAB 1: ALL USERS */}
+            {/* SUB-TAB: ADMINS */}
+      {activeTab === "admins" && (
+        <div className="erp-card">
+          <div className="erp-table-container" role="grid">
+            <table className="erp-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Login ID</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adminAccounts.length === 0 ? (
+                  <tr><td colSpan={5} className="erp-table-empty">No admin accounts found.</td></tr>
+                ) : (
+                  adminAccounts.map((u) => (
+                    <tr key={u.id}>
+                      <td>{u.name || u.fullName || u.login_id || "Admin"}</td>
+                      <td>{u.login_id || u.username || "-"}</td>
+                      <td><span className="erp-badge erp-badge-info">Admin</span></td>
+                      <td>{u.email || u.phone || "-"}</td>
+                      <td>{u.status || "Active"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+{/* SUB-TAB 1: ALL USERS */}
       {activeTab === "users" && (
         <>
           <div className="flex gap-3">
