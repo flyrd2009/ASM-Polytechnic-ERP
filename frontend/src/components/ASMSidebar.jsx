@@ -17,6 +17,7 @@ export const NAV_GROUPS_BY_ROLE = {
         { to: "/finance", label: "Finance Suite", icon: "wallet" },
         { to: "/admin/security", label: "Settings", icon: "settings" },
         { to: "/admin/audit-logs", label: "Audit Logs", icon: "shield" },
+        { to: "/admin/academic-scope", label: "Scope & Promotions", icon: "shield" },
       ],
     },
     {
