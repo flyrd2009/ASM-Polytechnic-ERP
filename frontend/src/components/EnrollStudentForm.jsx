@@ -495,15 +495,8 @@ export default function EnrollStudentForm({
             }}
           >
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <div className="flex flex-col sm:flex-row items-start gap-4">
-  <div className="text-center px-2 shrink-0">
-                    <span className="text-xl block">📷</span>
-                    <span className="text-[11px] font-medium block mt-1" style={{ color: "var(--text-muted)" }}>
-                      Upload Photo
-                    </span>
-                  </div>
-  <div className="flex-1 min-w-0 w-full space-y-3">
-    photoInputRef.current?.click()}
+              <div
+                onClick={() => photoInputRef.current?.click()}
                 className="w-24 h-28 rounded-xl flex-shrink-0 overflow-hidden flex flex-col items-center justify-center cursor-pointer"
                 style={{
                   background: "var(--glass-input-bg)",
@@ -514,10 +507,14 @@ export default function EnrollStudentForm({
                 {photoPreview ? (
                   <img src={photoPreview} alt="Student" className="w-full h-full object-cover" />
                 ) : (
-                  
+                  <div className="text-center px-2">
+                    <span className="text-xl block">📷</span>
+                    <span className="text-[11px] font-medium block mt-1" style={{ color: "var(--text-muted)" }}>
+                      Upload Photo
+                    </span>
+                  </div>
                 )}
-  </div>
-</div>
+              </div>
 
               <div className="flex-1 min-w-0 w-full space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -603,6 +600,46 @@ export default function EnrollStudentForm({
 
             {/* Student Details + Photo Upload */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left-Side Photo Upload Box */}
+              <div className="lg:col-span-3 flex flex-col items-center">
+                <div
+                  onClick={() => photoInputRef.current?.click()}
+                  className="w-36 h-44 rounded-xl flex flex-col items-center justify-center overflow-hidden cursor-pointer"
+                  style={{
+                    background: "var(--glass-input-bg)",
+                    border: "2px solid var(--glass-input-border)",
+                  }}
+                >
+                  {photoPreview ? (
+                    <img src={photoPreview} alt="Student" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="text-center p-3">
+                      <span className="text-2xl block mb-1">🖼️</span>
+                      <span className="text-xs font-semibold block" style={{ color: "var(--text-secondary)" }}>
+                        Photo
+                      </span>
+                      <span className="text-[11px] block mt-1" style={{ color: "var(--text-muted)" }}>
+                        JPG, PNG or WebP (Max 2 MB)
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoPick}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  className="erp-btn erp-btn-secondary erp-btn-sm mt-2.5"
+                >
+                  {photoPreview ? "Change Photo" : "Upload Photo"}
+                </button>
+              </div>
+
               <div className="lg:col-span-9 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -753,46 +790,6 @@ export default function EnrollStudentForm({
                     </select>
                   </div>
                 </div>
-              </div>
-
-              {/* Right-Side Photo Upload Box */}
-              <div className="lg:col-span-3 flex flex-col items-center">
-                <div
-                  onClick={() => photoInputRef.current?.click()}
-                  className="w-36 h-44 rounded-xl flex flex-col items-center justify-center overflow-hidden cursor-pointer"
-                  style={{
-                    background: "var(--glass-input-bg)",
-                    border: "2px solid var(--glass-input-border)",
-                  }}
-                >
-                  {photoPreview ? (
-                    <img src={photoPreview} alt="Student" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="text-center p-3">
-                      <span className="text-2xl block mb-1">🖼️</span>
-                      <span className="text-xs font-semibold block" style={{ color: "var(--text-secondary)" }}>
-                        Photo
-                      </span>
-                      <span className="text-[11px] block mt-1" style={{ color: "var(--text-muted)" }}>
-                        JPG, PNG or WebP (Max 2 MB)
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <input
-                  ref={photoInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handlePhotoPick}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                  className="erp-btn erp-btn-secondary erp-btn-sm mt-2.5"
-                >
-                  {photoPreview ? "Change Photo" : "Upload Photo"}
-                </button>
               </div>
             </div>
 
