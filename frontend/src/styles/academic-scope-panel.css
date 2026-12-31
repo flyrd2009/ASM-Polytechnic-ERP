@@ -1,0 +1,116 @@
+.asm-scope-panel {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"] .asm-scope-panel,
+html[data-theme-mode="dark"] .asm-scope-panel,
+html.dark .asm-scope-panel {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f1f5f9;
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.45);
+}
+
+.asm-scope-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+html[data-theme="dark"] .asm-scope-label,
+html[data-theme-mode="dark"] .asm-scope-label,
+html.dark .asm-scope-label {
+  color: #94a3b8;
+}
+
+.asm-scope-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.asm-scope-input:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+}
+
+html[data-theme="dark"] .asm-scope-input,
+html[data-theme-mode="dark"] .asm-scope-input,
+html.dark .asm-scope-input {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(2, 6, 23, 0.65);
+  color: #f8fafc;
+}
+
+.asm-scope-table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+html[data-theme="dark"] .asm-scope-table-wrap,
+html[data-theme-mode="dark"] .asm-scope-table-wrap,
+html.dark .asm-scope-table-wrap {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(2, 6, 23, 0.45);
+}
+
+.asm-scope-thead {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(241, 245, 249, 0.85);
+  color: #475569;
+}
+
+html[data-theme="dark"] .asm-scope-thead,
+html[data-theme-mode="dark"] .asm-scope-thead,
+html.dark .asm-scope-thead {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+}
+
+.asm-scope-preview-btn {
+  flex: 1;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  transition: background-color 140ms ease;
+}
+
+.asm-scope-preview-btn:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+html[data-theme="dark"] .asm-scope-preview-btn,
+html[data-theme-mode="dark"] .asm-scope-preview-btn,
+html.dark .asm-scope-preview-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .asm-scope-preview-btn:hover:not(:disabled),
+html[data-theme-mode="dark"] .asm-scope-preview-btn:hover:not(:disabled),
+html.dark .asm-scope-preview-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}

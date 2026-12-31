@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import "../styles/academic-scope-panel.css";
 
 const FALLBACK_BRANCHES = [
   "Computer Science & Engineering (BTE Code-1695)",
@@ -9,12 +10,6 @@ const FALLBACK_BRANCHES = [
   "Mechanical Engineering (Automobile) (BTE Code-1695)",
   "Mechanical Engineering (Production) (BTE Code-1695)",
 ];
-
-const inputClass =
-  "w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
-
-const labelClass =
-  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500";
 
 export default function AcademicScopePromotionPanel({ apiBase = "", token, session = "2026-27" }) {
   const [branches, setBranches] = useState(FALLBACK_BRANCHES);
@@ -150,18 +145,18 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   return (
-    <section className="space-y-6 rounded-3xl border border-white/70 bg-white/70 p-6 text-slate-900 shadow-lg backdrop-blur-xl">
+    <section className="asm-scope-panel space-y-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-xl font-semibold tracking-tight">
             Academic Scope &amp; Semester Promotion
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs opacity-75">
             Manage RBAC scope assignments and preview/execute semester promotions using exact BTE department names.
           </p>
         </div>
         {statusMsg && (
-          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-medium text-indigo-700">
+          <span className="rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-1 text-xs font-medium">
             {statusMsg}
           </span>
         )}
@@ -169,21 +164,21 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
 
       <form onSubmit={handleAssign} className="grid gap-4 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-4">
-          <label className={labelClass}>Target User UUID</label>
+          <label className="asm-scope-label">Target User UUID</label>
           <input
             required
             placeholder="e.g. 2dfa7863-f15a-423d-802e-94d2e6de1aba"
             value={form.user_id}
             onChange={(e) => setForm({ ...form, user_id: e.target.value })}
-            className={inputClass}
+            className="asm-scope-input"
           />
         </div>
         <div className="lg:col-span-2">
-          <label className={labelClass}>Scope Type</label>
+          <label className="asm-scope-label">Scope Type</label>
           <select
             value={form.scope_type}
             onChange={(e) => setForm({ ...form, scope_type: e.target.value })}
-            className={inputClass}
+            className="asm-scope-input"
           >
             <option value="BRANCH_HOD">BRANCH_HOD</option>
             <option value="FIRST_YEAR_HOD">FIRST_YEAR_HOD</option>
@@ -191,11 +186,11 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
           </select>
         </div>
         <div className="lg:col-span-4">
-          <label className={labelClass}>Department / Branch</label>
+          <label className="asm-scope-label">Department / Branch</label>
           <select
             value={form.branch_code}
             onChange={(e) => setForm({ ...form, branch_code: e.target.value })}
-            className={inputClass}
+            className="asm-scope-input"
           >
             {branches.map((b) => (
               <option key={b} value={b}>{b}</option>
@@ -213,10 +208,10 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/60">
+      <div className="asm-scope-table-wrap">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+            <tr className="asm-scope-thead text-[11px] font-semibold uppercase tracking-wider">
               <th className="px-4 py-3">ID</th>
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Scope</th>
@@ -224,20 +219,20 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/60">
+          <tbody className="divide-y divide-slate-200/50">
             {assignments.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-4 py-6 text-center text-sm opacity-75">
                   No active scope assignments for session {form.academic_session}.
                 </td>
               </tr>
             ) : (
               assignments.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50/80">
+                <tr key={a.id} className="hover:bg-slate-500/5">
                   <td className="px-4 py-3 font-medium">{a.id}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{a.user_id}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{a.user_id}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                    <span className="rounded-md bg-slate-500/15 px-2 py-0.5 text-xs font-medium">
                       {a.scope_type}
                     </span>
                   </td>
@@ -258,33 +253,33 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </table>
       </div>
 
-      <div className="space-y-4 border-t border-slate-200/70 pt-5">
+      <div className="space-y-4 border-t border-slate-200/60 pt-5">
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-2">
-            <label className={labelClass}>Academic Session</label>
+            <label className="asm-scope-label">Academic Session</label>
             <input
               value={promo.academic_session}
               onChange={(e) => setPromo({ ...promo, academic_session: e.target.value })}
-              className={inputClass}
+              className="asm-scope-input"
             />
           </div>
           <div className="lg:col-span-2">
-            <label className={labelClass}>From Semester</label>
+            <label className="asm-scope-label">From Semester</label>
             <input
               type="number"
               min={1}
               max={6}
               value={promo.from_semester}
               onChange={(e) => setPromo({ ...promo, from_semester: e.target.value })}
-              className={inputClass}
+              className="asm-scope-input"
             />
           </div>
           <div className="lg:col-span-5">
-            <label className={labelClass}>Target Branch</label>
+            <label className="asm-scope-label">Target Branch</label>
             <select
               value={promo.branch_code}
               onChange={(e) => setPromo({ ...promo, branch_code: e.target.value })}
-              className={inputClass}
+              className="asm-scope-input"
             >
               {branches.map((b) => (
                 <option key={b} value={b}>{b}</option>
@@ -295,7 +290,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
             <button
               disabled={busy}
               onClick={() => runPromotion(true)}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
+              className="asm-scope-preview-btn disabled:opacity-50"
             >
               Preview
             </button>
@@ -310,7 +305,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
 
         {preview?.summary && (
-          <pre className="overflow-x-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-xs text-emerald-300">
+          <pre className="overflow-x-auto rounded-2xl border border-slate-200/40 bg-slate-950 p-4 text-xs text-emerald-300">
             {JSON.stringify(preview.summary, null, 2)}
           </pre>
         )}
