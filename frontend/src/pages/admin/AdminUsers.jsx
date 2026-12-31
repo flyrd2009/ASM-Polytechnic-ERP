@@ -500,7 +500,7 @@ const [searchParams, setSearchParams] = useSearchParams();
                           >
                             Reset PW
                           </button>
-                          {u.status === "disabled" ? (
+                          {String(u.role || "").toLowerCase() !== "admin" && (u.status === "disabled" ? (
                             <button
                               onClick={() => handleStatus(u.id, "active", u.fullName)}
                               className="text-xs hover:underline"
@@ -516,7 +516,7 @@ const [searchParams, setSearchParams] = useSearchParams();
                             >
                               Disable
                             </button>
-                          )}
+                          ))}
                           <button
                             onClick={() => setEditUserTarget(u)}
                             className="text-xs hover:underline"

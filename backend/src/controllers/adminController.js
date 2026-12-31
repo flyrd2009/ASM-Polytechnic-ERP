@@ -174,6 +174,10 @@ async function updateUser(req, res) {
   const { userId } = req.params;
   const user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ error: "User not found." });
+  if (String(user.role || "").toLowerCase() === "admin") {
+    return res.status(403).json({ error: "Admin accounts cannot be deleted." });
+  }
+
 
   const { loginId, email, fullName, phone, designation, department, qualification, employmentType, category, joiningDate, address, subRole } = req.body;
   if (subRole !== undefined) {
@@ -267,6 +271,10 @@ async function setUserStatus(req, res) {
   }
   const user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ error: "User not found." });
+
+  if (String(user.role || "").toLowerCase() === "admin" && status !== "active") {
+    return res.status(403).json({ error: "Admin accounts cannot be disabled." });
+  }
 
   user.status = status;
   await user.save();
