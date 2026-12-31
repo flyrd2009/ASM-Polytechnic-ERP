@@ -1,4 +1,4 @@
-﻿export function buildEffectiveScope(user, assignments = []) {
+function buildEffectiveScope(user, assignments = []) {
   const baseRole = String(user?.role || "").toLowerCase();
   const isSuper = ["super_admin", "superadmin", "director", "admin"].includes(baseRole);
 
@@ -69,7 +69,7 @@
   };
 }
 
-export function createAcademicScopeMiddleware(queryAssignments) {
+function createAcademicScopeMiddleware(queryAssignments) {
   return async function resolveAcademicScope(req, res, next) {
     try {
       if (!req.user) {
@@ -86,3 +86,8 @@ export function createAcademicScopeMiddleware(queryAssignments) {
     }
   };
 }
+
+module.exports = {
+  buildEffectiveScope,
+  createAcademicScopeMiddleware,
+};
