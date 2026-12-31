@@ -11,10 +11,10 @@ const FALLBACK_BRANCHES = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-slate-300/80 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/15 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-400";
+  "w-full rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
 
 const labelClass =
-  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400";
+  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500";
 
 export default function AcademicScopePromotionPanel({ apiBase = "", token, session = "2026-27" }) {
   const [branches, setBranches] = useState(FALLBACK_BRANCHES);
@@ -150,18 +150,18 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   return (
-    <section className="space-y-6 rounded-3xl border border-slate-200/80 bg-white/75 p-6 text-slate-900 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-100">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-white/10">
+    <section className="space-y-6 rounded-3xl border border-white/70 bg-white/70 p-6 text-slate-900 shadow-lg backdrop-blur-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
             Academic Scope &amp; Semester Promotion
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500">
             Manage RBAC scope assignments and preview/execute semester promotions using exact BTE department names.
           </p>
         </div>
         {statusMsg && (
-          <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-medium text-indigo-700">
             {statusMsg}
           </span>
         )}
@@ -213,10 +213,10 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/60">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-100/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-300">
+            <tr className="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               <th className="px-4 py-3">ID</th>
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Scope</th>
@@ -224,20 +224,20 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">
+          <tbody className="divide-y divide-slate-200/60">
             {assignments.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
                   No active scope assignments for session {form.academic_session}.
                 </td>
               </tr>
             ) : (
               assignments.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-white/5">
+                <tr key={a.id} className="hover:bg-slate-50/80">
                   <td className="px-4 py-3 font-medium">{a.id}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{a.user_id}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{a.user_id}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-xs font-medium dark:bg-white/10">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
                       {a.scope_type}
                     </span>
                   </td>
@@ -258,7 +258,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </table>
       </div>
 
-      <div className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-white/10">
+      <div className="space-y-4 border-t border-slate-200/70 pt-5">
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-2">
             <label className={labelClass}>Academic Session</label>
@@ -295,14 +295,14 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
             <button
               disabled={busy}
               onClick={() => runPromotion(true)}
-              className="flex-1 rounded-xl border border-slate-300 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-100 disabled:opacity-50 dark:border-white/20 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
+              className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:opacity-50"
             >
               Preview
             </button>
             <button
               disabled={busy || !preview?.dry_run}
               onClick={() => runPromotion(false)}
-              className="flex-1 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Execute
             </button>
@@ -310,7 +310,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
 
         {preview?.summary && (
-          <pre className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-950 p-4 text-xs text-emerald-300 dark:border-white/10">
+          <pre className="overflow-x-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-xs text-emerald-300">
             {JSON.stringify(preview.summary, null, 2)}
           </pre>
         )}
