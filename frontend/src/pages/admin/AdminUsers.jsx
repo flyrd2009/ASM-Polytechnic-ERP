@@ -33,6 +33,9 @@ export default function AdminUsers() {
   const [activeTab, setActiveTab] = useState("users");
 const [searchParams, setSearchParams] = useSearchParams();
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [showAddAdmin, setShowAddAdmin] = useState(false);
+  const [adminForm, setAdminForm] = useState({ fullName: "", loginId: "", email: "", phone: "", password: "" });
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [showImportStaff, setShowImportStaff] = useState(false);
   const [staffRefreshKey, setStaffRefreshKey] = useState(0); // "users" | "students" | "parents"
 
@@ -247,6 +250,31 @@ const [searchParams, setSearchParams] = useSearchParams();
       setDeleteUserTarget(null);
     }
   }
+  async function handleCreateAdmin(e) {
+    e.preventDefault();
+    setCreatingAdmin(true);
+    setError("");
+    try {
+      const payload = {
+        fullName: adminForm.fullName.trim(),
+        loginId: adminForm.loginId.trim(),
+        email: adminForm.email.trim(),
+        phone: adminForm.phone.trim() || undefined,
+        password: adminForm.password || undefined,
+        role: "admin",
+      };
+      const { data } = await api.post("/admin/users", payload);
+      setActionMsg(data?.message || `Admin account ${payload.loginId} created.`);
+      setAdminForm({ fullName: "", loginId: "", email: "", phone: "", password: "" });
+      setShowAddAdmin(false);
+      notifyLocalTabs("User");
+      await loadUsers();
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not create admin account.") || "Could not create admin account.");
+    } finally {
+      setCreatingAdmin(false);
+    }
+  }
 
   async function handleDeleteParent(parentId) {
     try {
@@ -370,8 +398,13 @@ const [searchParams, setSearchParams] = useSearchParams();
       )}
 
             {/* SUB-TAB: ADMINS */}
-      {activeTab === "admins" && (
-        <div className="erp-card">
+{activeTab === "admins" && (
+  <div className="space-y-3">
+    <div className="flex justify-between items-center">
+      <div className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>Administrator Accounts ({adminAccounts.length})</div>
+      <button type="button" onClick={() => setShowAddAdmin(true)} className="erp-btn erp-btn-primary">+ Add Admin</button>
+    </div>
+    <div className="erp-card">
           <div className="erp-table-container" role="grid">
             <table className="erp-table">
               <thead>
@@ -390,7 +423,7 @@ const [searchParams, setSearchParams] = useSearchParams();
                   adminAccounts.map((u) => (
                     <tr key={u.id}>
                       <td>{u.name || u.fullName || u.login_id || "Admin"}</td>
-                      <td>{u.login_id || u.username || "-"}</td>
+                      <td>{u.loginId || u.login_id || "-"}</td>
                       <td><span className="erp-badge erp-badge-info">Admin</span></td>
                       <td>{u.email || u.phone || "-"}</td>
                       <td>{u.status || "Active"}</td>
@@ -401,6 +434,7 @@ const [searchParams, setSearchParams] = useSearchParams();
             </table>
           </div>
         </div>
+      </div>
       )}
 
 {/* SUB-TAB 1: ALL USERS */}
@@ -884,6 +918,22 @@ const [searchParams, setSearchParams] = useSearchParams();
           parent={viewChildrenTarget}
           onClose={() => setViewChildrenTarget(null)}
         />
+      )}
+      {showAddAdmin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleCreateAdmin} className="erp-card w-full max-w-md p-6 space-y-3">
+            <h2 className="text-lg font-bold">Add Admin Account</h2>
+            <input required placeholder="Full Name" value={adminForm.fullName} onChange={(e) => setAdminForm((f) => ({ ...f, fullName: e.target.value }))} className="glass-input w-full" />
+            <input required placeholder="Login ID (e.g. admin2)" value={adminForm.loginId} onChange={(e) => setAdminForm((f) => ({ ...f, loginId: e.target.value }))} className="glass-input w-full" />
+            <input required type="email" placeholder="Email" value={adminForm.email} onChange={(e) => setAdminForm((f) => ({ ...f, email: e.target.value }))} className="glass-input w-full" />
+            <input placeholder="Phone (optional)" value={adminForm.phone} onChange={(e) => setAdminForm((f) => ({ ...f, phone: e.target.value }))} className="glass-input w-full" />
+            <input type="password" placeholder="Temporary Password (optional)" value={adminForm.password} onChange={(e) => setAdminForm((f) => ({ ...f, password: e.target.value }))} className="glass-input w-full" />
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setShowAddAdmin(false)} className="erp-btn erp-btn-secondary">Cancel</button>
+              <button type="submit" disabled={creatingAdmin} className="erp-btn erp-btn-primary">{creatingAdmin ? "Creating..." : "Create Admin"}</button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );
