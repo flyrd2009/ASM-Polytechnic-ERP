@@ -61,6 +61,7 @@ export function mergeStaffMeta(user) {
 }
 
 export function generateLoginId(role, department, existingCount = 0) {
+  const facId = formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }); if (facId) return facId;
   const year = String(new Date().getFullYear()).slice(-2);
   let code = "1695GN";
   if (role === "accounts") {
@@ -75,34 +76,35 @@ export function generateLoginId(role, department, existingCount = 0) {
   return `EMP${year}-${code}-${seq}`;
 }
 
-function branchToFacultyCode(dept) {
-  const raw = String(dept || "").trim().toUpperCase();
-  if (!raw) return "GN";
-  if (raw.includes("CSE") || raw.includes("COMPUTER") || raw === "CS") return "CS";
-  if (raw.includes("MECH") || raw === "ME") return "ME";
-  if (raw.includes("ELEC") && raw.includes("ENG") || raw === "EE") return "EE";
-  if (raw.includes("CIVIL") || raw === "CE") return "CE";
-  if (raw.includes("ELECTRON") || raw === "EC" || raw === "ECE") return "EC";
-  if (raw.includes("ACCOUNT") || raw.includes("FINANCE")) return "AC";
-  if (raw.includes("LIB")) return "LB";
-  return raw.replace(/[^A-Z0-9]/g, "").slice(0, 2) || "GN";
+
+function getFacultyBranchCode(deptOrBranch) {
+  const s = String(deptOrBranch || "").toUpperCase();
+  if (s.includes("CSE") || s.includes("COMPUTER") || /\bCS\b/.test(s)) return "CS";
+  if (s.includes("MECH") || /\bME\b/.test(s)) return "ME";
+  if (s.includes("ELEC") && s.includes("ENG") || /\bEE\b/.test(s)) return "EE";
+  if (s.includes("CIVIL") || /\bCE\b/.test(s)) return "CE";
+  if (s.includes("ELECTRON") || s.includes("ECE") || /\bEC\b/.test(s)) return "EC";
+  if (/\bIT\b|INFO/.test(s)) return "IT";
+  const m = s.match(/\b(CS|ME|EE|CE|EC|IT)\b/);
+  return m ? m[1] : "CS";
 }
 
-function buildFacultyLoginId({ department, joiningDate, existingUsers = [] }) {
+function formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers = [] }) {
+  const r = String(role || "").toLowerCase();
+  if (!r.includes("faculty") && r !== "teacher") return null;
   const d = joiningDate ? new Date(joiningDate) : new Date();
-  const year = Number.isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear();
-  const yy = String(year).slice(-2);
-  const branch = branchToFacultyCode(department);
-  const prefix = `${yy}ASM${branch}FA`;
+  const yy = String(Number.isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear()).slice(-2);
+  const code = getFacultyBranchCode(department || branch);
+  const prefix = `${yy}ASM${code}FA`;
   const used = new Set(
     (Array.isArray(existingUsers) ? existingUsers : [])
       .map((u) => String(u?.loginId || u?.login_id || "").toUpperCase())
   );
-  for (let i = 1; i <= 99; i++) {
-    const candidate = `${prefix}${String(i).padStart(2, "0")}`;
-    if (!used.has(candidate)) return candidate;
+  for (let n = 1; n <= 99; n++) {
+    const id = `${prefix}${String(n).padStart(2, "0")}`;
+    if (!used.has(id)) return id;
   }
-  return `${prefix}${String(Math.floor(10 + Math.random() * 89))}`;
+  return `${prefix}99`;
 }
 
 export default function AddStaffModal({
@@ -164,21 +166,21 @@ export default function AddStaffModal({
         : "Lecturer"
     );
     const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === nextRole).length;
-    setLoginId(generateLoginId(nextRole, nextDept, roleCount));
+    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(nextRole, nextDept, roleCount))));
   }
 
   function handleDepartmentChange(nextDept) {
     setDepartment(nextDept);
     if (role === "faculty") {
       const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === role).length;
-      setLoginId(generateLoginId(role, nextDept, roleCount));
+      setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(role, nextDept, roleCount))));
     }
   }
 
   function handleRegenerateId() {
     const rand = Math.floor(10 + Math.random() * 89);
     const base = generateLoginId(role, department, existingUsers.length);
-    setLoginId(`${base}${rand}`);
+    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (`${base}${rand}`)));
   }
 
   function resetForAnother() {
@@ -190,7 +192,7 @@ export default function AddStaffModal({
     setQualification("");
     setAddress("");
     setError("");
-    setLoginId(generateLoginId(role, department, existingUsers.length + 1));
+    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(role, department, existingUsers.length + 1))));
   }
 
   async function handleCopyCredentials() {
@@ -427,7 +429,7 @@ export default function AddStaffModal({
                   <div className="flex gap-2">
                     <input
                       value={loginId}
-                      onChange={(e) => setLoginId(e.target.value)}
+                      onChange={(e) => setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (e.target.value)))}
                       placeholder="e.g., EMP26-1695CS-001"
                       className="glass-input font-mono flex-1"
                       required
