@@ -102,7 +102,21 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     return existing;
   }
 
+  async function resolveUsersTable() {
+    if (isPostgres) return "users";
+    try {
+      const tables = await getAll(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND LOWER(name) = 'users'"
+      );
+      if (Array.isArray(tables) && tables.length > 0 && tables[0].name) {
+        return tables[0].name;
+      }
+    } catch (_) {}
+    return "users";
+  }
+
   async function loadStudentsForCohort({ from_semester, branch_code }) {
+    const usersTable = await resolveUsersTable();
     let semCol = "semester_num";
     let branchCol = "branch_code";
     let statusCol = "status";
@@ -110,17 +124,20 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
 
     if (!isPostgres) {
       try {
-        const cols = await getAll("PRAGMA table_info(users)");
+        const cols = await getAll(`PRAGMA table_info(${usersTable})`);
+        if (!Array.isArray(cols) || cols.length === 0) return [];
         const names = new Set(cols.map((c) => c.name));
         if (!names.has("semester_num") && names.has("semester")) semCol = "semester";
         if (!names.has("branch_code") && names.has("branch")) branchCol = "branch";
         if (!names.has("status") && names.has("account_status")) statusCol = "account_status";
         if (!names.has("login_id") && names.has("loginId")) loginCol = "loginId";
-      } catch (_) {}
+      } catch (_) {
+        return [];
+      }
     }
 
     const params = [Number(from_semester)];
-    let sql = `SELECT id, ${loginCol} AS login_id, ${branchCol} AS branch_code, ${semCol} AS semester_num, ${statusCol} AS status FROM users WHERE LOWER(role) = 'student' AND ${semCol} = ?`;
+    let sql = `SELECT id, ${loginCol} AS login_id, ${branchCol} AS branch_code, ${semCol} AS semester_num, ${statusCol} AS status FROM ${usersTable} WHERE LOWER(role) = 'student' AND ${semCol} = ?`;
     if (branch_code) {
       sql += ` AND ${branchCol} = ?`;
       params.push(branch_code);
@@ -148,7 +165,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
           ]
         );
         await runQuery(
-          adaptSql(`UPDATE users SET semester_num = ?, status = ? WHERE CAST(id AS TEXT) = CAST(? AS TEXT)`),
+          adaptSql(`UPDATE Users SET semester_num = ?, status = ? WHERE CAST(id AS TEXT) = CAST(? AS TEXT)`),
           [item.to_semester, item.next_account_status, String(item.student_id)]
         );
         updated += 1;
