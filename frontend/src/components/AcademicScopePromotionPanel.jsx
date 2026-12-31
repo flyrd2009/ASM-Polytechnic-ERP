@@ -13,6 +13,7 @@ const FALLBACK_BRANCHES = [
 
 export default function AcademicScopePromotionPanel({ apiBase = "", token, session = "2026-27" }) {
   const [branches, setBranches] = useState(FALLBACK_BRANCHES);
+  const [staffOptions, setStaffOptions] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [form, setForm] = useState({
     user_id: "",
@@ -36,17 +37,62 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
-  async function loadDepartments() {
+  async function loadDepartmentsAndStaff() {
+    const byId = new Map();
+
     try {
       const res = await fetch(`${apiBase}/api/departments`, { headers, credentials: "include" });
-      if (!res.ok) return;
-      const data = await res.json();
-      const rows = Array.isArray(data) ? data : data.departments;
-      if (Array.isArray(rows) && rows.length > 0) {
-        const names = rows.map((d) => d.name).filter(Boolean);
-        if (names.length > 0) setBranches(names);
+      if (res.ok) {
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : data.departments;
+        if (Array.isArray(rows) && rows.length > 0) {
+          const names = rows.map((d) => d.name).filter(Boolean);
+          if (names.length > 0) setBranches(names);
+          for (const d of rows) {
+            if (d.hod_user_id) {
+              byId.set(String(d.hod_user_id), {
+                id: String(d.hod_user_id),
+                name: d.hod_name || "HOD",
+                meta: d.code || d.name || "Department HOD",
+                branch: d.name || "",
+              });
+            }
+          }
+        }
       }
     } catch (_) {}
+
+    try {
+      const res = await fetch(`${apiBase}/api/admin/users?limit=200`, { headers, credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.users || data.data || []);
+        for (const u of rows) {
+          if (!u?.id) continue;
+          const role = String(u.role || "").toLowerCase();
+          if (["student", "parent"].includes(role)) continue;
+          const id = String(u.id);
+          if (!byId.has(id)) {
+            byId.set(id, {
+              id,
+              name: u.full_name || u.name || u.login_id || "Staff",
+              meta: u.role || "staff",
+              branch: u.department || "",
+            });
+          }
+        }
+      }
+    } catch (_) {}
+
+    const list = Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name));
+    setStaffOptions(list);
+    if (list.length > 0 && !form.user_id) {
+      setForm((prev) => ({
+        ...prev,
+        user_id: list[0].id,
+        branch_code: list[0].branch || prev.branch_code,
+      }));
+    }
   }
 
   async function loadAssignments() {
@@ -61,15 +107,31 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   useEffect(() => {
-    loadDepartments().catch(() => {});
+    loadDepartmentsAndStaff().catch(() => {});
   }, []);
 
   useEffect(() => {
     loadAssignments().catch(() => {});
   }, [form.academic_session]);
 
+  function userLabel(userId) {
+    const found = staffOptions.find((u) => u.id === String(userId));
+    return found ? `${found.name} (${found.meta})` : userId;
+  }
+
+  function handleUserChange(e) {
+    const id = e.target.value;
+    const picked = staffOptions.find((u) => u.id === id);
+    setForm((prev) => ({
+      ...prev,
+      user_id: id,
+      branch_code: picked?.branch || prev.branch_code,
+    }));
+  }
+
   async function handleAssign(e) {
     e.preventDefault();
+    if (!form.user_id) return;
     setBusy(true);
     setStatusMsg("");
     try {
@@ -152,7 +214,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
             Academic Scope &amp; Semester Promotion
           </h2>
           <p className="text-xs opacity-75">
-            Manage RBAC scope assignments and preview/execute semester promotions using exact BTE department names.
+            Select a staff member/HOD to assign department scope, or preview and execute semester promotions.
           </p>
         </div>
         {statusMsg && (
@@ -164,14 +226,23 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
 
       <form onSubmit={handleAssign} className="grid gap-4 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-4">
-          <label className="asm-scope-label">Target User UUID</label>
-          <input
+          <label className="asm-scope-label">Staff / HOD</label>
+          <select
             required
-            placeholder="e.g. 2dfa7863-f15a-423d-802e-94d2e6de1aba"
             value={form.user_id}
-            onChange={(e) => setForm({ ...form, user_id: e.target.value })}
+            onChange={handleUserChange}
             className="asm-scope-input"
-          />
+          >
+            {staffOptions.length === 0 ? (
+              <option value="">No staff loaded yet</option>
+            ) : (
+              staffOptions.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name} — {u.meta}
+                </option>
+              ))
+            )}
+          </select>
         </div>
         <div className="lg:col-span-2">
           <label className="asm-scope-label">Scope Type</label>
@@ -199,7 +270,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
         <div className="lg:col-span-2">
           <button
-            disabled={busy}
+            disabled={busy || !form.user_id}
             type="submit"
             className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50"
           >
@@ -213,7 +284,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
           <thead>
             <tr className="asm-scope-thead text-[11px] font-semibold uppercase tracking-wider">
               <th className="px-4 py-3">ID</th>
-              <th className="px-4 py-3">User</th>
+              <th className="px-4 py-3">Staff / HOD</th>
               <th className="px-4 py-3">Scope</th>
               <th className="px-4 py-3">Branch</th>
               <th className="px-4 py-3 text-right">Action</th>
@@ -230,7 +301,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
               assignments.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-500/5">
                   <td className="px-4 py-3 font-medium">{a.id}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{a.user_id}</td>
+                  <td className="px-4 py-3">{userLabel(a.user_id)}</td>
                   <td className="px-4 py-3">
                     <span className="rounded-md bg-slate-500/15 px-2 py-0.5 text-xs font-medium">
                       {a.scope_type}
