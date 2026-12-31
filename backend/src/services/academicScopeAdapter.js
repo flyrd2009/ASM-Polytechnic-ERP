@@ -227,6 +227,22 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     return existing;
   }
 
+  async function resolveDepartmentBranchName(input) {
+    const raw = String(input || "").trim();
+    if (!raw) return "";
+    try {
+      const rows = await getAll("SELECT name, code FROM departments WHERE is_active = 1");
+      if (Array.isArray(rows)) {
+        const upper = raw.toUpperCase();
+        const exact = rows.find(
+          (r) => String(r.name || "").toUpperCase() === upper || String(r.code || "").toUpperCase() === upper
+        );
+        if (exact) return exact.name;
+      }
+    } catch (_) {}
+    return raw;
+  }
+
   async function resolveUsersTable() {
     if (isPostgres) return "users";
     try {
