@@ -60,8 +60,9 @@ export function mergeStaffMeta(user) {
   return user;
 }
 
-export function generateLoginId(role, department, existingCount = 0) {
-  const facId = formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }); if (facId) return facId;
+export function generateLoginId(role, department, existingCount = 0, form) {
+  const facId = formatFacultyLoginId({ role, department, joiningDate: form?.joiningDate, existingUsers: form?.existingUsers || [] });
+  if (facId) return facId;
   const year = String(new Date().getFullYear()).slice(-2);
   let code = "1695GN";
   if (role === "accounts") {
@@ -166,21 +167,21 @@ export default function AddStaffModal({
         : "Lecturer"
     );
     const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === nextRole).length;
-    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(nextRole, nextDept, roleCount))));
+    setLoginId(formatFacultyLoginId({ role: nextRole, department: nextDept, joiningDate, existingUsers }) || generateLoginId(nextRole, nextDept, roleCount));
   }
 
   function handleDepartmentChange(nextDept) {
     setDepartment(nextDept);
     if (role === "faculty") {
       const roleCount = existingUsers.filter((u) => String(u.role || "").toLowerCase() === role).length;
-      setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(role, nextDept, roleCount))));
+      setLoginId(formatFacultyLoginId({ role, department: nextDept, joiningDate, existingUsers }) || generateLoginId(role, nextDept, roleCount));
     }
   }
 
   function handleRegenerateId() {
     const rand = Math.floor(10 + Math.random() * 89);
     const base = generateLoginId(role, department, existingUsers.length);
-    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (`${base}${rand}`)));
+    setLoginId(formatFacultyLoginId({ role, department, joiningDate, existingUsers }) || `${base}${rand}`);
   }
 
   function resetForAnother() {
@@ -192,7 +193,7 @@ export default function AddStaffModal({
     setQualification("");
     setAddress("");
     setError("");
-    setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (generateLoginId(role, department, existingUsers.length + 1))));
+    setLoginId(formatFacultyLoginId({ role, department, joiningDate, existingUsers }) || generateLoginId(role, department, existingUsers.length + 1));
   }
 
   async function handleCopyCredentials() {
@@ -429,7 +430,7 @@ export default function AddStaffModal({
                   <div className="flex gap-2">
                     <input
                       value={loginId}
-                      onChange={(e) => setLoginId((formatFacultyLoginId({ role, department, branch, joiningDate, existingUsers }) || (e.target.value)))}
+                      onChange={(e) => setLoginId(e.target.value)}
                       placeholder="e.g., EMP26-1695CS-001"
                       className="glass-input font-mono flex-1"
                       required
