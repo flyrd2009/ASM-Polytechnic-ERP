@@ -103,10 +103,26 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
   }
 
   async function loadStudentsForCohort({ from_semester, branch_code }) {
+    let semCol = "semester_num";
+    let branchCol = "branch_code";
+    let statusCol = "status";
+    let loginCol = "login_id";
+
+    if (!isPostgres) {
+      try {
+        const cols = await getAll("PRAGMA table_info(users)");
+        const names = new Set(cols.map((c) => c.name));
+        if (!names.has("semester_num") && names.has("semester")) semCol = "semester";
+        if (!names.has("branch_code") && names.has("branch")) branchCol = "branch";
+        if (!names.has("status") && names.has("account_status")) statusCol = "account_status";
+        if (!names.has("login_id") && names.has("loginId")) loginCol = "loginId";
+      } catch (_) {}
+    }
+
     const params = [Number(from_semester)];
-    let sql = `SELECT id, login_id, branch_code, semester_num, status FROM users WHERE role = 'student' AND semester_num = ?`;
+    let sql = `SELECT id, ${loginCol} AS login_id, ${branchCol} AS branch_code, ${semCol} AS semester_num, ${statusCol} AS status FROM users WHERE LOWER(role) = 'student' AND ${semCol} = ?`;
     if (branch_code) {
-      sql += ` AND branch_code = ?`;
+      sql += ` AND ${branchCol} = ?`;
       params.push(branch_code);
     }
     return getAll(adaptSql(sql), params);
