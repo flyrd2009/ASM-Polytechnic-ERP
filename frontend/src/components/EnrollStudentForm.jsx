@@ -571,10 +571,10 @@ export default function EnrollStudentForm({
               className="pb-4 text-left space-y-1"
               style={{ borderBottom: "2px solid var(--glass-surface-border)" }}
             >
-              <div className="flex flex-col sm:flex-row items-center justify-start gap-3">
-                <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain" />
+              <div className="flex flex-col sm:flex-row items-start justify-start gap-3">
+                <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain self-start -mt-1.5" />
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold sm:text-xl font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>
+                  <h3 className="font-bold  font-bold text-[26px] sm:text-[32px] leading-tight tracking-tight" style={{ color: "var(--text-primary)" }}>
                     ASM POLYTECHNIC, MATHURA (1695)
                   </h3>
                   <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
