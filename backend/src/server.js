@@ -23,6 +23,11 @@ const { sanitizeInput } = require("./middleware/sanitize");
 const { preventParamPollution } = require("./middleware/paramPollution");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+// [RBAC_ACADEMIC_SCOPE_MOUNTED]
+const { createAcademicScopeMiddleware } = require("./middleware/resolveAcademicScope");
+const { createAcademicScopeAdapter } = require("./services/academicScopeAdapter");
+const { createAcademicScopeRouter } = require("./routes/academicScopeRoutes");
+const { createSemesterPromotionRouter } = require("./services/semesterPromotionService");
 const importRoutes = require("./routes/importRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
@@ -168,6 +173,40 @@ app.use("/api/admin/import", importRoutes);
 
 app.use("/api/enrollment", require("./routes/enrollmentRoutes"));
 app.use("/api/admin", adminRoutes);
+const academicScopeAdapter = createAcademicScopeAdapter(
+  typeof sequelize !== "undefined" ? sequelize : null,
+  async (sql, params = []) => {
+    if (typeof sequelize === "undefined") throw new Error("sequelize not initialized");
+    return sequelize.query(sql, { replacements: params });
+  },
+  async (sql, params = []) => {
+    if (typeof sequelize === "undefined") throw new Error("sequelize not initialized");
+    const [rows] = await sequelize.query(sql, { replacements: params });
+    return rows;
+  },
+  typeof sequelize !== "undefined" && typeof sequelize.transaction === "function"
+    ? (fn) => sequelize.transaction(() => fn())
+    : undefined
+);
+const academicScopeMiddleware = createAcademicScopeMiddleware(academicScopeAdapter.queryAssignments);
+app.use(
+  "/api/admin/scope",
+  requireSessionCookieOrAuth,
+  academicScopeMiddleware,
+  createAcademicScopeRouter({
+    ...academicScopeAdapter,
+    scopeMiddleware: academicScopeMiddleware,
+  })
+);
+app.use(
+  "/api/admin/promotions",
+  requireSessionCookieOrAuth,
+  academicScopeMiddleware,
+  createSemesterPromotionRouter({
+    ...academicScopeAdapter,
+    scopeMiddleware: academicScopeMiddleware,
+  })
+);
 app.use("/api/faculty-hod", require("./routes/facultyHodRoutes"));
 app.use("/api/students", studentRoutes);
 app.use("/api/attendance", enforceAllotmentScope, attendanceRoutes);

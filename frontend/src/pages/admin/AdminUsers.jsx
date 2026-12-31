@@ -645,8 +645,8 @@ const [searchParams, setSearchParams] = useSearchParams();
                     </tr>
                   ) : (
                     filteredStudents.map((s) => {
-                      const fullName = s.User?.fullName || s.fullName || "â€”";
-                      const studentId = s.studentId || s.User?.loginId || s.loginId || "â€”";
+                      const fullName = s.User?.fullName || s.fullName || "—";
+                      const studentId = s.studentId || s.User?.loginId || s.loginId || "—";
                       const photoUrl = s.User?.photoUrl || s.photoUrl;
                       return (
                         <tr
@@ -670,13 +670,13 @@ const [searchParams, setSearchParams] = useSearchParams();
                                   {fullName}
                                 </div>
                                 <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                                  {s.category || "GEN"} â€¢ {s.residenceType || "Day Scholar"}
+                                  {s.category || "GEN"} • {s.residenceType || "Day Scholar"}
                                 </div>
                               </div>
                             </div>
                           </td>
                           <td style={{ color: "var(--text-secondary)" }}>
-                            {s.fatherName || s.guardianName || "â€”"}
+                            {s.fatherName || s.guardianName || "—"}
                           </td>
                           <td className="text-xs" style={{ color: "var(--text-secondary)" }}>
                             {s.branch}
@@ -761,7 +761,7 @@ const [searchParams, setSearchParams] = useSearchParams();
                           </div>
                         </td>
                         <td style={{ color: "var(--text-secondary)" }}>{p.phone}</td>
-                        <td style={{ color: "var(--text-secondary)" }}>{p.email || "â€”"}</td>
+                        <td style={{ color: "var(--text-secondary)" }}>{p.email || "—"}</td>
                         <td>
                           <span className="font-medium" style={{ color: "var(--brand-primary)" }}>
                             {p.childrenCount || 0}

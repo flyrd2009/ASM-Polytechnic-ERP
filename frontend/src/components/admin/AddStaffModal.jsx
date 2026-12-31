@@ -330,7 +330,7 @@ export default function AddStaffModal({
 
         {createdInfo ? (
           <>
-            <div className="erp-modal-body space-y-2.5" style={{overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px", paddingBottom: "88px"}}>
+            <div className="erp-modal-body space-y-2.5" style={{ overflowY: "auto", paddingBottom: "96px", scrollPaddingBottom: "96px", flex: "1 1 auto", minHeight: 0, padding: "14px 20px"}}>
               <div className="erp-alert erp-alert-info">
                 <span>OK</span>
                 <div>
