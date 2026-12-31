@@ -568,11 +568,11 @@ export default function EnrollStudentForm({
           {/* Official ASM Polytechnic Form (Account Section Excluded) */}
           <form id="asm-enroll-student-form" onSubmit={handleSubmit} className="space-y-6">
             <div
-              className="pb-4 text-center space-y-1"
+              className="pb-4 text-left space-y-1"
               style={{ borderBottom: "2px solid var(--glass-surface-border)" }}
             >
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <img src="/logo.png" alt="ASM Polytechnic" className="h-20 w-auto object-contain" />
+              <div className="flex flex-col sm:flex-row items-center justify-start gap-3">
+                <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain" />
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold sm:text-xl font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>
                     ASM POLYTECHNIC, MATHURA (1695)
