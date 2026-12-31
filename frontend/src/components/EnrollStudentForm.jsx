@@ -495,8 +495,15 @@ export default function EnrollStudentForm({
             }}
           >
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <div
-                onClick={() => photoInputRef.current?.click()}
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+  <div className="text-center px-2 shrink-0">
+                    <span className="text-xl block">📷</span>
+                    <span className="text-[11px] font-medium block mt-1" style={{ color: "var(--text-muted)" }}>
+                      Upload Photo
+                    </span>
+                  </div>
+  <div className="flex-1 min-w-0 w-full space-y-3">
+    photoInputRef.current?.click()}
                 className="w-24 h-28 rounded-xl flex-shrink-0 overflow-hidden flex flex-col items-center justify-center cursor-pointer"
                 style={{
                   background: "var(--glass-input-bg)",
@@ -507,14 +514,10 @@ export default function EnrollStudentForm({
                 {photoPreview ? (
                   <img src={photoPreview} alt="Student" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="text-center px-2">
-                    <span className="text-xl block">📷</span>
-                    <span className="text-[11px] font-medium block mt-1" style={{ color: "var(--text-muted)" }}>
-                      Upload Photo
-                    </span>
-                  </div>
+                  
                 )}
-              </div>
+  </div>
+</div>
 
               <div className="flex-1 min-w-0 w-full space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
