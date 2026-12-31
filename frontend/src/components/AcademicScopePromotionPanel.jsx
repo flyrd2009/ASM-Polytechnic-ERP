@@ -10,6 +10,12 @@ const FALLBACK_BRANCHES = [
   "Mechanical Engineering (Production) (BTE Code-1695)",
 ];
 
+const inputClass =
+  "w-full rounded-xl border border-slate-300/80 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/15 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-400";
+
+const labelClass =
+  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400";
+
 export default function AcademicScopePromotionPanel({ apiBase = "", token, session = "2026-27" }) {
   const [branches, setBranches] = useState(FALLBACK_BRANCHES);
   const [assignments, setAssignments] = useState([]);
@@ -49,12 +55,14 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   async function loadAssignments() {
-    const res = await fetch(
-      `${apiBase}/api/admin/scope/assignments?academic_session=${encodeURIComponent(form.academic_session)}`,
-      { headers, credentials: "include" }
-    );
-    const data = await res.json();
-    if (res.ok) setAssignments(Array.isArray(data.assignments) ? data.assignments : []);
+    try {
+      const res = await fetch(
+        `${apiBase}/api/admin/scope/assignments?academic_session=${encodeURIComponent(form.academic_session)}`,
+        { headers, credentials: "include" }
+      );
+      const data = await res.json();
+      if (res.ok) setAssignments(Array.isArray(data.assignments) ? data.assignments : []);
+    } catch (_) {}
   }
 
   useEffect(() => {
@@ -142,116 +150,159 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   return (
-    <section className="space-y-6 rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl dark:bg-slate-900/60">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Academic Scope & Semester Promotion</h2>
-        {statusMsg && <span className="text-sm opacity-90">{statusMsg}</span>}
+    <section className="space-y-6 rounded-3xl border border-slate-200/80 bg-white/75 p-6 text-slate-900 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/75 dark:text-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-white/10">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight">
+            Academic Scope &amp; Semester Promotion
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Manage RBAC scope assignments and preview/execute semester promotions using exact BTE department names.
+          </p>
+        </div>
+        {statusMsg && (
+          <span className="rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+            {statusMsg}
+          </span>
+        )}
       </div>
 
-      <form onSubmit={handleAssign} className="grid gap-3 md:grid-cols-6">
-        <input
-          required
-          placeholder="Target User UUID"
-          value={form.user_id}
-          onChange={(e) => setForm({ ...form, user_id: e.target.value })}
-          className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm md:col-span-2"
-        />
-        <select
-          value={form.scope_type}
-          onChange={(e) => setForm({ ...form, scope_type: e.target.value })}
-          className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm"
-        >
-          <option value="BRANCH_HOD">BRANCH_HOD</option>
-          <option value="FIRST_YEAR_HOD">FIRST_YEAR_HOD</option>
-          <option value="SUBJECT_TEACHER">SUBJECT_TEACHER</option>
-        </select>
-        <select
-          value={form.branch_code}
-          onChange={(e) => setForm({ ...form, branch_code: e.target.value })}
-          className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm md:col-span-2"
-        >
-          {branches.map((b) => (
-            <option key={b} value={b}>{b}</option>
-          ))}
-        </select>
-        <button
-          disabled={busy}
-          type="submit"
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          Assign Scope
-        </button>
-      </form>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-white/15">
-              <th className="py-2">ID</th>
-              <th className="py-2">User</th>
-              <th className="py-2">Scope</th>
-              <th className="py-2">Branch</th>
-              <th className="py-2">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {assignments.map((a) => (
-              <tr key={a.id} className="border-b border-white/10">
-                <td className="py-2">{a.id}</td>
-                <td className="py-2 font-mono text-xs">{a.user_id}</td>
-                <td className="py-2">{a.scope_type}</td>
-                <td className="py-2">{a.branch_code || "All"}</td>
-                <td className="py-2">
-                  <button
-                    disabled={busy}
-                    onClick={() => handleRevoke(a.id)}
-                    className="rounded bg-rose-600/80 px-2.5 py-1 text-xs text-white"
-                  >
-                    Revoke
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="border-t border-white/15 pt-4 space-y-3">
-        <div className="grid gap-3 md:grid-cols-4">
+      <form onSubmit={handleAssign} className="grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-4">
+          <label className={labelClass}>Target User UUID</label>
           <input
-            value={promo.academic_session}
-            onChange={(e) => setPromo({ ...promo, academic_session: e.target.value })}
-            className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm"
+            required
+            placeholder="e.g. 2dfa7863-f15a-423d-802e-94d2e6de1aba"
+            value={form.user_id}
+            onChange={(e) => setForm({ ...form, user_id: e.target.value })}
+            className={inputClass}
           />
-          <input
-            type="number"
-            min={1}
-            max={6}
-            value={promo.from_semester}
-            onChange={(e) => setPromo({ ...promo, from_semester: e.target.value })}
-            className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm"
-          />
+        </div>
+        <div className="lg:col-span-2">
+          <label className={labelClass}>Scope Type</label>
           <select
-            value={promo.branch_code}
-            onChange={(e) => setPromo({ ...promo, branch_code: e.target.value })}
-            className="rounded-lg border border-white/20 bg-black/20 px-3 py-2 text-sm"
+            value={form.scope_type}
+            onChange={(e) => setForm({ ...form, scope_type: e.target.value })}
+            className={inputClass}
+          >
+            <option value="BRANCH_HOD">BRANCH_HOD</option>
+            <option value="FIRST_YEAR_HOD">FIRST_YEAR_HOD</option>
+            <option value="SUBJECT_TEACHER">SUBJECT_TEACHER</option>
+          </select>
+        </div>
+        <div className="lg:col-span-4">
+          <label className={labelClass}>Department / Branch</label>
+          <select
+            value={form.branch_code}
+            onChange={(e) => setForm({ ...form, branch_code: e.target.value })}
+            className={inputClass}
           >
             {branches.map((b) => (
               <option key={b} value={b}>{b}</option>
             ))}
           </select>
-          <div className="flex gap-2">
+        </div>
+        <div className="lg:col-span-2">
+          <button
+            disabled={busy}
+            type="submit"
+            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50"
+          >
+            Assign Scope
+          </button>
+        </div>
+      </form>
+
+      <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-200/80 bg-slate-100/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-300">
+              <th className="px-4 py-3">ID</th>
+              <th className="px-4 py-3">User</th>
+              <th className="px-4 py-3">Scope</th>
+              <th className="px-4 py-3">Branch</th>
+              <th className="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">
+            {assignments.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                  No active scope assignments for session {form.academic_session}.
+                </td>
+              </tr>
+            ) : (
+              assignments.map((a) => (
+                <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-white/5">
+                  <td className="px-4 py-3 font-medium">{a.id}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">{a.user_id}</td>
+                  <td className="px-4 py-3">
+                    <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-xs font-medium dark:bg-white/10">
+                      {a.scope_type}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{a.branch_code || "All Branches"}</td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      disabled={busy}
+                      onClick={() => handleRevoke(a.id)}
+                      className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-rose-500 disabled:opacity-50"
+                    >
+                      Revoke
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="space-y-4 border-t border-slate-200/80 pt-5 dark:border-white/10">
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-2">
+            <label className={labelClass}>Academic Session</label>
+            <input
+              value={promo.academic_session}
+              onChange={(e) => setPromo({ ...promo, academic_session: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div className="lg:col-span-2">
+            <label className={labelClass}>From Semester</label>
+            <input
+              type="number"
+              min={1}
+              max={6}
+              value={promo.from_semester}
+              onChange={(e) => setPromo({ ...promo, from_semester: e.target.value })}
+              className={inputClass}
+            />
+          </div>
+          <div className="lg:col-span-5">
+            <label className={labelClass}>Target Branch</label>
+            <select
+              value={promo.branch_code}
+              onChange={(e) => setPromo({ ...promo, branch_code: e.target.value })}
+              className={inputClass}
+            >
+              {branches.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex gap-2.5 lg:col-span-3">
             <button
               disabled={busy}
               onClick={() => runPromotion(true)}
-              className="flex-1 rounded-lg border border-white/25 px-3 py-2 text-sm"
+              className="flex-1 rounded-xl border border-slate-300 bg-white/90 px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-100 disabled:opacity-50 dark:border-white/20 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
             >
               Preview
             </button>
             <button
               disabled={busy || !preview?.dry_run}
               onClick={() => runPromotion(false)}
-              className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
+              className="flex-1 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Execute
             </button>
@@ -259,7 +310,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
         </div>
 
         {preview?.summary && (
-          <pre className="overflow-x-auto rounded-xl bg-black/30 p-3 text-xs">
+          <pre className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-slate-950 p-4 text-xs text-emerald-300 dark:border-white/10">
             {JSON.stringify(preview.summary, null, 2)}
           </pre>
         )}
