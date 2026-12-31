@@ -325,9 +325,7 @@ export default function AddStaffModal({
             onClick={() => !submitting && onClose?.()}
             className="erp-modal-close"
             aria-label="Close modal"
-          >
-            x
-          </button>
+          >×</button>
         </div>
 
         {createdInfo ? (
@@ -562,7 +560,25 @@ export default function AddStaffModal({
                 </div>
               </div>
 
-              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              {reviewMode && (
+  <div className="p-3.5 rounded-xl border space-y-2 text-xs" style={{ borderColor: "var(--brand-primary, #2563eb)", background: "rgba(37,99,235,0.08)" }}>
+    <div className="flex items-center justify-between">
+      <span className="font-semibold text-sm">Review & Confirm Account Details</span>
+      <button type="button" onClick={() => setReviewMode(false)} className="underline font-medium">Edit Fields</button>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+      <div><span style={{ color: "var(--text-muted)" }}>Role:</span> <strong>{role}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Login ID:</span> <strong className="font-mono">{loginId}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Full Name:</span> <strong>{fullName || "-"}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Department:</span> <strong>{department || "-"}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Email:</span> <strong>{email || "-"}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Mobile:</span> <strong>{phone || "-"}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Designation:</span> <strong>{designation || "-"}</strong></div>
+      <div><span style={{ color: "var(--text-muted)" }}>Joining Date:</span> <strong>{joiningDate || "-"}</strong></div>
+    </div>
+  </div>
+)}
+<div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                 Note: The backend automatically generates a temporary password and displays it here to copy after submission.
               </div>
             </div>
@@ -581,7 +597,7 @@ export default function AddStaffModal({
                 disabled={submitting}
                 className="erp-btn erp-btn-primary erp-btn-sm"
               >
-                submitting ? "Creating..." : reviewMode ? "Confirm & Create Account" : "Review & Confirm"
+                {submitting ? "Creating..." : reviewMode ? "Confirm & Create Account" : "Review & Confirm"}
               </button>
             </div>
           </form>
