@@ -572,9 +572,9 @@ export default function EnrollStudentForm({
               style={{ borderBottom: "2px solid var(--glass-surface-border)" }}
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <img src="/logo.png" alt="ASM Polytechnic" className="h-12 w-auto object-contain" />
+                <img src="/logo.png" alt="ASM Polytechnic" className="h-20 w-auto object-contain" />
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>
+                  <h3 className="text-xl sm:text-2xl font-bold sm:text-xl font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>
                     ASM POLYTECHNIC, MATHURA (1695)
                   </h3>
                   <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
@@ -587,7 +587,7 @@ export default function EnrollStudentForm({
               </div>
               <div className="pt-2">
                 <span
-                  className="inline-block px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase"
+                  className="inline-block px-6 py-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase"
                   style={{
                     background: "var(--brand-primary-light)",
                     color: "var(--brand-primary)",
@@ -601,7 +601,7 @@ export default function EnrollStudentForm({
             {/* Student Details + Photo Upload */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left-Side Photo Upload Box */}
-              <div className="lg:col-span-3 flex flex-col items-center">
+              <div className="lg:col-span-3 lg:order-first flex flex-col items-center">
                 <div
                   onClick={() => photoInputRef.current?.click()}
                   className="w-36 h-44 rounded-xl flex flex-col items-center justify-center overflow-hidden cursor-pointer"
