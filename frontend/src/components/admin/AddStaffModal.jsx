@@ -132,6 +132,7 @@ export default function AddStaffModal({
   const [address, setAddress] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
   const [error, setError] = useState("");
   const [createdInfo, setCreatedInfo] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -185,6 +186,7 @@ export default function AddStaffModal({
   }
 
   function resetForAnother() {
+    setReviewMode(false);
     setCreatedInfo(null);
     setCopied(false);
     setFullName("");
@@ -210,6 +212,18 @@ export default function AddStaffModal({
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!reviewMode) {
+      const cleanId = loginId.trim();
+      const cleanName = fullName.trim();
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanId || !cleanName || !cleanEmail) {
+        setError("Login ID, Full Name, and Email are required.");
+        return;
+      }
+      setError("");
+      setReviewMode(true);
+      return;
+    }
     setError("");
 
     const cleanId = loginId.trim();
@@ -331,7 +345,7 @@ export default function AddStaffModal({
                 style={{ borderColor: "var(--glass-surface-border)" }}
               >
                 <div className="flex justify-between gap-2">
-                  <span style={{ color: "var(--text-muted)" }}>Login ID (Login ID):</span>
+                  <span style={{ color: "var(--text-muted)" }}>Login ID:</span>
                   <span className="font-mono font-semibold">{createdInfo.loginId}</span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -426,7 +440,7 @@ export default function AddStaffModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="erp-label">Login ID (Login ID) *</label>
+                  <label className="erp-label">Login ID *</label>
                   <div className="flex gap-2">
                     <input
                       value={loginId}
@@ -567,11 +581,11 @@ export default function AddStaffModal({
                 disabled={submitting}
                 className="erp-btn erp-btn-primary erp-btn-sm"
               >
-                {submitting ? "Creating..." : "Create Staff / Faculty Account"}
+                submitting ? "Creating..." : reviewMode ? "Confirm & Create Account" : "Review & Confirm"
               </button>
             </div>
           </form>
-        )}
+      )}
       </div>
     </div>
   );
