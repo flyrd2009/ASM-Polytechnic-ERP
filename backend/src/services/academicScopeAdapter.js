@@ -16,6 +16,52 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     return out;
   }
 
+  async function rebuildTableWithoutUsersFk(tableName, createSql, columnsCsv) {
+    const rows = await getAll(`SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name = ?`, [tableName]);
+    const currentSql = rows?.[0]?.sql || "";
+    if (!currentSql) return;
+
+    const hasStaleFk = /REFERENCESs+["']?users["']?/i.test(currentSql);
+    let hasIntId = false;
+    try {
+      const cols = await getAll(`PRAGMA table_info(${tableName})`);
+      hasIntId = (cols || []).some(
+        (c) => ["user_id", "student_id", "actor_id"].includes(c.name) && String(c.type).toUpperCase().includes("INT")
+      );
+    } catch (_) {}
+
+    if (!hasStaleFk && !hasIntId) return;
+
+    const existing = await getAll(`SELECT * FROM ${tableName}`);
+    const tmpName = `${tableName}_rebuild_tmp`;
+    const tmpCreateSql = createSql.replace(
+      new RegExp(`CREATE TABLE IF NOT EXISTS ${tableName}`, "i"),
+      `CREATE TABLE IF NOT EXISTS ${tmpName}`
+    );
+
+    await runQuery("PRAGMA foreign_keys = OFF");
+    try {
+      await runQuery(`DROP TABLE IF EXISTS ${tmpName}`);
+      await runQuery(tmpCreateSql);
+      for (const row of existing || []) {
+        const cols = columnsCsv.split(",").map((c) => c.trim());
+        const placeholders = cols.map(() => "?").join(", ");
+        const values = cols.map((col) => {
+          const v = row[col];
+          if (["user_id", "student_id", "actor_id", "promoted_by"].includes(col) && v != null) {
+            return String(v);
+          }
+          return v;
+        });
+        await runQuery(`INSERT INTO ${tmpName} (${columnsCsv}) VALUES (${placeholders})`, values);
+      }
+      await runQuery(`DROP TABLE ${tableName}`);
+      await runQuery(`ALTER TABLE ${tmpName} RENAME TO ${tableName}`);
+    } finally {
+      await runQuery("PRAGMA foreign_keys = ON");
+    }
+  }
+
   async function ensureTables() {
     const sql = fs.readFileSync(migrationPath, "utf8");
     const statements = sql
@@ -32,12 +78,9 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
 
     if (!isPostgres) {
       try {
-        const cols = await getAll("PRAGMA table_info(academic_scope_assignments)");
-        const userIdCol = Array.isArray(cols) ? cols.find((c) => c.name === "user_id") : null;
-        if (userIdCol && String(userIdCol.type).toUpperCase().includes("INT")) {
-          const existing = await getAll("SELECT * FROM academic_scope_assignments");
-          await runQuery("DROP TABLE IF EXISTS academic_scope_assignments_uuid_tmp");
-          await runQuery(`CREATE TABLE academic_scope_assignments_uuid_tmp (
+        await rebuildTableWithoutUsersFk(
+          "academic_scope_assignments",
+          `CREATE TABLE IF NOT EXISTS academic_scope_assignments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id TEXT NOT NULL,
             academic_session VARCHAR(20) NOT NULL,
@@ -50,25 +93,47 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
             can_edit_students INTEGER NOT NULL DEFAULT 0,
             is_active INTEGER NOT NULL DEFAULT 1,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-          )`);
-          for (const row of existing || []) {
-            await runQuery(
-              `INSERT INTO academic_scope_assignments_uuid_tmp
-                (id, user_id, academic_session, scope_type, branch_code, year_num, semester_num, subject_id, can_manage_mapping, can_edit_students, is_active, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-              [
-                row.id, String(row.user_id), row.academic_session, row.scope_type, row.branch_code,
-                row.year_num, row.semester_num, row.subject_id, row.can_manage_mapping,
-                row.can_edit_students, row.is_active, row.created_at,
-              ]
-            );
-          }
-          await runQuery("DROP TABLE academic_scope_assignments");
-          await runQuery("ALTER TABLE academic_scope_assignments_uuid_tmp RENAME TO academic_scope_assignments");
-          await runQuery("CREATE INDEX IF NOT EXISTS idx_scope_user_session ON academic_scope_assignments(user_id, academic_session, is_active)");
-        }
+          )`,
+          "id, user_id, academic_session, scope_type, branch_code, year_num, semester_num, subject_id, can_manage_mapping, can_edit_students, is_active, created_at"
+        );
+        await runQuery(
+          "CREATE INDEX IF NOT EXISTS idx_scope_user_session ON academic_scope_assignments(user_id, academic_session, is_active)"
+        );
+
+        await rebuildTableWithoutUsersFk(
+          "student_semester_history",
+          `CREATE TABLE IF NOT EXISTS student_semester_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            academic_session VARCHAR(20) NOT NULL,
+            semester_num INTEGER NOT NULL,
+            branch_code VARCHAR(120) NOT NULL,
+            outcome_status VARCHAR(24) NOT NULL,
+            attendance_pct REAL,
+            remarks TEXT,
+            promoted_by TEXT,
+            promoted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(student_id, academic_session, semester_num)
+          )`,
+          "id, student_id, academic_session, semester_num, branch_code, outcome_status, attendance_pct, remarks, promoted_by, promoted_at"
+        );
+
+        await rebuildTableWithoutUsersFk(
+          "academic_audit_logs",
+          `CREATE TABLE IF NOT EXISTS academic_audit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            actor_id TEXT NOT NULL,
+            action VARCHAR(64) NOT NULL,
+            academic_session VARCHAR(20) NOT NULL,
+            target_branch_code VARCHAR(120),
+            target_year INTEGER,
+            payload_json TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )`,
+          "id, actor_id, action, academic_session, target_branch_code, target_year, payload_json, created_at"
+        );
       } catch (err) {
-        console.warn("[academicScopeAdapter] UUID column migration check failed:", err.message);
+        console.warn("[academicScopeAdapter] FK table rebuild failed:", err.message);
       }
     }
   }
