@@ -98,6 +98,7 @@ const PUBLIC_AUTH_PATHS = [
 ];
 
 let refreshing = null;
+let csrfRefreshing = null;
 
 api.interceptors.response.use(
   (res) => {
@@ -134,9 +135,20 @@ api.interceptors.response.use(
     ) {
       original._csrfRetried = true;
       try {
-        await api.post("/csrf/refresh-csrf");
-        const fresh = readCsrfToken();
-        if (fresh) original.headers["X-CSRF-Token"] = fresh;
+        if (!csrfRefreshing) {
+          let rt = null;
+          try {
+            const keys = Object.keys(sessionStorage).filter((k) => k.includes("tab_session") || k.includes("tabSession"));
+            if (keys.length) rt = JSON.parse(sessionStorage.getItem(keys[0]) || "null")?.refreshToken || null;
+          } catch {}
+          csrfRefreshing = api.post("/csrf/refresh-csrf", rt ? { refreshToken: rt } : {}, rt ? { headers: { "x-refresh-token": rt } } : undefined).finally(() => { csrfRefreshing = null; });
+        }
+        const refreshRes = await csrfRefreshing;
+        const fresh = refreshRes?.data?.csrfToken || readCsrfToken();
+        if (fresh) {
+          original.headers = original.headers || {};
+          original.headers["X-CSRF-Token"] = fresh;
+        }
         return api(original);
       } catch {
         return Promise.reject(err);
@@ -197,29 +209,3 @@ export async function prefetch(config) {
 
 export default api;
 
-// Auto-refresh CSRF token once on 403 CSRF error
-(function attachCsrfRetry() {
-  const client = typeof api !== "undefined" ? api : (typeof http !== "undefined" ? http : null);
-  if (!client || !client.interceptors || !client.interceptors.response) return;
-  client.interceptors.response.use(
-    (res) => res,
-    async (err) => {
-      const cfg = err && err.config;
-      const status = err && err.response && err.response.status;
-      const msg = (err && err.response && err.response.data && err.response.data.error) || "";
-      if (status === 403 && /csrf/i.test(msg) && cfg && !cfg._csrfRetried) {
-        cfg._csrfRetried = true;
-        try {
-          await client.post("/auth/refresh-csrf", {}, { withCredentials: true });
-          const m = document.cookie.match(/(?:^|;\s*)csrfToken=([^;]*)/);
-          if (m) {
-            cfg.headers = cfg.headers || {};
-            cfg.headers["x-csrf-token"] = decodeURIComponent(m[1]);
-          }
-          return client.request(cfg);
-        } catch (_) {}
-      }
-      return Promise.reject(err);
-    }
-  );
-})();

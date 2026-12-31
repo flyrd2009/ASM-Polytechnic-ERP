@@ -13,7 +13,7 @@ router.post("/refresh-csrf", requireAuth, async (req, res) => {
     // The session id is stored in the access token payload as sid, so the
     // client never needs to send its own session id.
     const { verifyRefreshToken, hashToken } = require("../utils/token");
-    const token = req.cookies.refreshToken;
+    const token = (req.cookies && req.cookies.refreshToken) || req.get("x-refresh-token") || (req.body && req.body.refreshToken);
     if (!token) return res.status(401).json({ error: "No session." });
 
     const payload = verifyRefreshToken(token);
@@ -26,7 +26,7 @@ router.post("/refresh-csrf", requireAuth, async (req, res) => {
 
     const newCsrfToken = await issueCsrfToken(session.id);
     res.cookie("csrfToken", newCsrfToken, { httpOnly: false, sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", secure: process.env.NODE_ENV === "production", path: "/" });
-    return res.status(200).json({ message: "CSRF token refreshed." });
+    return res.status(200).json({ message: "CSRF token refreshed.", csrfToken: newCsrfToken });
   } catch (e) {
     return res.status(401).json({ error: "Session expired." });
   }
