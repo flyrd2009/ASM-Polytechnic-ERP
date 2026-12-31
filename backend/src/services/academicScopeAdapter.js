@@ -29,6 +29,48 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         console.warn("[academicScopeAdapter] ensureTables statement skipped/failed:", err.message);
       }
     }
+
+    if (!isPostgres) {
+      try {
+        const cols = await getAll("PRAGMA table_info(academic_scope_assignments)");
+        const userIdCol = Array.isArray(cols) ? cols.find((c) => c.name === "user_id") : null;
+        if (userIdCol && String(userIdCol.type).toUpperCase().includes("INT")) {
+          const existing = await getAll("SELECT * FROM academic_scope_assignments");
+          await runQuery("DROP TABLE IF EXISTS academic_scope_assignments_uuid_tmp");
+          await runQuery(`CREATE TABLE academic_scope_assignments_uuid_tmp (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            academic_session VARCHAR(20) NOT NULL,
+            scope_type VARCHAR(30) NOT NULL,
+            branch_code VARCHAR(120),
+            year_num INTEGER,
+            semester_num INTEGER,
+            subject_id INTEGER,
+            can_manage_mapping INTEGER NOT NULL DEFAULT 0,
+            can_edit_students INTEGER NOT NULL DEFAULT 0,
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+          )`);
+          for (const row of existing || []) {
+            await runQuery(
+              `INSERT INTO academic_scope_assignments_uuid_tmp
+                (id, user_id, academic_session, scope_type, branch_code, year_num, semester_num, subject_id, can_manage_mapping, can_edit_students, is_active, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [
+                row.id, String(row.user_id), row.academic_session, row.scope_type, row.branch_code,
+                row.year_num, row.semester_num, row.subject_id, row.can_manage_mapping,
+                row.can_edit_students, row.is_active, row.created_at,
+              ]
+            );
+          }
+          await runQuery("DROP TABLE academic_scope_assignments");
+          await runQuery("ALTER TABLE academic_scope_assignments_uuid_tmp RENAME TO academic_scope_assignments");
+          await runQuery("CREATE INDEX IF NOT EXISTS idx_scope_user_session ON academic_scope_assignments(user_id, academic_session, is_active)");
+        }
+      } catch (err) {
+        console.warn("[academicScopeAdapter] UUID column migration check failed:", err.message);
+      }
+    }
   }
 
   async function queryAssignments(userId, academicSession) {
@@ -86,7 +128,25 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
       [userId, session, scopeType, branchCode, yearNum, semesterNum, subjectId, canManageMapping, canEditStudents]
     );
 
-    return { user_id: userId, academic_session: session, scope_type: scopeType, branch_code: branchCode, year_num: yearNum, created_by: actorId };
+    let insertedId = null;
+    if (!isPostgres) {
+      try {
+        const lastRows = await getAll("SELECT last_insert_rowid() AS id");
+        insertedId = lastRows?.[0]?.id ?? null;
+      } catch (_) {}
+    }
+
+    return {
+      id: insertedId,
+      user_id: userId,
+      academic_session: session,
+      scope_type: scopeType,
+      branch_code: branchCode,
+      year_num: yearNum,
+      semester_num: semesterNum,
+      subject_id: subjectId,
+      created_by: actorId,
+    };
   }
 
   async function deactivateAssignment(id, scope) {
