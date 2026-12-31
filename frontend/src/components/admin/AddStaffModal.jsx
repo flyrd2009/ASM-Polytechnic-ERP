@@ -330,7 +330,7 @@ export default function AddStaffModal({
 
         {createdInfo ? (
           <>
-            <div className="erp-modal-body space-y-2.5" style={{ overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px" }}>
+            <div className="erp-modal-body space-y-2.5" style={{overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px", paddingBottom: "88px"}}>
               <div className="erp-alert erp-alert-info">
                 <span>OK</span>
                 <div>
@@ -399,7 +399,7 @@ export default function AddStaffModal({
           </>
         ) : (
           <form onSubmit={handleSubmit}>
-            <div className="erp-modal-body space-y-2.5" style={{ overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px" }}>
+            <div className="erp-modal-body space-y-2.5" style={{overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px", paddingBottom: "88px"}}>
               {error && (
                 <div className="erp-alert erp-alert-danger" role="alert">
                   <span>!</span>
@@ -561,7 +561,7 @@ export default function AddStaffModal({
               </div>
 
               {reviewMode && (
-  <div className="p-3.5 rounded-xl border space-y-2 text-xs" style={{ borderColor: "var(--brand-primary, #2563eb)", background: "rgba(37,99,235,0.08)" }}>
+  <div className="p-4 rounded-xl border space-y-2.5 text-xs mb-4" style={{ borderColor: "var(--brand-primary, #2563eb)", background: "var(--glass-card-bg, rgba(255,255,255,0.96))", color: "var(--text-primary, #0f172a)" }}>
     <div className="flex items-center justify-between">
       <span className="font-semibold text-sm">Review & Confirm Account Details</span>
       <button type="button" onClick={() => setReviewMode(false)} className="underline font-medium">Edit Fields</button>
