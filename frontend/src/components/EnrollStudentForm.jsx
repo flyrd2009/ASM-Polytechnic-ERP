@@ -571,7 +571,7 @@ export default function EnrollStudentForm({
               className="pb-4 text-left space-y-1"
               style={{ borderBottom: "2px solid var(--glass-surface-border)" }}
             >
-              <div className="flex flex-col sm:flex-row items-start justify-start gap-3">
+              <div className="flex flex-col sm:flex-row items-start justify-start  gap-6">
                 <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain self-start -mt-1.5" />
                 <div>
                   <h3 className="font-bold  font-bold text-[26px] sm:text-[32px] leading-tight tracking-tight" style={{ color: "var(--text-primary)" }}>
@@ -586,15 +586,8 @@ export default function EnrollStudentForm({
                 </div>
               </div>
               <div className="pt-2">
-                <span
-                  className="inline-block px-6 py-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase"
-                  style={{
-                    background: "var(--brand-primary-light)",
-                    color: "var(--brand-primary)",
-                  }}
-                >
-                  PROVISIONAL / REGISTRATION FORM (SESSION-2026-27)
-                </span>
+                <div className="mt-3 pt-2.5 flex items-center justify-center sm:justify-start" style={{ borderTop: "1px solid var(--glass-surface-border)" }}>  <span className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase" style={{ background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.22)", color: "var(--brand-primary, #1d4ed8)" }}>PROVISIONAL / REGISTRATION FORM (SESSION-2026-27)
+                </span></div>
               </div>
             </div>
 
