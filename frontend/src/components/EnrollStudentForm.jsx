@@ -485,7 +485,8 @@ export default function EnrollStudentForm({
         {/* Scrollable Popup Body */}
         <div className="erp-modal-body space-y-6">
           {/* Auto-Adjusting Enrolled Student Profile Card */}
-          <div
+          {false && (
+<div
             className="erp-card-elevated p-5 transition-all duration-200"
             style={{
               width: "100%",
@@ -562,6 +563,7 @@ export default function EnrollStudentForm({
               </div>
             </div>
           </div>
+)}
 
           {/* Official ASM Polytechnic Form (Account Section Excluded) */}
           <form id="asm-enroll-student-form" onSubmit={handleSubmit} className="space-y-6">
