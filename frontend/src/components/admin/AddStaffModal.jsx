@@ -75,6 +75,36 @@ export function generateLoginId(role, department, existingCount = 0) {
   return `EMP${year}-${code}-${seq}`;
 }
 
+function branchToFacultyCode(dept) {
+  const raw = String(dept || "").trim().toUpperCase();
+  if (!raw) return "GN";
+  if (raw.includes("CSE") || raw.includes("COMPUTER") || raw === "CS") return "CS";
+  if (raw.includes("MECH") || raw === "ME") return "ME";
+  if (raw.includes("ELEC") && raw.includes("ENG") || raw === "EE") return "EE";
+  if (raw.includes("CIVIL") || raw === "CE") return "CE";
+  if (raw.includes("ELECTRON") || raw === "EC" || raw === "ECE") return "EC";
+  if (raw.includes("ACCOUNT") || raw.includes("FINANCE")) return "AC";
+  if (raw.includes("LIB")) return "LB";
+  return raw.replace(/[^A-Z0-9]/g, "").slice(0, 2) || "GN";
+}
+
+function buildFacultyLoginId({ department, joiningDate, existingUsers = [] }) {
+  const d = joiningDate ? new Date(joiningDate) : new Date();
+  const year = Number.isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear();
+  const yy = String(year).slice(-2);
+  const branch = branchToFacultyCode(department);
+  const prefix = `${yy}ASM${branch}FA`;
+  const used = new Set(
+    (Array.isArray(existingUsers) ? existingUsers : [])
+      .map((u) => String(u?.loginId || u?.login_id || "").toUpperCase())
+  );
+  for (let i = 1; i <= 99; i++) {
+    const candidate = `${prefix}${String(i).padStart(2, "0")}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return `${prefix}${String(Math.floor(10 + Math.random() * 89))}`;
+}
+
 export default function AddStaffModal({
   isOpen = true,
   existingUsers = [],
