@@ -227,6 +227,63 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     return existing;
   }
 
+  const BTE_CODE_TO_CANONICAL = {
+    "1634": "ME",
+  };
+
+  const BRANCH_ALIASES = {
+    "ME-PROD": ["PRODUCTION", "ME-PROD", "ME (PRODUCTION)", "MECHANICAL ENGINEERING (PRODUCTION)"],
+    "ME-AUTO": ["AUTOMOBILE", "ME-AUTO", "ME (AUTOMOBILE)", "MECHANICAL ENGINEERING (AUTOMOBILE)"],
+    "ME": ["1634", "ME", "MECHANICAL", "MECHANICAL ENGINEERING"],
+    "CSE": ["CSE", "COMPUTER SCIENCE", "COMPUTER SCIENCE AND ENGINEERING", "COMPUTER SCIENCE & ENGINEERING"],
+    "ECE": ["ECE", "ELECTRONICS", "ELECTRONICS AND COMMUNICATION", "ELECTRONICS & COMMUNICATION ENGINEERING"],
+    "EE": ["EE", "ELECTRICAL", "ELECTRICAL ENGINEERING"],
+    "CE": ["CE", "CIVIL", "CIVIL ENGINEERING"],
+  };
+
+  function normalizeBranchKey(val) {
+    const raw = String(val || "").trim().toUpperCase();
+    if (!raw) return "";
+
+    const codeMatch = raw.match(/BTE\s*CODE[-:\s]*(\d+)/i) || raw.match(/^(\d{3,5})$/);
+    if (codeMatch) {
+      const code = codeMatch[1];
+      return BTE_CODE_TO_CANONICAL[code] || code;
+    }
+
+    if (BRANCH_ALIASES[raw]) return raw;
+
+    // Check more specific specializations before generic ME
+    const orderedKeys = ["ME-PROD", "ME-AUTO", "CSE", "ECE", "EE", "CE", "ME"];
+    for (const key of orderedKeys) {
+      const aliases = BRANCH_ALIASES[key] || [];
+      if (aliases.some((a) => raw.includes(a))) return key;
+    }
+
+    return raw.replace(/[^A-Z0-9]+/g, " ").trim();
+  }
+
+  function branchesMatch(a, b) {
+    if (!a || !b) return true;
+    const ka = normalizeBranchKey(a);
+    const kb = normalizeBranchKey(b);
+    if (ka && kb && ka === kb) return true;
+
+    const sa = String(a).trim().toUpperCase();
+    const sb = String(b).trim().toUpperCase();
+    if (sa === sb) return true;
+
+    // Allow generic ME scope to match ME-PROD / ME-AUTO only if no specialization was specified
+    const isGenericMeA = ka === "ME" && !/PRODUCTION|AUTOMOBILE/.test(sa);
+    const isGenericMeB = kb === "ME" && !/PRODUCTION|AUTOMOBILE/.test(sb);
+    if ((isGenericMeA && (kb === "ME-PROD" || kb === "ME-AUTO")) ||
+        (isGenericMeB && (ka === "ME-PROD" || ka === "ME-AUTO"))) {
+      return true;
+    }
+
+    return false;
+  }
+
   async function resolveUsersTable() {
     if (isPostgres) return "users";
     try {
@@ -315,7 +372,9 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         }
 
         const rows = await getAll(adaptSql(sql), params);
-        if (Array.isArray(rows)) return rows;
+        if (Array.isArray(rows)) {
+          return branch_code ? rows.filter((r) => branchesMatch(r.branch_code, branch_code)) : rows;
+        }
       }
     }
 
