@@ -324,6 +324,15 @@ const [searchParams, setSearchParams] = useSearchParams();
         >
           Staff / Faculty
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "admins"}
+          onClick={() => setActiveTab("admins")}
+          className={`erp-tab ${activeTab === "admins" ? "active" : ""}`}
+        >
+          Admins ({adminAccounts.length})
+        </button>
           <button type="button"
           role="tab"
           aria-selected={activeTab === "students"}
