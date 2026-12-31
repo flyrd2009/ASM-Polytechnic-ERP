@@ -3,6 +3,18 @@ const path = require("path");
 
 function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
   const migrationPath = path.resolve(__dirname, "../../migrations/20261231_academic_scope_rbac.sql");
+  const isPostgres = String(db?.getDialect?.() || db?.options?.dialect || "").toLowerCase().includes("postgres");
+
+  function adaptSql(sql) {
+    if (!isPostgres) return sql;
+    let out = sql
+      .replace(/INTEGER PRIMARY KEY AUTOINCREMENT/gi, "SERIAL PRIMARY KEY")
+      .replace(/DATETIME DEFAULT CURRENT_TIMESTAMP/gi, "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+      .replace(/INSERT OR REPLACE INTO/gi, "INSERT INTO");
+    let idx = 0;
+    out = out.replace(/\?/g, () => `$${++idx}`);
+    return out;
+  }
 
   async function ensureTables() {
     const sql = fs.readFileSync(migrationPath, "utf8");
@@ -11,43 +23,47 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
       .map((s) => s.trim())
       .filter(Boolean);
     for (const stmt of statements) {
-      await runQuery(stmt);
+      try {
+        await runQuery(adaptSql(stmt));
+      } catch (err) {
+        console.warn("[academicScopeAdapter] ensureTables statement skipped/failed:", err.message);
+      }
     }
   }
 
   async function queryAssignments(userId, academicSession) {
     return getAll(
-      `SELECT * FROM academic_scope_assignments
-       WHERE user_id = ? AND academic_session = ? AND is_active = 1`,
-      [userId, academicSession]
+      adaptSql(`SELECT * FROM academic_scope_assignments
+       WHERE CAST(user_id AS TEXT) = CAST(? AS TEXT) AND academic_session = ? AND is_active = 1`),
+      [String(userId), academicSession]
     );
   }
 
   async function listAssignments(academicSession, scope) {
     if (scope?.isGlobal) {
       return getAll(
-        `SELECT * FROM academic_scope_assignments
+        adaptSql(`SELECT * FROM academic_scope_assignments
          WHERE academic_session = ? AND is_active = 1
-         ORDER BY id DESC`,
+         ORDER BY id DESC`),
         [academicSession]
       );
     }
     const branches = Array.isArray(scope?.allowedBranches) ? scope.allowedBranches : [];
     if (scope?.firstYearAllBranches && branches.length === 0) {
       return getAll(
-        `SELECT * FROM academic_scope_assignments
+        adaptSql(`SELECT * FROM academic_scope_assignments
          WHERE academic_session = ? AND is_active = 1 AND year_num = 1
-         ORDER BY id DESC`,
+         ORDER BY id DESC`),
         [academicSession]
       );
     }
     if (branches.length === 0) return [];
     const placeholders = branches.map(() => "?").join(", ");
     return getAll(
-      `SELECT * FROM academic_scope_assignments
+      adaptSql(`SELECT * FROM academic_scope_assignments
        WHERE academic_session = ? AND is_active = 1
          AND (branch_code IN (${placeholders}) OR (year_num = 1 AND ? = 1))
-       ORDER BY id DESC`,
+       ORDER BY id DESC`),
       [academicSession, ...branches, scope?.firstYearAllBranches ? 1 : 0]
     );
   }
@@ -55,7 +71,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
   async function upsertAssignment(payload, actorId) {
     const session = String(payload.academic_session || "2026-27");
     const scopeType = String(payload.scope_type || "");
-    const userId = Number(payload.user_id);
+    const userId = String(payload.user_id);
     const branchCode = payload.branch_code || null;
     const yearNum = payload.year_num != null ? Number(payload.year_num) : null;
     const semesterNum = payload.semester_num != null ? Number(payload.semester_num) : null;
@@ -64,9 +80,9 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     const canEditStudents = scopeType === "SUBJECT_TEACHER" ? 0 : 1;
 
     await runQuery(
-      `INSERT INTO academic_scope_assignments
+      adaptSql(`INSERT INTO academic_scope_assignments
          (user_id, academic_session, scope_type, branch_code, year_num, semester_num, subject_id, can_manage_mapping, can_edit_students, is_active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`),
       [userId, session, scopeType, branchCode, yearNum, semesterNum, subjectId, canManageMapping, canEditStudents]
     );
 
@@ -74,7 +90,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
   }
 
   async function deactivateAssignment(id, scope) {
-    const rows = await getAll(`SELECT * FROM academic_scope_assignments WHERE id = ? AND is_active = 1`, [id]);
+    const rows = await getAll(adaptSql(`SELECT * FROM academic_scope_assignments WHERE id = ? AND is_active = 1`), [Number(id)]);
     const existing = rows[0];
     if (!existing) return null;
     if (!scope?.isGlobal) {
@@ -82,18 +98,18 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
       const okFirstYear = scope?.firstYearAllBranches && Number(existing.year_num) === 1;
       if (!okBranch && !okFirstYear) return null;
     }
-    await runQuery(`UPDATE academic_scope_assignments SET is_active = 0 WHERE id = ?`, [id]);
+    await runQuery(adaptSql(`UPDATE academic_scope_assignments SET is_active = 0 WHERE id = ?`), [Number(id)]);
     return existing;
   }
 
-  async function loadStudentsForCohort({ academic_session, from_semester, branch_code }) {
+  async function loadStudentsForCohort({ from_semester, branch_code }) {
     const params = [Number(from_semester)];
     let sql = `SELECT id, login_id, branch_code, semester_num, status FROM users WHERE role = 'student' AND semester_num = ?`;
     if (branch_code) {
       sql += ` AND branch_code = ?`;
       params.push(branch_code);
     }
-    return getAll(sql, params);
+    return getAll(adaptSql(sql), params);
   }
 
   async function applyPromotionTransaction({ actor_id, plan }) {
@@ -101,23 +117,23 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
       let updated = 0;
       for (const item of plan.items) {
         await runQuery(
-          `INSERT OR REPLACE INTO student_semester_history
+          adaptSql(`INSERT OR REPLACE INTO student_semester_history
              (student_id, academic_session, semester_num, branch_code, outcome_status, attendance_pct, remarks, promoted_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`),
           [
-            item.student_id,
+            String(item.student_id),
             plan.summary.academic_session,
             item.from_semester,
             item.branch_code,
             item.outcome_status,
             item.attendance_pct,
             item.remarks,
-            actor_id,
+            String(actor_id),
           ]
         );
         await runQuery(
-          `UPDATE users SET semester_num = ?, status = ? WHERE id = ?`,
-          [item.to_semester, item.next_account_status, item.student_id]
+          adaptSql(`UPDATE users SET semester_num = ?, status = ? WHERE CAST(id AS TEXT) = CAST(? AS TEXT)`),
+          [item.to_semester, item.next_account_status, String(item.student_id)]
         );
         updated += 1;
       }
@@ -129,11 +145,11 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
 
   async function writeAuditLog(entry) {
     await runQuery(
-      `INSERT INTO academic_audit_logs
+      adaptSql(`INSERT INTO academic_audit_logs
          (actor_id, action, academic_session, target_branch_code, target_year, payload_json)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?)`),
       [
-        entry.actor_id,
+        String(entry.actor_id),
         entry.action,
         entry.academic_session,
         entry.target_branch_code || null,
