@@ -65,6 +65,16 @@ const Student = sequelize.define("Student", {
     allowNull: true,
     field: "guardian_phone",
   },
+  altMobileSelf: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    field: "alt_mobile_self",
+  },
+  altMobileParent: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    field: "alt_mobile_parent",
+  },
   admissionStatus: {
     type: DataTypes.ENUM("active", "on_leave", "graduated", "dropped_out"),
     defaultValue: "active",
