@@ -592,6 +592,22 @@ export default function EnrollStudentForm({
           </div>
         )}
         <fieldset disabled={isPreviewFrozen || submitting} className="space-y-6 border-0 p-0 m-0 min-w-0">
+        {/* ENROLL_PREVIEW_SUMMARY */}
+        {activeTab === 4 && (
+          <div className="erp-card p-4 space-y-2 text-xs" style={{ borderColor: "var(--glass-surface-border)" }}>
+            <div className="font-semibold text-sm">Enrollment Summary Preview</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div><strong>Student / Login ID:</strong> {form.studentId || "—"}</div>
+              <div><strong>Date of Enrollment:</strong> {form.registrationDate || "—"}</div>
+              <div><strong>Student Name:</strong> {form.fullName || "—"}</div>
+              <div><strong>Branch:</strong> {form.branch || "—"}</div>
+              <div><strong>Semester:</strong> {form.semester || "—"}</div>
+              <div><strong>Self Mobile:</strong> {form.phone || "—"}{form.altMobileSelf ? ` (Alt: ${form.altMobileSelf})` : ""}</div>
+              <div><strong>Parent Login ID:</strong> {form.enrollParent ? (form.parentLoginId || "—") : "Not enabled"}</div>
+              <div><strong>Parent Mobile:</strong> {form.parentPhone || "—"}{form.altMobileParent ? ` (Alt: ${form.altMobileParent})` : ""}</div>
+            </div>
+          </div>
+        )}
             <div className="text-left space-y-0.5">
               <div className="flex items-start justify-start gap-4 w-full -mt-1">
                 <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain shrink-0 -mt-1" />
@@ -1304,7 +1320,7 @@ export default function EnrollStudentForm({
           >
             Cancel
           </button>
-          <button
+          {activeTab !== 4 && <button
             type="submit"
             form="asm-enroll-student-form"
             disabled={submitting}
@@ -1315,7 +1331,7 @@ export default function EnrollStudentForm({
               : form.enrollParent
               ? "Enroll Student & Parent"
               : "Enroll Student"}
-          </button>
+          </button>}
         </div>
       </div>
     </div>
