@@ -13,6 +13,8 @@ export default function CreateUserModal({ onClose, onCreated }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [taken, setTaken] = useState({});
+  const [createdCreds, setCreatedCreds] = useState(null); // ERP_CREDENTIAL_CARD
+  const [copied, setCopied] = useState(false);
   const mark = (field) => (available) => setTaken((t) => ({ ...t, [field]: available === false }));
   const hasDuplicate = Object.values(taken).some(Boolean);
 
@@ -44,6 +46,28 @@ export default function CreateUserModal({ onClose, onCreated }) {
           </button>
         </div>
         <div className="erp-modal-body">
+          {createdCreds ? (
+            <div className="space-y-4">
+              <div className={`erp-alert ${createdCreds.mailSent === false ? "erp-alert-warning" : "erp-alert-success"}`} role="status">
+                <div className="erp-alert-content">
+                  <div className="erp-alert-message">{createdCreds.message}</div>
+                  {createdCreds.mailError && <div className="text-xs mt-1 opacity-80">{createdCreds.mailError}</div>}
+                </div>
+              </div>
+              <div className="erp-card-outlined p-3 space-y-2 text-sm">
+                <div><strong>Login ID:</strong> <span className="font-mono">{createdCreds.loginId}</span></div>
+                <div><strong>Email:</strong> {createdCreds.email}</div>
+                <div><strong>Temporary Password:</strong> {createdCreds.tempPassword ? <span className="font-mono">{createdCreds.tempPassword}</span> : <span style={{ color: "var(--text-muted)" }}>Not returned by server</span>}</div>
+              </div>
+              <div className="flex gap-2">
+                <button type="button" className="erp-btn erp-btn-primary flex-1" style={{ color: "white" }} onClick={async () => {
+                  const text = `Login ID: ${createdCreds.loginId}\nEmail: ${createdCreds.email}${createdCreds.tempPassword ? `\nTemporary Password: ${createdCreds.tempPassword}` : ""}`;
+                  try { await navigator.clipboard.writeText(text); setCopied(true); } catch {}
+                }}>{copied ? "Copied" : "Copy Credentials"}</button>
+                <button type="button" className="erp-btn erp-btn-secondary flex-1" onClick={onClose}>Done</button>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             <input required placeholder="Full name" value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}

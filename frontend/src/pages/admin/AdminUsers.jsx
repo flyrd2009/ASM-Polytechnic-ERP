@@ -263,8 +263,10 @@ const [searchParams, setSearchParams] = useSearchParams();
         password: adminForm.password || undefined,
         role: "admin",
       };
-      const { data } = await api.post("/admin/users", payload);
-      setActionMsg(data?.message || `Admin account ${payload.loginId} created.`);
+      const { data } = await api.post("/admin/users", payload, { params: { showTempPassword: "1" } }); // ERP_ADMIN_SHOW_TEMP_PW
+      const pwNote = data?.tempPassword ? ` | Temp Password: ${data.tempPassword}` : "";
+      const mailNote = data?.mailSent === false ? ` (Email failed: ${data?.mailError || "check SMTP"})` : "";
+      setActionMsg(`${data?.message || `Admin account ${payload.loginId} created.`}${pwNote}${mailNote}`);
       setAdminForm({ fullName: "", loginId: "", email: "", phone: "", password: "" });
       setShowAddAdmin(false);
       notifyLocalTabs("User");
