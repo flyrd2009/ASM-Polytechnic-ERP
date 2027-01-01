@@ -151,7 +151,7 @@ const LIKE_OP = require("../config/db").getDialect() === "postgres" ? Op.iLike :
   let mailSent = false;
   let mailError = null;
   try {
-    await sendMail({ to: user.email, subject: "Your ASM Polytechnic ERP account", html: otpEmailTemplate(tempPassword, "account_created") });
+    await sendMail({ to: user.email, subject: "Your ASM Polytechnic ERP account", html: `<p>Welcome to <strong>ASM Polytechnic ERP</strong>.</p><p><strong>Username / Login ID:</strong> ${user.loginId}<br/><strong>Temporary Password:</strong> ${tempPassword}</p>` });
     mailSent = true;
   } catch (err) {
     mailError = err?.message || "Email delivery failed.";

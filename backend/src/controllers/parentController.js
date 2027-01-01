@@ -135,7 +135,7 @@ async function createParent(req, res) {
     sendMail({
       to: parent.user.email,
       subject: "Your ASM Polytechnic ERP parent account",
-      html: otpEmailTemplate(tempPassword, "account_created"),
+      html: `<p>Welcome to <strong>ASM Polytechnic ERP</strong>.</p><p><strong>Username / Login ID:</strong> ${newUser.loginId}<br/><strong>Temporary Password:</strong> ${tempPassword}</p>`,
     }).catch(() => {});
   }
 
