@@ -1144,12 +1144,18 @@ html.dark #root {
 
 /* Force AddStaffModal / ERP modal footer visibility & scroll lock */
 .erp-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   overflow-y: auto !important;
-  align-items: flex-start !important;
-  padding: 24px 16px !important;
+  padding: 20px 16px !important;
+  z-index: 9999 !important;
 }
 .erp-modal {
-  max-height: calc(100dvh - 48px) !important;
+  width: 100% !important;
+  max-height: calc(100dvh - 40px) !important;
   margin: auto !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1162,11 +1168,15 @@ html.dark #root {
   min-height: 0 !important;
   overflow: hidden !important;
 }
+.erp-modal-header {
+  flex-shrink: 0 !important;
+}
 .erp-modal-body {
-  overflow-y: auto !important;
-  overscroll-behavior: contain !important;
   flex: 1 1 auto !important;
   min-height: 0 !important;
+  max-height: calc(100dvh - 230px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
   -webkit-overflow-scrolling: touch;
 }
 .erp-modal-footer {
