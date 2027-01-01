@@ -1215,38 +1215,51 @@ html.dark #root {
   min-width: 0;
 }
 /* === Theme-Bound ERP Modal Buttons === */
-.erp-modal-footer .glass-btn {
+.erp-modal-footer .erp-btn-cancel {
   flex-shrink: 0;
-  border-radius: 10px !important;
-  padding: 9px 18px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  border: 1px solid rgba(148, 163, 184, 0.55) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  color: #0f172a !important;
-  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary, #0f172a);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.erp-modal-footer .glass-btn:hover:not(:disabled) {
-  background: #f8fafc !important;
+.erp-modal-footer .erp-btn-cancel:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.06);
 }
-html[data-theme="dark"] .erp-modal-footer .glass-btn,
-html[data-theme-mode="dark"] .erp-modal-footer .glass-btn,
-html.dark .erp-modal-footer .glass-btn {
-  border-color: rgba(255, 255, 255, 0.2) !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #f1f5f9 !important;
+.erp-modal-footer .erp-btn-primary {
+  flex-shrink: 0;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35);
+  transition: transform 120ms ease, opacity 140ms ease, box-shadow 140ms ease;
 }
-html[data-theme="dark"] .erp-modal-footer .glass-btn:hover:not(:disabled),
-html[data-theme-mode="dark"] .erp-modal-footer .glass-btn:hover:not(:disabled),
-html.dark .erp-modal-footer .glass-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14) !important;
+.erp-modal-footer .erp-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.42);
 }
-.erp-modal-footer .glass-btn-primary {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
-  border-color: rgba(37, 99, 235, 0.85) !important;
-  color: #ffffff !important;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28) !important;
+.erp-modal-footer .erp-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
 }
-.erp-modal-footer .glass-btn-primary:hover:not(:disabled) {
-  opacity: 0.94;
+.erp-modal-footer button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+html[data-theme="dark"] .erp-modal-footer .erp-btn-cancel,
+html[data-theme-mode="dark"] .erp-modal-footer .erp-btn-cancel,
+html.dark .erp-modal-footer .erp-btn-cancel {
+  color: #e2e8f0;
+}
+html[data-theme="dark"] .erp-modal-footer .erp-btn-cancel:hover:not(:disabled),
+html[data-theme-mode="dark"] .erp-modal-footer .erp-btn-cancel:hover:not(:disabled),
+html.dark .erp-modal-footer .erp-btn-cancel:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
 }

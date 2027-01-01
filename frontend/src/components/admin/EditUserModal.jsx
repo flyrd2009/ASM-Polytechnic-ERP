@@ -259,15 +259,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
           <div className="erp-modal-footer" style={{ flexShrink: 0, gap: "10px" }}>
             <button
               type="button"
-              className="glass-btn"
-              style={{
-                borderRadius: "10px",
-                padding: "9px 18px",
-                fontWeight: 600,
-                border: "1px solid var(--glass-border, rgba(148, 163, 184, 0.45))",
-                background: "var(--glass-bg, rgba(255, 255, 255, 0.78))",
-                color: "var(--text-primary, #0f172a)",
-              }}
+              className="erp-btn-cancel"
               disabled={loading}
               onClick={() => onClose?.()}
             >
@@ -275,16 +267,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
             </button>
             <button
               type="submit"
-              className="glass-btn glass-btn-primary"
-              style={{
-                borderRadius: "10px",
-                padding: "9px 18px",
-                fontWeight: 600,
-                border: "1px solid rgba(37, 99, 235, 0.85)",
-                background: "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)",
-                color: "#ffffff",
-                boxShadow: "0 6px 18px rgba(37, 99, 235, 0.28)",
-              }}
+              className="erp-btn-primary"
               disabled={loading || hasDuplicate}
             >
               {loading ? "Saving..." : "Save changes"}
