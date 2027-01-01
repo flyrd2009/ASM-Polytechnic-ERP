@@ -222,7 +222,15 @@ const { user } = useAuth();
 
   // Shared metadata
   const [bookTypes, setBookTypes] = useState(DEFAULT_BOOK_TYPES);
-  const [subjects, setSubjects] = useState([]);
+  const HIDDEN_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return list.filter((s) => !HIDDEN_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase()));
+}
+const [subjects, setSubjects] = useState([]);
   const [borrowers, setBorrowers] = useState([]);
 
   // OPAC Search state
@@ -295,7 +303,7 @@ const { user } = useAuth();
         setBookTypes(data.bookTypes);
       }
       if (Array.isArray(data?.subjects)) {
-        setSubjects(data.subjects);
+        setSubjects(filterLibrarySubjects(data.subjects));
       }
     } catch {
       // keep defaults
@@ -964,7 +972,7 @@ const { user } = useAuth();
                   required
                   value={searchSubject}
                   onChange={setSearchSubject}
-                  options={subjects}
+                  options={filterLibrarySubjects(subjects)}
                   placeholder="Select Subject"
                 />
 
