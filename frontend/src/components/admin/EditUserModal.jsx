@@ -165,7 +165,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block text-xs">
+                <label className="block text-xs sm:col-span-2 min-w-0">
                   <span className="block mb-1 font-medium" style={{ color: "var(--text-muted)" }}>Department / Branch</span>
                   <select
                     value={form.department}
@@ -260,13 +260,6 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
             <button
               type="button"
               className="glass-btn"
-              style={{
-                flexShrink: 0,
-                border: "1px solid rgba(148, 163, 184, 0.55)",
-                background: "rgba(255, 255, 255, 0.9)",
-                color: "#0f172a",
-                fontWeight: 600,
-              }}
               disabled={loading}
               onClick={() => onClose?.()}
             >
@@ -275,14 +268,6 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
             <button
               type="submit"
               className="glass-btn glass-btn-primary"
-              style={{
-                flexShrink: 0,
-                background: "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)",
-                color: "#ffffff",
-                border: "1px solid rgba(37, 99, 235, 0.85)",
-                boxShadow: "0 6px 18px rgba(37, 99, 235, 0.28)",
-                fontWeight: 600,
-              }}
               disabled={loading || hasDuplicate}
             >
               {loading ? "Saving..." : "Save changes"}

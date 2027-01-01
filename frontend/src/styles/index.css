@@ -1214,3 +1214,39 @@ html.dark #root {
 .profile-meta-row > * {
   min-width: 0;
 }
+/* === Theme-Bound ERP Modal Buttons === */
+.erp-modal-footer .glass-btn {
+  flex-shrink: 0;
+  border-radius: 10px !important;
+  padding: 9px 18px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0f172a !important;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+.erp-modal-footer .glass-btn:hover:not(:disabled) {
+  background: #f8fafc !important;
+}
+html[data-theme="dark"] .erp-modal-footer .glass-btn,
+html[data-theme-mode="dark"] .erp-modal-footer .glass-btn,
+html.dark .erp-modal-footer .glass-btn {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .erp-modal-footer .glass-btn:hover:not(:disabled),
+html[data-theme-mode="dark"] .erp-modal-footer .glass-btn:hover:not(:disabled),
+html.dark .erp-modal-footer .glass-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.erp-modal-footer .glass-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  border-color: rgba(37, 99, 235, 0.85) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28) !important;
+}
+.erp-modal-footer .glass-btn-primary:hover:not(:disabled) {
+  opacity: 0.94;
+}
