@@ -41,10 +41,11 @@ function createAcademicScopeRouter(deps) {
       if (!canTargetAssignment(req.scope, req.body || {})) {
         return res.status(403).json({ error: "Forbidden: assignment out of authorized branch/year scope" });
       }
-      const saved = await upsertAssignment(req.body, req.user.id);
+      const actorId = req.user?.id || req.user?.sub || req.user?.userId || req.auth?.id || req.auth?.sub || req.auth?.userId || "system";
+      const saved = await upsertAssignment(req.body, actorId);
       if (typeof writeAuditLog === "function") {
         await writeAuditLog({
-          actor_id: req.user.id,
+          actor_id: actorId,
           action: "SCOPE_ASSIGN",
           academic_session: String(req.body.academic_session || "2026-27"),
           target_branch_code: req.body.branch_code || null,
@@ -70,7 +71,7 @@ function createAcademicScopeRouter(deps) {
       }
       if (typeof writeAuditLog === "function") {
         await writeAuditLog({
-          actor_id: req.user.id,
+          actor_id: actorId,
           action: "SCOPE_REVOKE",
           academic_session: existing.academic_session || "2026-27",
           target_branch_code: existing.branch_code || null,
