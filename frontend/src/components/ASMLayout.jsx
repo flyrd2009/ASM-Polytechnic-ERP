@@ -1,3 +1,4 @@
+import { matchesSearchQuery } from "../utils/search";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import api from "../api/client";
@@ -76,7 +77,7 @@ export default function ASMLayout() {
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return allNavItems.slice(0, 6);
-    return allNavItems.filter((item) => item.label.toLowerCase().includes(q) || item.to.toLowerCase().includes(q));
+    return allNavItems.filter((item) => matchesSearchQuery([item.label, item.to, item.icon], searchQuery));
   }, [searchQuery, allNavItems]);
 
   const pageTitle = useMemo(() => {

@@ -82,7 +82,7 @@ export default function StaffDirectoryTab({
       if (branchFilter !== "ALL" && String(s.department || "").toUpperCase() !== branchFilter.toUpperCase()) return false;
       if (q) {
         const hay = `${s.fullName || ""} ${s.loginId || ""} ${s.email || ""} ${s.phone || ""} ${s.designation || ""} ${s.department || ""}`.toLowerCase();
-        return hay.includes(q);
+        return matchesSearchQuery(hay, q);
       }
       return true;
     });

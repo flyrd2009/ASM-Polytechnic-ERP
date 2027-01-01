@@ -100,7 +100,7 @@ export default function AdminAuditLogs() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return hay.includes(q);
+      return matchesSearchQuery(hay, q);
     });
   }, [logs, search]);
 

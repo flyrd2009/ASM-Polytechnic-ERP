@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
+import { matchesSearchQuery } from "../utils/search";
 import { useRealtimeSync, notifyLocalTabs } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { getLockedFacultyBranch } from "../utils/branchScope";
@@ -125,11 +126,12 @@ export default function Messages() {
     }
   }
 
-  const filteredDirectory = directory.filter((u) => {
-    const q = filterText.trim().toLowerCase();
-    if (!q) return true;
-    return `${u.fullName} ${u.loginId} ${u.role} ${u.subRole || ""} ${u.department || ""}`.toLowerCase().includes(q);
-  });
+  const filteredDirectory = directory.filter((u) =>
+    matchesSearchQuery(
+      [u.fullName, u.loginId, u.role, u.subRole, u.department, u.designation],
+      filterText
+    )
+  );
 
   return (
     <div className="space-y-6">

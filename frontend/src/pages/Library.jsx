@@ -396,7 +396,7 @@ const { user } = useAuth();
       if (historyStatus === "returned" && row.status !== "returned") return false;
       if (q) {
         const hay = `${row.bookTitle || ""} ${row.accessionNo || ""} ${row.subject || ""} ${row.bookType || ""} ${row.borrowerName || ""} ${row.borrowerEnrollmentNo || ""} ${row.borrowerLoginId || ""}`.toLowerCase();
-        return hay.includes(q);
+        return matchesSearchQuery(hay, q);
       }
       return true;
     });

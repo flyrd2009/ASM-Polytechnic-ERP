@@ -52,7 +52,7 @@ export default function StudentList() {
         const q = search.toLowerCase();
         const name = (s.User?.fullName || s.fullName || "").toLowerCase();
         const id = (s.enrollmentNo || s.studentId || "").toLowerCase();
-        return name.includes(q) || id.includes(q);
+        return matchesSearchQuery([name, id], q);
       }
       return true;
     });

@@ -143,9 +143,8 @@ router.post("/threads", async (req, res) => {
 
   const message = await DirectMessage.create({
     threadId: thread.id,
-    senderId: sender.id,
+   senderId: sender.id,
     senderLoginId: sender.loginId || null,
-    senderUserId: sender.id,
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,
     body: body.slice(0, 4000),
@@ -180,9 +179,8 @@ router.post("/threads/:id/reply", async (req, res) => {
   const sender = await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "loginId", "role", "subRole"] });
   const msg = await DirectMessage.create({
     threadId: thread.id,
-    senderId: sender.id,
+   senderId: sender.id,
     senderLoginId: sender.loginId || null,
-    senderUserId: sender.id,
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,
     body: body.slice(0, 4000),
