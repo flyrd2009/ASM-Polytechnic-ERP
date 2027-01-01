@@ -65,7 +65,8 @@ function createAcademicScopeRouter(deps) {
         return res.status(403).json({ error: "Forbidden: mapping management required" });
       }
       const id = Number(req.params.id);
-      const existing = await deactivateAssignment(id, req.scope, req.user.id);
+      const actorId = req.user?.id || req.user?.sub || req.user?.userId || req.auth?.id || req.auth?.sub || req.auth?.userId || "system";
+      const existing = await deactivateAssignment(id, req.scope, actorId);
       if (!existing) {
         return res.status(404).json({ error: "Assignment not found or outside scope" });
       }
