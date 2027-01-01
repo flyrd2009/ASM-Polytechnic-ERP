@@ -5,6 +5,17 @@ import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../utils/apiError";
 import { ErpTrendChart } from "../components/ErpCharts";
 
+
+const EXCLUDED_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return (Array.isArray(list) ? list : []).filter(
+    (s) => !EXCLUDED_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase())
+  );
+}
 function csvCell(val) {
   let s = String(val == null ? "" : val);
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;

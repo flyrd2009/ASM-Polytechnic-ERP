@@ -146,7 +146,7 @@ router.get("/meta", requireRole("admin", "library", "faculty", "student", "paren
 
   return res.status(200).json({
     bookTypes: mergeUniqueStrings(DEFAULT_BOOK_TYPES, dbTypes),
-    subjects: filterLibrarySubjects(mergeUniqueStrings(DEFAULT_SUBJECTS, dbSubjects)),
+    subjects: filterLibrarySubjects( filterLibrarySubjects(mergeUniqueStrings(DEFAULT_SUBJECTS), dbSubjects)),
   });
 });
 

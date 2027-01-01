@@ -8,6 +8,17 @@ import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
 
+
+const EXCLUDED_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return (Array.isArray(list) ? list : []).filter(
+    (s) => !EXCLUDED_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase())
+  );
+}
 const BRANCH_OPTIONS = ASM_BRANCHES.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
 const TYPES = ["theory", "practical", "project", "elective"];
 
@@ -112,7 +123,7 @@ const { isScopedViewer: __subjScoped } = useRoleScope();
         isHod: Boolean(mRes.data?.isHod),
         hodBranchCode: mRes.data?.hodBranchCode || null,
       });
-      setSubjects(Array.isArray(sRes.data?.subjects) ? sRes.data.subjects : []);
+      setSubjects(filterLibrarySubjects(Array.isArray(sRes.data?.subjects)) ? sRes.data.subjects : []);
       setScope(String(sRes.data?.scope || ""));
       setUserBranch(sRes.data?.userBranch || null);
       setUserSemester(sRes.data?.userSemester || null);

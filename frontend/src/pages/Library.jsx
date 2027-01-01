@@ -11,6 +11,17 @@ import { useFeedback } from "../components/FeedbackProvider";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { getLockedFacultyBranch } from "../utils/branchScope";
 
+
+const EXCLUDED_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return (Array.isArray(list) ? list : []).filter(
+    (s) => !EXCLUDED_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase())
+  );
+}
 const DEFAULT_BOOK_TYPES = [
   "FICTION",
   "REFERENCE",
@@ -102,11 +113,14 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
     };
     updateRect();
     window.addEventListener("scroll", updateRect, true);
-    window.addEventListener("resize", updateRect);
+    window.addEventListener("resize", updateRect); // ERP_RESIZE_OBSERVER_SYNC
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateRect) : null;
+      if (ro && containerRef.current) ro.observe(containerRef.current);
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", updateRect, true);
       window.removeEventListener("resize", updateRect);
+      if (ro) ro.disconnect();
     };
   }, [open]);
   return (

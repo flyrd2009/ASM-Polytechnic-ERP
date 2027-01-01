@@ -6,6 +6,17 @@ import ASMPageTemplate, { ASMCard, ASMTable, ASMBadge, ASMEmptyState, ASMStatCar
  * ASM Library - School library books, issues, and returns
  * Uses liquid glass design system
  */
+
+const EXCLUDED_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return (Array.isArray(list) ? list : []).filter(
+    (s) => !EXCLUDED_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase())
+  );
+}
 export default function ASMLibrary() {
   const { user } = useAuth();
   const [issuedBooks, setIssuedBooks] = useState([]);
