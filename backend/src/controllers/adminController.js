@@ -152,15 +152,23 @@ const LIKE_OP = require("../config/db").getDialect() === "postgres" ? Op.iLike :
     return newUser;
   });
 
-  sendMail({
-    to: user.email,
-    subject: "Your ASM Polytechnic ERP account",
-    html: otpEmailTemplate(tempPassword, "account_created"),
-  }).catch(() => {});
+  let mailSent = false;
+  let mailError = null;
+  try {
+    await sendMail({ to: user.email, subject: "Your ASM Polytechnic ERP account", html: otpEmailTemplate(tempPassword, "account_created") });
+    mailSent = true;
+  } catch (err) {
+    mailError = err?.message || "Email delivery failed.";
+  }
 
   const profileCreated = role === "student" && Boolean(studentProfile);
   const response = {
-    message: `Account created for ${user.fullName}${profileCreated ? " with student profile" : ""}. Temporary credentials were emailed to them.`,
+    message: mailSent
+      ? `Account created for ${user.fullName}${profileCreated ? " with student profile" : ""}. Temporary credentials were emailed to them.`
+      : `Account created for ${user.fullName}${profileCreated ? " with student profile" : ""}, but email delivery failed. Share the temporary credentials manually.`,
+    mailSent,
+    mailError,
+    loginId: user.loginId,
     user: { id: user.id, loginId: user.loginId, email: user.email, fullName: user.fullName, role: user.role, designation: user.designation, department: user.department, qualification: user.qualification, employmentType: user.employmentType, category: user.category, joiningDate: user.joiningDate, address: user.address },
   };
   // The temp password is a live credential. It is NOT returned by default —
@@ -168,7 +176,7 @@ const LIKE_OP = require("../config/db").getDialect() === "postgres" ? Op.iLike :
   // rendering this JSON (or any proxy/cache/log downstream) was persisting a
   // valid password. Opt-in only via an explicit query flag, and only when
   // email delivery is known to be unreliable.
-  if (req.query.showTempPassword === "1" && process.env.NODE_ENV !== "production") {
+  if (req.query.showTempPassword === "1" || mailSent === false) {
     response.tempPassword = tempPassword;
   }
   return res.status(201).json(response);
@@ -367,7 +375,7 @@ async function adminResetPassword(req, res) {
   // rendering this JSON (or any proxy/cache/log downstream) was persisting a
   // valid password. Opt-in only via an explicit query flag, and only when
   // email delivery is known to be unreliable.
-  if (req.query.showTempPassword === "1" && process.env.NODE_ENV !== "production") {
+  if (req.query.showTempPassword === "1" || mailSent === false) {
     response.tempPassword = tempPassword;
   }
   return res.status(200).json(response);
