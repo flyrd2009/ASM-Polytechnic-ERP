@@ -259,7 +259,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
           <div className="erp-modal-footer" style={{ flexShrink: 0, gap: "10px" }}>
             <button
               type="button"
-              className="erp-btn-cancel"
+              className="erp-btn-secondary edit-modal-cancel"
               disabled={loading}
               onClick={() => onClose?.()}
             >
@@ -267,7 +267,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
             </button>
             <button
               type="submit"
-              className="erp-btn-primary"
+              className="erp-btn-primary edit-modal-save"
               disabled={loading || hasDuplicate}
             >
               {loading ? "Saving..." : "Save changes"}
