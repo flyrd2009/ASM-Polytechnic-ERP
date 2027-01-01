@@ -309,6 +309,16 @@ const [subjects, setSubjects] = useState([]);
       // keep defaults
     }
   }, []);
+  // SCROLL_SYNC_WIRED
+  useEffect(() => {
+    const onScrollOrResize = () => window.dispatchEvent(new Event("erp-dropdown-sync"));
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    return () => {
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, []);
 
   const loadBorrowers = useCallback(async () => {
     if (!isAdmin) return;
