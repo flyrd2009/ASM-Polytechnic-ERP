@@ -630,7 +630,7 @@ export default function EnrollStudentForm({
             </div>
 
             {/* Student Details + Photo Upload */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center" style={{ display: activeTab === 0 ? undefined : "none" }}>
               {/* Left-Side Photo Upload Box */}
               <div className="lg:col-span-3 lg:order-first flex flex-col items-center">
                 <div
@@ -826,7 +826,7 @@ export default function EnrollStudentForm({
             </div>
 
             {/* Addresses */}
-            <div className="space-y-4 pt-3" style={{ borderTop: "1px solid var(--glass-surface-border)" }}>
+            <div className="space-y-4 pt-3" style={{ display: activeTab === 1 ? undefined : "none",  borderTop: "1px solid var(--glass-surface-border)"  }}>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-9">
                   <label htmlFor="perm-address" className="erp-label">
@@ -928,7 +928,7 @@ export default function EnrollStudentForm({
             {/* Contact & Residence */}
             <div
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3"
-              style={{ borderTop: "1px solid var(--glass-surface-border)" }}
+              style={{ display: activeTab === 1 ? undefined : "none",  borderTop: "1px solid var(--glass-surface-border)"  }}
             >
               <div>
                 <label htmlFor="mobile-self" className="erp-label">
@@ -1030,10 +1030,10 @@ export default function EnrollStudentForm({
             {/* Merged Parent Enrollment Section */}
             <div
               className="p-4 sm:p-5 rounded-xl space-y-4"
-              style={{
+              style={{ display: activeTab === 2 ? undefined : "none", 
                 background: "var(--info-bg)",
                 border: "1px solid var(--info-border)",
-              }}
+               }}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
@@ -1166,10 +1166,10 @@ export default function EnrollStudentForm({
             {/* Undertaking Section */}
             <div
               className="p-4 sm:p-5 rounded-xl space-y-4"
-              style={{
+              style={{ display: activeTab === 3 ? undefined : "none", 
                 background: "var(--glass-veil-bg)",
                 border: "1px solid var(--glass-surface-border)",
-              }}
+               }}
             >
               <h3
                 className="text-sm font-bold uppercase tracking-wider text-center underline"
