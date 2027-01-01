@@ -38,6 +38,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   const [preview, setPreview] = useState(null);
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ybOverrides, setYbOverrides] = useState({});
 
   const headers = {
     "Content-Type": "application/json",
@@ -182,6 +183,18 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
     }
   }
 
+  function toggleYbOverride(studentId, checked) {
+    const sid = Number(studentId);
+    setYbOverrides((prev) => ({
+      ...prev,
+      [sid]: {
+        student_id: sid,
+        override_year_back: Boolean(checked),
+        outcome_status: checked ? "PROMOTED" : "DETAINED",
+      },
+    }));
+  }
+
   async function runPromotion(dryRun) {
     setBusy(true);
     setStatusMsg("");
@@ -195,6 +208,8 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
           academic_session: promo.academic_session,
           from_semester: Number(promo.from_semester),
           branch_code: promo.branch_code,
+          backlog_year_back_threshold: 5,
+          overrides: Object.values(ybOverrides),
           dry_run: dryRun,
         }),
       });
@@ -414,9 +429,69 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
           </div>
 
           {preview?.summary && (
-            <pre className="overflow-x-auto rounded-2xl border border-slate-200/40 bg-slate-950 p-4 text-xs text-emerald-300">
-              {JSON.stringify(preview.summary, null, 2)}
-            </pre>
+            <div className="space-y-3">
+              <pre className="overflow-x-auto rounded-2xl border border-slate-200/40 bg-slate-950 p-4 text-xs text-emerald-300">
+                {JSON.stringify(preview.summary, null, 2)}
+              </pre>
+              {Array.isArray(preview.items) && preview.items.length > 0 && (
+                <div className="overflow-x-auto rounded-2xl border border-slate-200/40">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200/40 opacity-80">
+                        <th className="px-3 py-2">Student</th>
+                        <th className="px-3 py-2">Branch</th>
+                        <th className="px-3 py-2">Backlogs</th>
+                        <th className="px-3 py-2">Transition</th>
+                        <th className="px-3 py-2">Outcome</th>
+                        <th className="px-3 py-2">YB Override</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {preview.items.map((item) => {
+                        const sid = Number(item.student_id);
+                        const backCount = Number(item.backlog_count ?? 0);
+                        const isYb = Boolean(item.year_back_triggered || backCount >= 5);
+                        const ov = ybOverrides[sid];
+                        const checked = ov ? Boolean(ov.override_year_back) : false;
+                        return (
+                          <tr key={sid} className="border-b border-slate-200/20">
+                            <td className="px-3 py-2 font-medium">{item.login_id || sid}</td>
+                            <td className="px-3 py-2">{item.branch_code || "-"}</td>
+                            <td className="px-3 py-2">
+                              <span>{backCount}</span>
+                              {isYb && <span className="yb-badge ml-2">Year Back (5+)</span>}
+                            </td>
+                            <td className="px-3 py-2">
+                              Sem {item.from_semester} -&gt; {item.to_semester}
+                              {item.handoff_to_branch_hod && (
+                                <span className="handoff-badge ml-2">Branch HOD Handoff</span>
+                              )}
+                            </td>
+                            <td className="px-3 py-2">
+                              {checked ? "PROMOTED (Override)" : item.outcome_status}
+                            </td>
+                            <td className="px-3 py-2">
+                              {isYb ? (
+                                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) => toggleYbOverride(sid, e.target.checked)}
+                                  />
+                                  <span>Override</span>
+                                </label>
+                              ) : (
+                                <span className="opacity-50">-</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
