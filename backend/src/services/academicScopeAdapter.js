@@ -80,7 +80,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         ids
       );
       for (const r of rows || []) {
-        map.set(Number(r.student_id), Number(r.fail_count || 0));
+        map.set(String(r.student_id ?? "").trim().toLowerCase(), Number(r.fail_count || 0));
       }
     } catch (_) {}
     return map;
@@ -355,7 +355,16 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         }
 
         const rows = await getAll(adaptSql(sql), params);
-        if (Array.isArray(rows)) return (async () => { const rows = await (rows); const counts = await computeBacklogCounts(rows); return (rows || []).map((r) => ({ ...r, backlog_count: Number(r.backlog_count ?? r.backlogs ?? counts.get(Number(r.id ?? r.student_id)) ?? 0) })); })()
+        if (Array.isArray(rows)) {
+      const counts = await computeBacklogCounts(rows);
+      return rows.map((r) => {
+        const key = String(r.id ?? r.student_id ?? "").trim().toLowerCase();
+        return {
+          ...r,
+          backlog_count: Number(r.backlog_count ?? r.backlogs ?? counts.get(key) ?? 0),
+        };
+      });
+    }
       }
     }
 
