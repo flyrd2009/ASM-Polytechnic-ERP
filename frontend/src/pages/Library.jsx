@@ -49,6 +49,7 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
   const [query, setQuery] = useState("");
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const [menuRect, setMenuRect] = useState({ top: 0, left: 0, width: 240 }); // ERP_PORTAL_RECT_SYNC
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +83,32 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
     setQuery("");
   }
 
+  useEffect(() => {
+    if (!open) return;
+    let rafId = 0;
+    const updateRect = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const el = containerRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const width = r.width || 240;
+        const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+        const menuEst = 310;
+        const spaceBelow = window.innerHeight - r.bottom;
+        const top = spaceBelow < menuEst && r.top > menuEst ? Math.max(8, r.top - menuEst - 4) : r.bottom + 4;
+        setMenuRect({ top, left, width });
+      });
+    };
+    updateRect();
+    window.addEventListener("scroll", updateRect, true);
+    window.addEventListener("resize", updateRect);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", updateRect, true);
+      window.removeEventListener("resize", updateRect);
+    };
+  }, [open]);
   return (
     <div ref={containerRef} className="relative">
 
@@ -146,9 +173,9 @@ function SearchableSelect({ label, required, value, onChange, options, placehold
           style={{
             position: "fixed",
             zIndex: 9999,
-            top: (containerRef.current?.getBoundingClientRect().bottom || 0) + 4,
-            left: containerRef.current?.getBoundingClientRect().left || 0,
-            width: containerRef.current?.getBoundingClientRect().width || 240,
+            top: menuRect.top,
+            left: menuRect.left,
+            width: menuRect.width,
           }}
           onMouseDown={(e) => e.stopPropagation()}
         >
