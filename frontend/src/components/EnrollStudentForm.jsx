@@ -435,6 +435,9 @@ export default function EnrollStudentForm({
             studentIds: createdStudentProfileId ? [createdStudentProfileId] : [],
           };
           const parentRes = await api.post("/parents", parentPayload);
+      if (parentRes?.data?.mailSent === false || parentRes?.data?.mailError) {
+        setMailWarning((prev) => prev || parentRes?.data?.mailError || "Parent account created, but email delivery failed. Copy parent credentials manually.");
+      }
           const parentTemp = parentRes?.data?.tempPassword
             ? ` (Temp PW: ${parentRes.data.tempPassword})`
             : "";
