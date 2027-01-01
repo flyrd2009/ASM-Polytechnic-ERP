@@ -75,7 +75,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         adaptSql(`SELECT student_id, COUNT(*) AS fail_count
           FROM result_records
           WHERE student_id IN (${placeholders})
-            AND UPPER(COALESCE(result_status, '')) IN ('FAIL', 'BACK', 'BACKLOG', 'ABSENT', 'YB')
+            AND UPPER(COALESCE(result_status, '')) IN ('FAIL', 'FAILED', 'F', 'BACK', 'BACKLOG', 'BACK_PAPER', 'ARREAR', 'RETEST', 'ABSENT', 'YB', 'DETAINED')
           GROUP BY student_id`),
         ids
       );
