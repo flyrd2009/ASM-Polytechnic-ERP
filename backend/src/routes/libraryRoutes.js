@@ -29,6 +29,14 @@ const DEFAULT_BOOK_TYPES = [
   "OTHER",
 ];
 
+const EXCLUDED_LIBRARY_SUBJECTS = new Set([
+  "general literature / fiction",
+  "competitive exams & aptitude",
+  "general",
+]);
+function filterLibrarySubjects(list = []) {
+  return list.filter((s) => !EXCLUDED_LIBRARY_SUBJECTS.has(String(s || "").trim().toLowerCase()));
+}
 const DEFAULT_SUBJECTS = [
   "Applied Mathematics",
   "Applied Physics",
@@ -46,9 +54,6 @@ const DEFAULT_SUBJECTS = [
   "Electronics Engineering",
   "Mechanical Engineering",
   "Civil Engineering",
-  "General Literature / Fiction",
-  "Competitive Exams & Aptitude",
-  "General",
 ];
 
 function isValidDateStr(val) {
@@ -141,7 +146,7 @@ router.get("/meta", requireRole("admin", "library", "faculty", "student", "paren
 
   return res.status(200).json({
     bookTypes: mergeUniqueStrings(DEFAULT_BOOK_TYPES, dbTypes),
-    subjects: mergeUniqueStrings(DEFAULT_SUBJECTS, dbSubjects),
+    subjects: filterLibrarySubjects(mergeUniqueStrings(DEFAULT_SUBJECTS, dbSubjects)),
   });
 });
 
