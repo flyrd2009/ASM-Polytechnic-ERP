@@ -137,6 +137,8 @@ export default function EnrollStudentForm({
       parentFullName: "",
       parentRelation: "Father",
       parentPhone: "",
+    altMobileSelf: "",
+    altMobileParent: "",
       parentAlternatePhone: "",
       parentEmail: "",
       parentOccupation: "",
@@ -637,7 +639,8 @@ export default function EnrollStudentForm({
                     <input
                       type="text"
                       value={form.studentId}
-                      readOnly
+                  onChange={(e) => setForm({ ...form, studentId: e.target.value.toUpperCase() })}
+                      
                       className="glass-input font-mono font-semibold"
                       style={{ background: "var(--page-bg-secondary)" }}
                     />
@@ -925,6 +928,34 @@ export default function EnrollStudentForm({
                   required
                 />
               </div>
+          <div>
+            <label htmlFor="alt-mobile-self" className="erp-label">
+              Alternate Mobile No. (Self)
+            </label>
+            <input
+              id="alt-mobile-self"
+              type="tel"
+              maxLength={10}
+              value={form.altMobileSelf || ""}
+              onChange={(e) => setForm({ ...form, altMobileSelf: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+              placeholder="Optional 10-digit number"
+              className="glass-input font-mono"
+            />
+          </div>
+          <div>
+            <label htmlFor="alt-mobile-parents" className="erp-label">
+              Alternate Mobile No. (Parent)
+            </label>
+            <input
+              id="alt-mobile-parents"
+              type="tel"
+              maxLength={10}
+              value={form.altMobileParent || ""}
+              onChange={(e) => setForm({ ...form, altMobileParent: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+              placeholder="Optional 10-digit number"
+              className="glass-input font-mono"
+            />
+          </div>
               <div>
                 <label htmlFor="student-email" className="erp-label">
                   E-mail

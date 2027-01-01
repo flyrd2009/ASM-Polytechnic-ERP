@@ -1179,3 +1179,15 @@ html[data-glass-mode="dark"] {
   --danger-border: rgba(239, 68, 68, 0.35) !important;
   --danger-text: #fca5a5 !important;
 }
+.erp-btn.erp-btn-danger {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+.erp-btn.erp-btn-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+}
+.erp-btn.erp-btn-danger:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
