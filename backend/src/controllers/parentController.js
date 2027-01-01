@@ -40,10 +40,6 @@ async function createParent(req, res) {
   if (existingUser) {
     return res.status(409).json({ error: "Login ID or email already exists." });
   }
-  if (await User.findOne({ where: phoneMatch(phone) })) {
-    return res.status(409).json({ error: "Phone number already registered." });
-  }
-
   const tempPassword = generateTempPassword();
   const passwordHash = await hashPassword(tempPassword);
 
@@ -199,10 +195,6 @@ async function updateParent(req, res) {
 
   const { fullName, phone, email, alternatePhone, address, occupation, relationToStudent } = req.body;
 
-  if (phone && phone !== parent.phone) {
-    const taken = await User.findOne({ where: { [Op.and]: [phoneMatch(phone), { id: { [Op.ne]: parent.userId } }] } });
-    if (taken) return res.status(409).json({ error: "Phone already registered to another account." });
-  }
   if (email && email.toLowerCase() !== parent.email) {
     const taken = await User.findOne({ where: { email: email.toLowerCase(), id: { [Op.ne]: parent.userId } } });
     if (taken) return res.status(409).json({ error: "Email already in use." });
@@ -300,11 +292,6 @@ async function bulkCreateStudents(req, res) {
         results.failed.push({ student: s, error: "Login ID or email already exists" });
         continue;
       }
-      if (phone && (await User.findOne({ where: phoneMatch(phone) }))) {
-        results.failed.push({ student: s, error: "Phone already registered" });
-        continue;
-      }
-
       const tempPassword = generateTempPassword();
       const passwordHash = await hashPassword(tempPassword);
 

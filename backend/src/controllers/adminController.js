@@ -85,10 +85,6 @@ const LIKE_OP = require("../config/db").getDialect() === "postgres" ? Op.iLike :
   if (existing) {
     return res.status(409).json({ error: "A user with that Login ID or email already exists." });
   }
-  if (phone && (await User.findOne({ where: phoneMatch(phone) }))) {
-    return res.status(409).json({ error: "That mobile number is already registered to another account." });
-  }
-
   const tempPassword = generateTempPassword();
   const passwordHash = await hashPassword(tempPassword);
 
@@ -213,11 +209,6 @@ async function updateUser(req, res) {
   if (email !== undefined && email.toLowerCase() !== user.email) {
     const existing = await User.findOne({ where: { email: email.toLowerCase(), id: { [Op.ne]: userId } } });
     if (existing) return res.status(409).json({ error: "That email is already in use." });
-  }
-
-  if (phone) {
-    const phoneTaken = await User.findOne({ where: { [Op.and]: [phoneMatch(phone), { id: { [Op.ne]: userId } }] } });
-    if (phoneTaken) return res.status(409).json({ error: "That mobile number is already registered to another account." });
   }
 
   if (loginId !== undefined) user.loginId = loginId;
