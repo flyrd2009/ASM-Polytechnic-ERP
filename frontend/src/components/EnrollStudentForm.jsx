@@ -149,6 +149,8 @@ export default function EnrollStudentForm({
 
   const [photoFile, setPhotoFile] = useState(null);
   const [studentIdManual, setStudentIdManual] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
+  const [isPreviewFrozen, setIsPreviewFrozen] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -569,6 +571,27 @@ export default function EnrollStudentForm({
 
           {/* Official ASM Polytechnic Form (Account Section Excluded) */}
           <form id="asm-enroll-student-form" onSubmit={handleSubmit} className="space-y-6">
+        {/* ENROLL_WIZARD_TABS */}
+        <div className="flex flex-wrap gap-2 pb-3 border-b" style={{ borderColor: "var(--glass-surface-border)" }} role="tablist">
+          {["Identity & ID", "Address & Contact", "Parent Portal", "Undertaking", "Preview & Confirm"].map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === idx}
+              onClick={() => setActiveTab(idx)}
+              className={"erp-btn text-xs " + (activeTab === idx ? "erp-btn-primary" : "erp-btn-secondary")}
+            >
+              {idx + 1}. {label}
+            </button>
+          ))}
+        </div>
+        {isPreviewFrozen && (
+          <div className="erp-alert erp-alert-info text-xs">
+            Preview frozen — all fields are locked for verification. Click <strong>Edit Details</strong> to unlock or <strong>Enroll Student &amp; Parent</strong> to submit.
+          </div>
+        )}
+        <fieldset disabled={isPreviewFrozen || submitting} className="space-y-6 border-0 p-0 m-0 min-w-0">
             <div className="text-left space-y-0.5">
               <div className="flex items-start justify-start gap-4 w-full -mt-1">
                 <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain shrink-0 -mt-1" />
@@ -647,7 +670,7 @@ export default function EnrollStudentForm({
                   </div>
                   <div>
                     <label htmlFor="reg-date" className="erp-label">
-                      Date
+                      Date of Enrollment
                     </label>
                     <input
                       id="reg-date"
@@ -1211,7 +1234,64 @@ export default function EnrollStudentForm({
                 <div>{error}</div>
               </div>
             )}
-          </form>
+          
+        </fieldset>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style={{ borderColor: "var(--glass-surface-border)" }}>
+          <div className="flex gap-2">
+            {activeTab > 0 && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => { setIsPreviewFrozen(false); setActiveTab((t) => Math.max(0, t - 1)); }}
+                className="erp-btn erp-btn-secondary"
+              >
+                Previous
+              </button>
+            )}
+            {activeTab < 4 && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setActiveTab((t) => Math.min(4, t + 1))}
+                className="erp-btn erp-btn-primary"
+              >
+                Next
+              </button>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {activeTab === 4 && !isPreviewFrozen && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setIsPreviewFrozen(true)}
+                className="erp-btn erp-btn-secondary"
+              >
+                Preview &amp; Confirm
+              </button>
+            )}
+            {activeTab === 4 && isPreviewFrozen && (
+              <>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => { setIsPreviewFrozen(false); setActiveTab(0); }}
+                  className="erp-btn erp-btn-secondary"
+                >
+                  Edit Details
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="erp-btn erp-btn-primary"
+                >
+                  {submitting ? "Enrolling..." : "Enroll Student & Parent"}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </form>
         </div>
 
         {/* Fixed Popup Footer */}
