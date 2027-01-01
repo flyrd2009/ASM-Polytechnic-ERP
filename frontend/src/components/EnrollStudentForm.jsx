@@ -154,6 +154,7 @@ export default function EnrollStudentForm({
   const [photoPreview, setPhotoPreview] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [mailWarning, setMailWarning] = useState("");
 
   useEffect(() => {
     return () => {
@@ -210,6 +211,7 @@ export default function EnrollStudentForm({
 
   function handlePhotoPick(e) {
     setError("");
+    setMailWarning("");
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -230,25 +232,30 @@ export default function EnrollStudentForm({
     setPhotoPreview(URL.createObjectURL(file));
   }
 
+  function jumpToValidationTab(tabIdx, message) {
+    setIsPreviewFrozen(false);
+    setActiveTab(tabIdx);
+    setError(message);
+  }
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
     if (!form.fullName.trim() || !form.fatherName.trim()) {
-      setError("Student Name and Father's Name are required.");
+      jumpToValidationTab(0, "Student Name and Father's Name are required.");
       return;
     }
     if (!/^\d{6}$/.test(form.permanentPin.trim())) {
-      setError("Please enter a valid 6-digit Permanent PIN code.");
+      jumpToValidationTab(1, "Please enter a valid 6-digit Permanent PIN code.");
       return;
     }
     const commPin = form.sameAsPermanent ? form.permanentPin.trim() : form.communicationPin.trim();
     if (!/^\d{6}$/.test(commPin)) {
-      setError("Please enter a valid 6-digit Communication PIN code.");
+      jumpToValidationTab(1, "Please enter a valid 6-digit Communication PIN code.");
       return;
     }
     if (!form.undertakingAccepted) {
-      setError("Please confirm the student undertaking declaration.");
+      jumpToValidationTab(3, "Please confirm the student undertaking declaration.");
       return;
     }
 
@@ -261,15 +268,15 @@ export default function EnrollStudentForm({
 
     if (form.enrollParent) {
       if (!effectiveParentName) {
-        setError("Parent Full Name is required for Parent Portal enrollment.");
+        jumpToValidationTab(2, "Parent Full Name is required for Parent Portal enrollment.");
         return;
       }
       if (!effectiveParentPhone || effectiveParentPhone.replace(/\D/g, "").length < 7) {
-        setError("Valid Parent Mobile Number is required for Parent Portal enrollment.");
+        jumpToValidationTab(2, "Valid Parent Mobile Number is required for Parent Portal enrollment.");
         return;
       }
       if (!form.parentLoginId.trim()) {
-        setError("Parent Login ID is required.");
+        jumpToValidationTab(2, "Parent Login ID is required.");
         return;
       }
     }
@@ -282,11 +289,11 @@ export default function EnrollStudentForm({
     const normStudentId = normalizeId(form.studentId);
     const effectiveEnrollmentNo = normalizeId(form.enrollmentNo);
     if (!isValidRollNo(normStudentId)) {
-      setError("Student ID / Login ID must match (YY)ASM(Branch)number, e.g. 26ASMME001.");
+      jumpToValidationTab(0, "Student ID / Login ID must match (YY)ASM(Branch)number, e.g. 26ASMME001.");
       return;
     }
     if (!isValidEnrollmentNo(effectiveEnrollmentNo)) {
-      setError("Enrollment No must match E(YY)(BranchCode)(CollegeCode)(000XX|0000X), e.g. E25169535500025.");
+      jumpToValidationTab(0, "Enrollment No must match E(YY)(BranchCode)(CollegeCode)(000XX|0000X), e.g. E25169535500025.");
       return;
     }
     const batchYearNum = Number(String(form.batch).split("-")[0]) || 2026;
@@ -367,6 +374,9 @@ export default function EnrollStudentForm({
       };
 
       const { data } = await api.post("/admin/users", userPayload);
+      if (data?.mailSent === false || data?.mailError) {
+        setMailWarning(data?.mailError || "Account created, but email delivery failed. Copy the temporary credentials manually.");
+      }
       const createdUserId = data?.user?.id || data?.userId;
       let createdStudentProfileId = data?.student?.id || data?.studentProfile?.id || null;
 
@@ -589,6 +599,11 @@ export default function EnrollStudentForm({
         {isPreviewFrozen && (
           <div className="erp-alert erp-alert-info text-xs">
             Preview frozen — all fields are locked for verification. Click <strong>Edit Details</strong> to unlock or <strong>Enroll Student &amp; Parent</strong> to submit.
+          </div>
+        )}
+        {mailWarning && (
+          <div className="erp-alert erp-alert-warning text-xs">
+            {mailWarning}
           </div>
         )}
         <fieldset disabled={isPreviewFrozen || submitting} className="space-y-6 border-0 p-0 m-0 min-w-0">
