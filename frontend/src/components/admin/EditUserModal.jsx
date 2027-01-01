@@ -289,7 +289,7 @@ export default function EditUserModal({ user, onClose, onSaved, onPhotoChanged }
             >
               {loading ? "Saving..." : "Save changes"}
             </button>
-          </div></div>
+          </div>
         </form>
       </div>
     </div>
