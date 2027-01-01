@@ -126,14 +126,15 @@ function createSemesterPromotionRouter(deps) {
       });
 
       const plan = buildPromotionPlan(students, req.body);
+      const actorId = req.user?.id || req.user?.sub || req.user?.userId || req.auth?.id || req.auth?.sub || req.auth?.userId || "system";
       const result = await applyPromotionTransaction({
-        actor_id: req.user.id,
+        actor_id: actorId,
         plan,
       });
 
       if (typeof writeAuditLog === "function") {
         await writeAuditLog({
-          actor_id: req.user.id,
+        actor_id: actorId,
           action: "SEMESTER_PROMOTE",
           academic_session: academicSession,
           target_branch_code: branchCode,

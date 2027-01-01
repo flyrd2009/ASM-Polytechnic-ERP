@@ -401,7 +401,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
             item.outcome_status,
             item.attendance_pct,
             item.remarks,
-            String(actor_id),
+            actor_id ? String(actor_id) : "system",
           ]
         );
 
@@ -441,7 +441,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
          (actor_id, action, academic_session, target_branch_code, target_year, payload_json)
        VALUES (?, ?, ?, ?, ?, ?)`),
       [
-        String(entry.actor_id),
+        entry.actor_id ? String(entry.actor_id) : "system",
         entry.action,
         entry.academic_session,
         entry.target_branch_code || null,
