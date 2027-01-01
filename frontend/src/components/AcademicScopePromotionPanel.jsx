@@ -184,7 +184,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
   }
 
   function toggleYbOverride(studentId, checked) {
-    const sid = Number(studentId);
+    const sid = String(studentId ?? "").trim();
     setYbOverrides((prev) => ({
       ...prev,
       [sid]: {
@@ -448,7 +448,7 @@ export default function AcademicScopePromotionPanel({ apiBase = "", token, sessi
                     </thead>
                     <tbody>
                       {preview.items.map((item) => {
-                        const sid = Number(item.student_id);
+                        const sid = String(item.student_id ?? "").trim();
                         const backCount = Number(item.backlog_count ?? 0);
                         const isYb = Boolean(item.year_back_triggered || backCount >= 5);
                         const ov = ybOverrides[sid];
