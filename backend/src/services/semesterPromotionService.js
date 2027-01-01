@@ -13,8 +13,11 @@ function buildPromotionPlan(students = [], options = {}) {
   const toSemester = fromSemester >= 6 ? 6 : fromSemester + 1;
   const branchCode = options.branch_code || null;
 
+  const normKey = (v) => String(v ?? "").trim().toLowerCase();
   const overrides = new Map(
-    (options.overrides || []).map((o) => [Number(o.student_id), o])
+    (options.overrides || [])
+      .filter((o) => o && (o.student_id ?? o.id) != null)
+      .map((o) => [normKey(o.student_id ?? o.id), o])
   );
 
   const summary = {
@@ -31,7 +34,7 @@ function buildPromotionPlan(students = [], options = {}) {
 
   const backlogThreshold = Number(options.backlog_year_back_threshold ?? 5);
   const items = students.map((s) => {
-    const ov = overrides.get(Number(s.id)) || {};
+    const ov = overrides.get(normKey(s.id ?? s.student_id)) || {};
     const backlogCount = Number(ov.backlog_count ?? s.backlog_count ?? s.backlogs ?? 0);
     const isYearBackByRule = backlogCount >= backlogThreshold && !ov.override_year_back;
     const effectiveOutcome = isYearBackByRule ? "DETAINED" : (ov.outcome_status || s.outcome_status);
