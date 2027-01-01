@@ -579,7 +579,7 @@ export default function EnrollStudentForm({
               type="button"
               role="tab"
               aria-selected={activeTab === idx}
-              onClick={() => setActiveTab(idx)}
+              onClick={() => { setError(""); setActiveTab(idx); }}
               className={"erp-btn text-xs " + (activeTab === idx ? "erp-btn-primary" : "erp-btn-secondary")}
             >
               {idx + 1}. {label}
@@ -1258,7 +1258,7 @@ export default function EnrollStudentForm({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => { setIsPreviewFrozen(false); setActiveTab((t) => Math.max(0, t - 1)); }}
+                onClick={() => { setError(""); setIsPreviewFrozen(false); setActiveTab((t) => Math.max(0, t - 1)); }}
                 className="erp-btn erp-btn-secondary"
               >
                 Previous
@@ -1268,7 +1268,7 @@ export default function EnrollStudentForm({
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => setActiveTab((t) => Math.min(4, t + 1))}
+                onClick={() => { setError(""); setActiveTab((t) => Math.min(4, t + 1)); }}
                 className="erp-btn erp-btn-primary"
               >
                 Next
