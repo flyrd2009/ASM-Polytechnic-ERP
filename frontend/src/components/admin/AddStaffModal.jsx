@@ -304,7 +304,7 @@ export default function AddStaffModal({
 
   return (
     <div
-      className="erp-modal-backdrop"
+      className="erp-modal-backdrop" style={{ overflowY: "auto" }}
       onClick={() => !submitting && onClose?.()}
       role="dialog"
       aria-modal="true"
@@ -330,7 +330,7 @@ export default function AddStaffModal({
 
         {createdInfo ? (
           <>
-            <div className="erp-modal-body space-y-2.5" style={{ overflowY: "auto", paddingBottom: "96px", scrollPaddingBottom: "96px", flex: "1 1 auto", minHeight: 0, padding: "14px 20px"}}>
+            <div className="erp-modal-body space-y-2.5" style={{ overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px 96px", scrollPaddingBottom: "96px" }}>
               <div className="erp-alert erp-alert-info">
                 <span>OK</span>
                 <div>
@@ -398,7 +398,7 @@ export default function AddStaffModal({
             </div>
           </>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0 }}>
             <div className="erp-modal-body space-y-2.5" style={{overflowY: "auto", flex: "1 1 auto", minHeight: 0, padding: "14px 20px", paddingBottom: "88px"}}>
               {error && (
                 <div className="erp-alert erp-alert-danger" role="alert">
