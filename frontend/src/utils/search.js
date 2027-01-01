@@ -25,7 +25,7 @@ function expandAliasTokens(token) {
   const out = new Set([token]);
   for (const group of [ROLE_ALIASES, BRANCH_ALIASES]) {
     for (const [key, list] of Object.entries(group)) {
-      if (key === token || list.includes(token)) {
+      if (key === token || key.startsWith(token) || token.startsWith(key) || list.includes(token) || list.some((x) => x.startsWith(token))) {
         out.add(key);
         for (const item of list) out.add(item);
       }
