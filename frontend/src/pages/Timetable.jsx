@@ -6,6 +6,7 @@ import { ASM_BRANCHES } from "../constants/branches";
 import { useRealtimeSync } from "../hooks/useRealtimeSync";
 import { ErpTrendChart } from "../components/ErpCharts";
 import { useRealtimeChartSync } from "../hooks/useRealtimeChartSync";
+import { matchesSearchQuery } from "../utils/search";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
