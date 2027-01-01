@@ -24,6 +24,7 @@ function buildEffectiveScope(user, assignments = []) {
   let firstYearAllBranches = false;
   let canManageMapping = false;
   let canEditStudents = false;
+  let canPromoteSemester = false;
   let hasSubjectTeacherOnly = false;
 
   for (const row of assignments) {
@@ -35,11 +36,13 @@ function buildEffectiveScope(user, assignments = []) {
       allowedYears.add(1);
       canManageMapping = true;
       canEditStudents = true;
+      canPromoteSemester = true;
     } else if (row.scope_type === "BRANCH_HOD") {
       if (row.branch_code) allowedBranches.add(row.branch_code);
       for (const y of [2, 3]) allowedYears.add(y);
       canManageMapping = true;
       canEditStudents = true;
+      canPromoteSemester = true;
     } else if (row.scope_type === "CLASS_COORDINATOR") {
       if (row.branch_code) allowedBranches.add(row.branch_code);
       if (row.year_num) allowedYears.add(Number(row.year_num));
@@ -59,7 +62,7 @@ function buildEffectiveScope(user, assignments = []) {
   return {
     isGlobal: false,
     canManageMapping,
-    canPromoteSemester: false,
+    canPromoteSemester,
     firstYearAllBranches,
     allowedBranches: Array.from(allowedBranches),
     allowedYears: Array.from(allowedYears),

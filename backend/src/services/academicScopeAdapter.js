@@ -62,6 +62,30 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
     }
   }
 
+  
+  async function computeBacklogCounts(students = []) {
+    const map = new Map();
+    if (!Array.isArray(students) || students.length === 0) return map;
+    const ids = students.map((s) => s.id ?? s.student_id).filter((v) => v != null);
+    if (ids.length === 0) return map;
+
+    try {
+      const placeholders = ids.map(() => "?").join(", ");
+      const rows = await getAll(
+        adaptSql(`SELECT student_id, COUNT(*) AS fail_count
+          FROM result_records
+          WHERE student_id IN (${placeholders})
+            AND UPPER(COALESCE(result_status, '')) IN ('FAIL', 'BACK', 'BACKLOG', 'ABSENT', 'YB')
+          GROUP BY student_id`),
+        ids
+      );
+      for (const r of rows || []) {
+        map.set(Number(r.student_id), Number(r.fail_count || 0));
+      }
+    } catch (_) {}
+    return map;
+  }
+
   async function ensureTables() {
     const sql = fs.readFileSync(migrationPath, "utf8");
     const statements = sql
@@ -331,7 +355,7 @@ function createAcademicScopeAdapter(db, runQuery, getAll, runTx) {
         }
 
         const rows = await getAll(adaptSql(sql), params);
-        if (Array.isArray(rows)) return rows;
+        if (Array.isArray(rows)) return (async () => { const rows = await (rows); const counts = await computeBacklogCounts(rows); return (rows || []).map((r) => ({ ...r, backlog_count: Number(r.backlog_count ?? r.backlogs ?? counts.get(Number(r.id ?? r.student_id)) ?? 0) })); })()
       }
     }
 

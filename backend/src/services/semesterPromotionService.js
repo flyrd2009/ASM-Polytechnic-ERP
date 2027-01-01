@@ -29,12 +29,19 @@ function buildPromotionPlan(students = [], options = {}) {
     completed_count: 0,
   };
 
+  const backlogThreshold = Number(options.backlog_year_back_threshold ?? 5);
   const items = students.map((s) => {
     const ov = overrides.get(Number(s.id)) || {};
-    const status = normalizeStatus({ ...s, outcome_status: ov.outcome_status }, toSemester);
+    const backlogCount = Number(ov.backlog_count ?? s.backlog_count ?? s.backlogs ?? 0);
+    const isYearBackByRule = backlogCount >= backlogThreshold && !ov.override_year_back;
+    const effectiveOutcome = isYearBackByRule ? "DETAINED" : (ov.outcome_status || s.outcome_status);
+    const status = normalizeStatus({ ...s, outcome_status: effectiveOutcome }, toSemester);
     const nextSemester = status === "PROMOTED" ? Math.min(6, fromSemester + 1) : fromSemester;
     const nextYear = Math.ceil(nextSemester / 2);
-    const nextStatus = status === "COMPLETED" ? "COMPLETED" : s.status || "ACTIVE";
+    const nextStatus = status === "COMPLETED"
+      ? "COMPLETED"
+      : (isYearBackByRule ? "YEAR_BACK" : (s.status || "ACTIVE"));
+    const handoffToBranchHod = fromSemester === 2 && nextSemester === 3 && status === "PROMOTED";
 
     if (status === "PROMOTED") summary.promoted_count += 1;
     else if (status === "BACKLOG_HOLD") summary.backlog_hold_count += 1;
@@ -51,7 +58,10 @@ function buildPromotionPlan(students = [], options = {}) {
       outcome_status: status,
       next_account_status: nextStatus,
       attendance_pct: ov.attendance_pct ?? s.attendance_pct ?? null,
-      remarks: ov.remarks || null,
+      backlog_count: backlogCount,
+      year_back_triggered: isYearBackByRule,
+      handoff_to_branch_hod: handoffToBranchHod,
+      remarks: ov.remarks || (isYearBackByRule ? `Auto Year Back (${backlogCount} backlogs >= ${backlogThreshold})` : null),
     };
   });
 
