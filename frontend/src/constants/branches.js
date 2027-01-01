@@ -1,23 +1,8 @@
 export const ASM_BRANCHES = [
   {
-    code: "1634ME",
-    shortTab: "Mech Engg (1634)",
-    name: "Mechanical Engineering (BTE Code-1634)",
-  },
-  {
-    code: "1634EC",
-    shortTab: "ECE (1634)",
-    name: "Electronics & Communication Engineering (BTE Code-1634)",
-  },
-  {
     code: "1695CE",
     shortTab: "Civil Engg (1695)",
     name: "Civil Engineering (BTE Code-1695)",
-  },
-  {
-    code: "1695EE",
-    shortTab: "Electrical Engg (1695)",
-    name: "Electrical Engineering (BTE Code-1695)",
   },
   {
     code: "1695CS",
@@ -25,9 +10,24 @@ export const ASM_BRANCHES = [
     name: "Computer Science & Engineering (BTE Code-1695)",
   },
   {
+    code: "1695EE",
+    shortTab: "Electrical Engg (1695)",
+    name: "Electrical Engineering (BTE Code-1695)",
+  },
+  {
+    code: "1634EC",
+    shortTab: "ECE (1634)",
+    name: "Electronics & Communication Engineering (BTE Code-1634)",
+  },
+  {
     code: "1695MA",
     shortTab: "Mech Automobile (1695)",
     name: "Mechanical Engineering (Automobile) (BTE Code-1695)",
+  },
+  {
+    code: "1634ME",
+    shortTab: "Mech Engg (1634)",
+    name: "Mechanical Engineering (BTE Code-1634)",
   },
   {
     code: "1695MP",
