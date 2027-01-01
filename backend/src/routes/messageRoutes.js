@@ -143,6 +143,8 @@ router.post("/threads", async (req, res) => {
 
   const message = await DirectMessage.create({
     threadId: thread.id,
+    senderId: sender.id,
+    senderLoginId: sender.loginId || null,
     senderUserId: sender.id,
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,
@@ -175,9 +177,11 @@ router.post("/threads/:id/reply", async (req, res) => {
   const body = String(req.body?.body || "").trim();
   if (!body) return res.status(400).json({ error: "Reply text is required." });
 
-  const sender = await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "role", "subRole"] });
+  const sender = await User.findByPk(req.user.sub, { attributes: ["id", "fullName", "loginId", "role", "subRole"] });
   const msg = await DirectMessage.create({
     threadId: thread.id,
+    senderId: sender.id,
+    senderLoginId: sender.loginId || null,
     senderUserId: sender.id,
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,

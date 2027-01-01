@@ -21,9 +21,9 @@ function roleTag(u) {
 }
 
 export default function Messages() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
+  const lockedFacultyBranch = getLockedFacultyBranch(user);
   const [directory, setDirectory] = useState([]);
   const [threads, setThreads] = useState([]);
   const [activeThread, setActiveThread] = useState(null);

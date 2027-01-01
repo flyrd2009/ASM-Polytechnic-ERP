@@ -15,7 +15,7 @@ const MessageThread = sequelize.define(
     },
     studentId: {
       type: DataTypes.UUID,
-      allowNull: false,
+      allowNull: true,
       field: "student_id",
     },
     studentName: {

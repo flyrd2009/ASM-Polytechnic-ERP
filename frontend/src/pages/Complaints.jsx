@@ -85,9 +85,9 @@ description: "",
 }
 
 export default function Complaints() {
-  const lockedFacultyBranch = getLockedFacultyBranch(typeof user !== "undefined" ? user : null);
   useRealtimeChartSync(["*"], () => { window.dispatchEvent(new CustomEvent("erp:realtime-update", { detail: { entity: "*", action: "poll" } })); }, 15000);
   const { user } = useAuth();
+  const lockedFacultyBranch = getLockedFacultyBranch(user);
   const role = String(user?.role || "").toLowerCase();
   const isAdmin = role === "admin";
   const canSubmit = role === "student" || role === "parent";
