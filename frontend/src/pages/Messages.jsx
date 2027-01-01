@@ -116,6 +116,7 @@ export default function Messages() {
       setSubject("");
       setBody("");
       setAttachments([]);
+      setAttachments([]);
       await loadAll();
       if (data?.thread?.id) openThread(data.thread.id);
     } catch (err) {
@@ -138,6 +139,7 @@ export default function Messages() {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setReplyText("");
+      setReplyAttachments([]);
       setReplyAttachments([]);
       openThread(activeThread.id);
     } catch (err) {
@@ -181,27 +183,68 @@ export default function Messages() {
 
       <form onSubmit={handleStartThread} className="erp-card p-5 space-y-3">
         <h2 className="text-sm font-bold uppercase tracking-wide" style={{ color: "var(--brand-primary)" }}>New Message</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="relative">
           <input
             type="text"
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Filter recipient by name, role (HOD, IMG, Director, T&P) or branch..."
-            className="erp-input"
+            required={!recipientUserId}
+            value={
+              recipientUserId
+                ? (() => {
+                    const selected = directory.find((u) => String(u.id) === String(recipientUserId));
+                    return selected ? `${selected.fullName} — ${roleTag(selected)}` : filterText;
+                  })()
+                : filterText
+            }
+            onFocus={() => setRecipientOpen(true)}
+            onBlur={() => setTimeout(() => setRecipientOpen(false), 180)}
+            onChange={(e) => {
+              setRecipientUserId("");
+              setFilterText(e.target.value);
+              setRecipientOpen(true);
+            }}
+            placeholder="Recipient: search & select by name, role (HOD, IMG, Director, T&P) or branch..."
+            className="erp-input w-full pr-8"
           />
-          <select
-            required
-            value={recipientUserId}
-            onChange={(e) => setRecipientUserId(e.target.value)}
-            className="erp-input"
-          >
-            <option value="">Select Recipient *</option>
-            {filteredDirectory.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.fullName} — {roleTag(u)}
-              </option>
-            ))}
-          </select>
+          {(filterText || recipientUserId) && (
+            <button
+              type="button"
+              onClick={() => {
+                setRecipientUserId("");
+                setFilterText("");
+                setRecipientOpen(false);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs opacity-70"
+              aria-label="Clear recipient"
+            >
+              ✕
+            </button>
+          )}
+          {recipientOpen && (
+            <div
+              className="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-xl border shadow-lg"
+              style={{ background: "var(--surface-card, #fff)", borderColor: "var(--border-subtle, #cbd5e1)" }}
+            >
+              {filteredDirectory.length === 0 ? (
+                <div className="px-3 py-2 text-xs opacity-70">No matching recipients</div>
+              ) : (
+                filteredDirectory.map((u) => (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onMouseDown={() => {
+                      setRecipientUserId(u.id);
+                      setFilterText("");
+                      setRecipientOpen(false);
+                    }}
+                    className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:opacity-80"
+                  >
+                    <span className="font-medium">{u.fullName}</span>
+                    <span className="opacity-70">{roleTag(u)}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
         <input
           type="text"
@@ -219,7 +262,41 @@ export default function Messages() {
           placeholder="Write your message..."
           className="erp-input w-full"
         />
-        <button type="submit" disabled={sending} className="erp-btn erp-btn-primary">
+        <div className="space-y-1">
+                  <input
+                    type="file"
+                    multiple
+                    onChange={(e) => {
+                      const picked = Array.from(e.target.files || []);
+                      if (picked.length) setAttachments((prev) => [...prev, ...picked]);
+                      e.target.value = "";
+                    }}
+                    className="erp-input text-xs"
+                  />
+                  {attachments.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {attachments.map((f, i) => (
+                        <button
+                          key={`${f.name}-${i}`}
+                          type="button"
+                          onClick={() => setAttachments((prev) => prev.filter((_, idx) => idx !== i))}
+                          className="rounded bg-slate-100 px-2 py-0.5 text-slate-800"
+                          title="Remove file"
+                        >
+                          {f.name} ✕
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setAttachments([])}
+                        className="underline opacity-75"
+                      >
+                        Clear ({attachments.length})
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <button type="submit" disabled={sending} className="erp-btn erp-btn-primary">
           {sending ? "Sending..." : "Send Message"}
         </button>
       </form>
