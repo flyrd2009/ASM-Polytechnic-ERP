@@ -1,6 +1,56 @@
+const multer = require("multer");
+const crypto = require("crypto");
+const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const { Op } = require("sequelize");
 const router = express.Router();
+
+const UPLOAD_ROOT = path.resolve(__dirname, "../../uploads/messages");
+fs.mkdirSync(UPLOAD_ROOT, { recursive: true });
+
+function sanitizeName(name) {
+  return String(name || "attachment").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "attachment";
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, _file, cb) => {
+      const threadKey = String(req.params.id || "new").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const dir = path.join(UPLOAD_ROOT, threadKey);
+      fs.mkdirSync(dir, { recursive: true });
+      cb(null, dir);
+    },
+    filename: (_req, file, cb) => {
+      cb(null, `${crypto.randomUUID()}-${sanitizeName(file.originalname)}`);
+    },
+  }),
+  limits: { fileSize: 25 * 1024 * 1024, files: 15 },
+});
+
+function serializeAttachments(files = []) {
+  return JSON.stringify(
+    files.map((f) => ({
+      name: f.originalname,
+      size: f.size,
+      mimeType: f.mimetype || "application/octet-stream",
+      storedName: f.filename,
+      threadFolder: path.basename(f.destination || "new"),
+    }))
+  );
+}
+
+function parseAttachments(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 
 const models = require("../models");
 const { MessageThread, DirectMessage, User, Student, Parent } = models;
@@ -103,7 +153,7 @@ router.get("/threads/:id", async (req, res) => {
 });
 
 // POST /api/messages/threads — Start a direct conversation with any active user
-router.post("/threads", async (req, res) => {
+router.post("/threads", upload.array("files", 15), async (req, res) => {
   const me = String(req.user.sub);
   const subject = String(req.body?.subject || "").trim();
   const body = String(req.body?.body || "").trim();
@@ -148,6 +198,7 @@ router.post("/threads", async (req, res) => {
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,
     body: body.slice(0, 4000),
+    attachmentsJson: serializeAttachments(req.files),
   });
 
   await logAudit(req, {
@@ -167,7 +218,7 @@ router.post("/threads", async (req, res) => {
 });
 
 // POST /api/messages/threads/:id/reply — Reply inside a thread
-router.post("/threads/:id/reply", async (req, res) => {
+router.post("/threads/:id/reply", upload.array("files", 15), async (req, res) => {
   const thread = await MessageThread.findByPk(req.params.id);
   if (!thread) return res.status(404).json({ error: "Conversation not found." });
   if (!canAccessThread(req, thread)) return res.status(403).json({ error: "Access denied." });
@@ -184,6 +235,7 @@ router.post("/threads/:id/reply", async (req, res) => {
     senderName: sender.fullName,
     senderRole: sender.subRole ? `${sender.role}/${sender.subRole}` : sender.role,
     body: body.slice(0, 4000),
+    attachmentsJson: serializeAttachments(req.files),
   });
   await thread.update({ lastMessageAt: new Date() });
 
@@ -211,6 +263,41 @@ router.patch("/threads/:id/close", async (req, res) => {
   broadcastUpdate("MessageThread", { action: "updated", id: thread.id });
 
   return res.status(200).json({ message: "Conversation closed.", thread });
+});
+
+
+router.get("/threads/:threadId/messages/:messageId/attachments/:index/download", async (req, res) => {
+  const me = String(req.user.sub);
+  const role = String(req.user.role || "").toLowerCase();
+  const thread = await MessageThread.findByPk(req.params.threadId);
+  if (!thread) return res.status(404).json({ error: "Thread not found" });
+
+  const isParticipant =
+    String(thread.parentUserId) === me ||
+    String(thread.facultyUserId) === me ||
+    role === "admin";
+  if (!isParticipant) return res.status(403).json({ error: "Forbidden" });
+
+  const msg = await DirectMessage.findByPk(req.params.messageId);
+  if (!msg || String(msg.threadId) !== String(thread.id)) {
+    return res.status(404).json({ error: "Message not found" });
+  }
+
+  const list = parseAttachments(msg.attachmentsJson || msg.attachments || msg.attachments_json);
+  const idx = Number(req.params.index);
+  const att = Number.isInteger(idx) ? list[idx] : null;
+  if (!att?.storedName) return res.status(404).json({ error: "Attachment not found" });
+
+  const folder = String(att.threadFolder || thread.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const resolved = path.resolve(UPLOAD_ROOT, folder, path.basename(att.storedName));
+  if (!resolved.startsWith(UPLOAD_ROOT + path.sep)) {
+    return res.status(400).json({ error: "Invalid attachment path" });
+  }
+  if (!fs.existsSync(resolved)) {
+    return res.status(404).json({ error: "File missing on disk" });
+  }
+
+  return res.download(resolved, sanitizeName(att.name || att.storedName));
 });
 
 module.exports = router;

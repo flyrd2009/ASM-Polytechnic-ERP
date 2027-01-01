@@ -33,6 +33,9 @@ export default function Messages() {
   const [subject, setSubject] = useAutoDraft("msg_subject", "", user?.loginId || user?.id || "anon");
   const [body, setBody] = useAutoDraft("msg_body", "", user?.loginId || user?.id || "anon");
   const [replyText, setReplyText] = useAutoDraft("msg_reply", "", user?.loginId || user?.id || "anon");
+  const [attachments, setAttachments] = useState([]);
+  const [replyAttachments, setReplyAttachments] = useState([]);
+  const [recipientOpen, setRecipientOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [info, setInfo] = useState("");
   const [error, setError] = useState("");
@@ -69,6 +72,26 @@ export default function Messages() {
     }
   }
 
+  
+  async function handleDownloadAttachment(threadId, messageId, index, filename) {
+    try {
+      const res = await api.get(
+        `/messages/threads/${threadId}/messages/${messageId}/attachments/${index}/download`,
+        { responseType: "blob" }
+      );
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || "attachment";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to download attachment."));
+    }
+  }
+
   async function handleStartThread(e) {
     e.preventDefault();
     if (!recipientUserId || !subject.trim() || !body.trim()) {
@@ -79,16 +102,20 @@ export default function Messages() {
     setError("");
     setInfo("");
     try {
-      const { data } = await api.post("/messages/threads", {
-        recipientUserId,
-        subject: subject.trim(),
-        body: body.trim(),
+      const payload = new FormData();
+      payload.append("recipientUserId", recipientUserId);
+      payload.append("subject", subject.trim());
+      payload.append("body", body.trim());
+      for (const file of attachments) payload.append("files", file);
+      const { data } = await api.post("/messages/threads", payload, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       setInfo("Message sent.");
       notifyLocalTabs(["MessageThread"]);
       setRecipientUserId("");
       setSubject("");
       setBody("");
+      setAttachments([]);
       await loadAll();
       if (data?.thread?.id) openThread(data.thread.id);
     } catch (err) {
@@ -100,12 +127,18 @@ export default function Messages() {
 
   async function handleReply(e) {
     e.preventDefault();
-    if (!activeThread || !replyText.trim()) return;
+    if (!activeThread || (!replyText.trim() && replyAttachments.length === 0)) return;
     setSending(true);
     setError("");
     try {
-      await api.post("/messages/threads/" + activeThread.id + "/reply", { body: replyText.trim() });
+      const payload = new FormData();
+      payload.append("body", replyText.trim());
+      for (const file of replyAttachments) payload.append("files", file);
+      await api.post("/messages/threads/" + activeThread.id + "/reply", payload, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       setReplyText("");
+      setReplyAttachments([]);
       openThread(activeThread.id);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to send reply."));
@@ -251,12 +284,32 @@ export default function Messages() {
                     <div className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
                       {m.senderName} ({m.senderRole}) • {fmtTime(m.createdAt)}
                     </div>
-                    <div className="text-sm mt-1 whitespace-pre-wrap" style={{ color: "var(--text-primary)" }}>{m.body}</div>
+                    <div className="text-sm mt-1 whitespace-pre-wrap" style={{ color: "var(--text-primary)" }}>{m.body}
+                  {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {m.attachments.map((att, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleDownloadAttachment(activeThread.id, m.id, idx, att.name)}
+                          className="rounded border px-2 py-1 text-xs underline"
+                        >
+                          Download {att.name || `file-${idx + 1}`}
+                        </button>
+                      ))}
+                    </div>
+                  )}</div>
                   </div>
                 ))}
               </div>
               {activeThread.status === "open" && (
                 <form onSubmit={handleReply} className="flex gap-2">
+                <input
+                  type="file"
+                  multiple
+                  onChange={(e) => setReplyAttachments((prev) => [...prev, ...Array.from(e.target.files || [])])}
+                  className="erp-input text-xs"
+                />
                   <input
                     type="text"
                     value={replyText}
