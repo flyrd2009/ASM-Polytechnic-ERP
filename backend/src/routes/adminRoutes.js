@@ -79,11 +79,14 @@ router.post("/students/import", async (req, res) => {
       currentSemester: sem,
       guardianName: String(row.fatherName || "").trim() || null,
       guardianPhone: String(row.parentPhone || "").trim() || null,
+        altMobileSelf: String(row.altMobileSelf || row.alt_mobile_self || "").replace(/\D/g, "").slice(0, 15) || null,
+        altMobileParent: String(row.altMobileParent || row.alt_mobile_parent || "").replace(/\D/g, "").slice(0, 15) || null,
       address: String(row.address || "").trim() || null,
       admissionStatus: "active",
     });
 
     const parentPhone = String(row.parentPhone || "").trim();
+      const altMobileParent = String(row.altMobileParent || row.alt_mobile_parent || "").replace(/\D/g, "").slice(0, 15) || null;
     const fatherName = String(row.fatherName || "").trim();
     if (fatherName && parentPhone && Parent) {
       const parentLoginId = `P-${enrollmentNo}`;

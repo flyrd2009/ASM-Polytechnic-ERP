@@ -289,6 +289,8 @@ router.post("/students", async (req, res) => {
       fatherName: String(row?.fatherName || "").trim() || null,
       guardianName: String(row?.guardianName || row?.fatherName || "").trim() || null,
       guardianPhone: String(row?.guardianPhone || row?.parentPhone || "").replace(/\D/g, "") || null,
+        altMobileSelf: String(row?.altMobileSelf || row?.alt_mobile_self || "").replace(/\D/g, "").slice(0, 15) || null,
+        altMobileParent: String(row?.altMobileParent || row?.alt_mobile_parent || "").replace(/\D/g, "").slice(0, 15) || null,
       category: String(row?.category || "").trim() || null,
       permanentAddress: String(row?.permanentAddress || row?.address || "").trim() || null,
       permanentPin: String(row?.permanentPin || "").trim() || null,
