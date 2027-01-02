@@ -24,3 +24,5 @@ backend/.wa-auth/
 
 frontend/tree-all.txt
 frontend/tree-src.txt
+
+*.bak_*
