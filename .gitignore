@@ -26,3 +26,6 @@ frontend/tree-all.txt
 frontend/tree-src.txt
 
 *.bak_*
+
+*.backup
+cookies.txt
