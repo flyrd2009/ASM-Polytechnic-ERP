@@ -1338,7 +1338,7 @@ export default function EnrollStudentForm({
           >
             Cancel
           </button>
-          {activeTab !== 4 && <button
+          {activeTab === 4 && <button
             type="submit"
             form="asm-enroll-student-form"
             disabled={submitting}
@@ -1349,7 +1349,7 @@ export default function EnrollStudentForm({
               : form.enrollParent
               ? "Enroll Student & Parent"
               : "Enroll Student"}
-          </button>}
+          </button>}}}
         </div>
       </div>
     </div>
