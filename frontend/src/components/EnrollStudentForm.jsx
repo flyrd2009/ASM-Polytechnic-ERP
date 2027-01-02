@@ -472,8 +472,7 @@ export default function EnrollStudentForm({
       aria-labelledby="enroll-student-modal-title"
     >
       <div
-        className="erp-modal"
-        style={{ maxWidth: "980px", width: "100%" }}
+        className="erp-modal asm-enroll-modal" style={{ maxWidth: "920px", width: "100%" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Popup Header */}
@@ -513,7 +512,7 @@ export default function EnrollStudentForm({
           >
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
               <div
-                onClick={() => photoInputRef.current?.click()}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (submitting) return; setError(""); if (typeof setIsPreviewFrozen === "function") setIsPreviewFrozen(false); setActiveTab((prev) => (Number(prev) > 0 ? Number(prev) - 1 : 0)); }}
                 className="w-24 h-28 rounded-xl flex-shrink-0 overflow-hidden flex flex-col items-center justify-center cursor-pointer"
                 style={{
                   background: "var(--glass-input-bg)",
@@ -583,9 +582,9 @@ export default function EnrollStudentForm({
 )}
 
           {/* Official ASM Polytechnic Form (Account Section Excluded) */}
-          <form id="asm-enroll-student-form" onSubmit={handleSubmit} className="space-y-6">
+          <form id="asm-enroll-student-form" noValidate onSubmit={handleSubmit} className="space-y-6">
         {/* ENROLL_WIZARD_TABS */}
-        <div className="flex flex-wrap gap-2 pb-3 border-b" style={{ borderColor: "var(--glass-surface-border)" }} role="tablist">
+        <div className="asm-enroll-stepper" style={{ borderColor: "var(--glass-surface-border)" }} role="tablist">
           {["Identity & ID", "Address & Contact", "Parent Portal", "Undertaking", "Preview & Confirm"].map((label, idx) => (
             <button
               key={label}
@@ -612,7 +611,7 @@ export default function EnrollStudentForm({
         <fieldset disabled={isPreviewFrozen || submitting} className="space-y-6 border-0 p-0 m-0 min-w-0">
         {/* ENROLL_PREVIEW_SUMMARY */}
         {activeTab === 4 && (
-          <div className="erp-card p-4 space-y-2 text-xs" style={{ borderColor: "var(--glass-surface-border)" }}>
+          <div className="asm-enroll-summary" style={{ borderColor: "var(--glass-surface-border)" }}>
             <div className="font-semibold text-sm">Enrollment Summary Preview</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><strong>Student / Login ID:</strong> {form.studentId || "—"}</div>
@@ -626,26 +625,7 @@ export default function EnrollStudentForm({
             </div>
           </div>
         )}
-            <div className="text-left space-y-0.5">
-              <div className="flex items-start justify-start gap-4 w-full -mt-1">
-                <img src="/logo.png" alt="ASM Polytechnic" className="w-auto object-contain w-24 h-24 sm:w-28 sm:h-28 shrink-0 object-contain shrink-0 -mt-1" />
-                <div>
-                  <h3 className="font-bold  font-bold text-[26px] sm:text-[32px] leading-tight tracking-tight" style={{ color: "var(--text-primary)" }}>
-                    ASM POLYTECHNIC, MATHURA (1695)
-                  </h3>
-                  <p className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-                    A UNIT OF B.S.A. COLLEGE OF ENGG. &amp; TECH., MATHURA
-                  </p>
-                  <p className="text-[11px] italic" style={{ color: "var(--text-muted)" }}>
-                    (Estd. &amp; Governed by : Shri Agrawal Shiksha Mandal (Regd.), Mathura)
-                  </p>
-                </div>
-              </div>
-              <div className="pt-2">
-                <div className="mt-3 pt-2.5 flex items-center justify-center sm:justify-center" style={{ borderTop: "1px solid var(--glass-surface-border)" }}>  <span className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase" style={{ background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.22)", color: "var(--brand-primary, #1d4ed8)" }}>PROVISIONAL / REGISTRATION FORM (SESSION-2026-27)
-                </span></div>
-              </div>
-            </div>
+            
 
             {/* Student Details + Photo Upload */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center" style={{ display: activeTab === 0 ? undefined : "none" }}>
@@ -680,13 +660,31 @@ export default function EnrollStudentForm({
                   onChange={handlePhotoPick}
                   className="hidden"
                 />
+                <div className="flex items-center justify-center gap-2 mt-2.5">
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                className="erp-btn erp-btn-secondary erp-btn-sm"
+              >
+                {photoPreview ? "Change Photo" : "Upload Photo"}
+              </button>
+              {photoPreview && (
                 <button
                   type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                  className="erp-btn erp-btn-secondary erp-btn-sm mt-2.5"
+                  onClick={() => {
+                    URL.revokeObjectURL(photoPreview);
+                    setPhotoFile(null);
+                    setPhotoPreview(null);
+                    if (photoInputRef.current) photoInputRef.current.value = "";
+                  }}
+                  className="erp-btn erp-btn-danger erp-btn-sm"
+                  aria-label="Remove photo"
+                  title="Remove photo"
                 >
-                  {photoPreview ? "Change Photo" : "Upload Photo"}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg> Remove
                 </button>
+              )}
+            </div>
               </div>
 
               <div className="lg:col-span-9 space-y-4">
@@ -1270,13 +1268,26 @@ export default function EnrollStudentForm({
             )}
           
         </fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style={{ borderColor: "var(--glass-surface-border)" }}>
-          <div className="flex gap-2">
+        
+      </form>
+        </div>
+
+        {/* Fixed Popup Footer */}
+        <div className="erp-modal-footer" style={{ position: "relative", zIndex: 5 }}>
+          <button
+            type="button"
+            onClick={() => !submitting && onClose?.()}
+            disabled={submitting}
+            className="erp-btn erp-btn-secondary"
+          >
+            Cancel
+          </button>
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
             {activeTab > 0 && (
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => { setError(""); setIsPreviewFrozen(false); setActiveTab((t) => Math.max(0, t - 1)); }}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setError(""); if (typeof setIsPreviewFrozen === "function") setIsPreviewFrozen(false); setActiveTab((prev) => Math.max(0, Number(prev || 0) - 1)); }}
                 className="erp-btn erp-btn-secondary"
               >
                 Previous
@@ -1292,8 +1303,6 @@ export default function EnrollStudentForm({
                 Next
               </button>
             )}
-          </div>
-          <div className="flex gap-2">
             {activeTab === 4 && !isPreviewFrozen && (
               <button
                 type="button"
@@ -1305,51 +1314,30 @@ export default function EnrollStudentForm({
               </button>
             )}
             {activeTab === 4 && isPreviewFrozen && (
-              <>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => { setIsPreviewFrozen(false); setActiveTab(0); }}
-                  className="erp-btn erp-btn-secondary"
-                >
-                  Edit Details
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="erp-btn erp-btn-primary"
-                >
-                  {submitting ? "Enrolling..." : "Enroll Student & Parent"}
-                </button>
-              </>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => { setIsPreviewFrozen(false); setActiveTab(0); }}
+                className="erp-btn erp-btn-secondary"
+              >
+                Edit Details
+              </button>
+            )}
+            {activeTab === 4 && (
+              <button
+                type="submit"
+                form="asm-enroll-student-form"
+                disabled={submitting}
+                className="erp-btn erp-btn-primary erp-btn-lg"
+              >
+                {submitting
+                  ? "Enrolling Student & Parent..."
+                  : form.enrollParent
+                  ? "Enroll Student & Parent"
+                  : "Enroll Student"}
+              </button>
             )}
           </div>
-        </div>
-      </form>
-        </div>
-
-        {/* Fixed Popup Footer */}
-        <div className="erp-modal-footer">
-          <button
-            type="button"
-            onClick={() => !submitting && onClose?.()}
-            disabled={submitting}
-            className="erp-btn erp-btn-secondary"
-          >
-            Cancel
-          </button>
-          {activeTab === 4 && <button
-            type="submit"
-            form="asm-enroll-student-form"
-            disabled={submitting}
-            className="erp-btn erp-btn-primary erp-btn-lg"
-          >
-            {submitting
-              ? "Enrolling Student & Parent..."
-              : form.enrollParent
-              ? "Enroll Student & Parent"
-              : "Enroll Student"}
-          </button>}}}
         </div>
       </div>
     </div>
