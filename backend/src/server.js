@@ -4,7 +4,7 @@ require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") }
 const { validateEnv } = require("./config/validateEnv");
 validateEnv();
 
-require("express-async-errors");
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -114,7 +114,7 @@ app.use(cors({
   exposedHeaders: ["X-Total-Count", "X-Page-Count"],
   maxAge: 86400,
 }));
-app.options('*', cors({ origin: corsOrigin, credentials: true }));
+app.options('/{*splat}', cors({ origin: corsOrigin, credentials: true }));
 
 
 // 5mb limit so bulk Excel student import works smoothly
@@ -259,7 +259,7 @@ if (process.env.SERVE_FRONTEND === "true") {
         }
       },
     }));
-    app.get(["/", "/{*splat}"], (req, res, next) => {
+    app.get("/{*splat}", (req, res, next) => {
       if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
       return res.sendFile(indexHtml);
     });
@@ -378,5 +378,4 @@ process.on("uncaughtException", (err) => {
   if (typeof shutdown === "function") shutdown("uncaughtException");
   else process.exit(1);
 });
-
 
