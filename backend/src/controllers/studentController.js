@@ -1,4 +1,4 @@
-const { Student, StudentDocument, CertificateRequest, User, sequelize } = require("../models");
+﻿const { Student, StudentDocument, CertificateRequest, User, sequelize } = require("../models");
 const { normalizeBranchName } = require("../constants/branches");
 
 const STUDENT_EXTRA_FIELDS = [
@@ -66,8 +66,8 @@ async function createProfile(req, res) {
   return res.status(201).json({ message: "Student profile created.", student });
 }
 
-// Admin/faculty: list & filter students — SIS main table
-// Accounts with role="student" that don't have a Student profile yet —
+// Admin/faculty: list & filter students â€” SIS main table
+// Accounts with role="student" that don't have a Student profile yet â€”
 // feeds the enrollment dropdown so an admin never has to manually find and
 // type a UUID (that used to be the only way, and typing anything invalid
 // there crashed with a raw database error instead of a clean message).
@@ -282,3 +282,4 @@ module.exports = {
   listCertificateRequests,
   updateCertificateRequest,
 };
+

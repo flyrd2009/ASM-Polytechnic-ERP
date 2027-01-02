@@ -1,4 +1,4 @@
-const { attachStudentBranchScope } = require("./middleware/studentBranchScope");
+﻿const { attachStudentBranchScope } = require("./middleware/studentBranchScope");
 const { enforceAllotmentScope } = require("./middleware/allotmentScopeMiddleware");
 require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 const { validateEnv } = require("./config/validateEnv");
@@ -259,7 +259,7 @@ if (process.env.SERVE_FRONTEND === "true") {
         }
       },
     }));
-    app.get("*", (req, res, next) => {
+    app.get("/{*splat}", (req, res, next) => {
       if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
       return res.sendFile(indexHtml);
     });
@@ -378,3 +378,4 @@ process.on("uncaughtException", (err) => {
   if (typeof shutdown === "function") shutdown("uncaughtException");
   else process.exit(1);
 });
+

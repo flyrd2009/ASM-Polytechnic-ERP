@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import api from "../api/client";
 import { getErrorMessage } from "../utils/apiError";
 import { ASM_BRANCHES } from "../constants/branches";
@@ -156,8 +156,12 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
     writeExtendedStore(studentKey, form);
 
     try {
+      let updatedStudent = null;
       if (student.id && !String(student.id).startsWith("local-")) {
-        await api.patch(`/students/${student.id}`, {
+        const res = await api.patch(`/students/${student.id}`, {
+          fullName: form.fullName,
+          studentId: form.studentId,
+          studentCode: form.studentId,
           enrollmentNo: form.enrollmentNo,
           branch: form.branch,
           currentSemester: Number(form.currentSemester),
@@ -165,10 +169,12 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
           guardianPhone: form.guardianPhone,
           address: form.permanentAddress,
         });
+        updatedStudent = res?.data?.student || null;
       }
       notifyLocalTabs("Student");
+      notifyLocalTabs("User");
       setMsg("Student details successfully saved & synced.");
-      onSaved?.();
+      onSaved?.(updatedStudent);
     } catch (error) {
       setErr(getErrorMessage(error, "Could not update backend record, local copy saved."));
     } finally {
@@ -242,11 +248,11 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
           <div>
             <h3 className="erp-modal-title">{form.fullName || "Student Record"}</h3>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-              ID: {form.studentId} • Enrollment: {form.enrollmentNo || "Provisional"} • {form.branch} (Sem {form.currentSemester})
+              ID: {form.studentId} â€¢ Enrollment: {form.enrollmentNo || "Provisional"} â€¢ {form.branch} (Sem {form.currentSemester})
             </p>
           </div>
           <button type="button" onClick={onClose} className="erp-modal-close">
-            ✕
+            âœ•
           </button>
         </div>
 
@@ -269,13 +275,13 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
         <div className="erp-modal-body space-y-4">
           {msg && (
             <div className="erp-alert erp-alert-info">
-              <span>✓</span>
+              <span>âœ“</span>
               <div>{msg}</div>
             </div>
           )}
           {err && (
             <div className="erp-alert erp-alert-danger">
-              <span>⚠</span>
+              <span>âš </span>
               <div>{err}</div>
             </div>
           )}
@@ -294,7 +300,7 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
               </div>
               <div>
                 <label className="erp-label">Student ID</label>
-                <input value={form.studentId} readOnly className="glass-input font-mono" />
+                <input value={form.studentId} readOnly={readOnly} onChange={(e) => setField("studentId", e.target.value)} className="glass-input font-mono" />
               </div>
               <div>
                 <label className="erp-label">BTE Enrollment No.</label>
@@ -632,7 +638,7 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
                 />
               </div>
               <div>
-                <label className="erp-label">Annual Family Income (₹)</label>
+                <label className="erp-label">Annual Family Income (â‚¹)</label>
                 <input
                   disabled={readOnly}
                   placeholder="e.g., 120000"
@@ -759,7 +765,7 @@ export default function StudentDetailsModal({ student, onClose, onSaved, readOnl
                       form.documents.map((doc) => (
                         <tr key={doc.id}>
                           <td className="font-medium">{doc.docType}</td>
-                          <td className="font-mono text-xs">{doc.docNumber || "—"}</td>
+                          <td className="font-mono text-xs">{doc.docNumber || "â€”"}</td>
                           <td className="text-xs">{doc.fileName}</td>
                           <td>
                             <span className="erp-badge erp-badge-success">{doc.status}</span>
