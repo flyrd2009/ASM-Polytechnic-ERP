@@ -97,6 +97,8 @@ function enrichIssueRow(row) {
 }
 
 function mergeUniqueStrings(defaults, extras) {
+  defaults = Array.isArray(defaults) ? defaults : [];
+  extras = Array.isArray(extras) ? extras : [];
   const seen = new Set();
   const result = [];
   for (const raw of [...defaults, ...extras]) {
@@ -146,7 +148,7 @@ router.get("/meta", requireRole("admin", "library", "faculty", "student", "paren
 
   return res.status(200).json({
     bookTypes: mergeUniqueStrings(DEFAULT_BOOK_TYPES, dbTypes),
-    subjects: filterLibrarySubjects( filterLibrarySubjects(mergeUniqueStrings(DEFAULT_SUBJECTS), dbSubjects)),
+    subjects: filterLibrarySubjects(mergeUniqueStrings(DEFAULT_SUBJECTS, dbSubjects)),
   });
 });
 

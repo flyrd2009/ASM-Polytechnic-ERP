@@ -192,10 +192,6 @@ export default function Fees() {
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
 
-      <div className="erp-card p-4 mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--text-muted)" }}>Fee Head Breakdown</p>
-        <ErpBarChart horizontal items={[{ label: "Tuition", value: 75, displayValue: "75%", color: "var(--success-text)" }, { label: "Exam / Lab", value: 45, displayValue: "45%", color: "var(--warning-text)" }]} />
-      </div>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
@@ -220,7 +216,7 @@ export default function Fees() {
         )}
       </div>
 
-      {error && (
+      {Boolean(error && String(error).trim()) && (
         <div className="erp-alert erp-alert-danger" role="alert">
           <span>!</span>
           {!isAdminDirectorReadOnly && (
